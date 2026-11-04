@@ -1,0 +1,20 @@
+#!/bin/sh
+# Hook pre-merge-commit : se lance pendant "git merge", APRÈS que Git a combiné
+# les deux branches mais AVANT de créer le commit de fusion.
+# Rôle : vérifier que le code FUSIONNÉ compile, respecte le style et passe tous les tests.
+# C'est notre "merge request" : une fusion qui casse quelque chose est bloquée.
+#
+# Attention : il ne se déclenche que si Git crée un commit de fusion.
+# D'où le réglage obligatoire : git config merge.ff false (fait par scripts/installer-hooks.sh).
+
+echo "[pre-merge-commit] Vérification du code fusionné : style + compilation + tous les tests..."
+
+if ! sh "$(git rev-parse --show-toplevel)/.githooks/verifier-index.sh" verify; then
+    echo ""
+    echo "[pre-merge-commit] Échec : la fusion est BLOQUÉE."
+    echo "                   Pour annuler proprement : git merge --abort"
+    echo "                   Puis préviens l'auteur de la branche dans la demande Redmine."
+    exit 1
+fi
+
+echo "[pre-merge-commit] Tout est vert : la fusion peut être créée."

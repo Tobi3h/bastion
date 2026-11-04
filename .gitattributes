@@ -1,0 +1,6 @@
+# Fins de ligne normalisées : évite les faux conflits entre Windows (CRLF) et Linux/Mac (LF)
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.pdf binary
+*.png binary

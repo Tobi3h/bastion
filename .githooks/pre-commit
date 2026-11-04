@@ -1,0 +1,31 @@
+#!/bin/sh
+# Hook pre-commit : se lance à chaque "git commit".
+#
+# Cas normal : on vérifie seulement le style (rapide, quelques secondes).
+# Cas particulier : si on termine une fusion après avoir résolu un conflit,
+# Git ne lance PAS pre-merge-commit mais pre-commit. On lance alors la
+# vérification complète (style + tests), comme pour une fusion normale.
+
+verifier="$(git rev-parse --show-toplevel)/.githooks/verifier-index.sh"
+
+if [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ]; then
+    echo "[pre-commit] Fin de fusion après conflit : vérification complète (style + tests)..."
+    if ! sh "$verifier" verify; then
+        echo ""
+        echo "[pre-commit] Échec : la fusion est BLOQUÉE. Corrige, ou annule avec : git merge --abort"
+        exit 1
+    fi
+    echo "[pre-commit] Tout est vert : la fusion peut être créée."
+    exit 0
+fi
+
+echo "[pre-commit] Vérification du style (Checkstyle)..."
+
+if ! sh "$verifier" checkstyle:check; then
+    echo ""
+    echo "[pre-commit] Style non conforme : commit refusé."
+    echo "             Lis les messages [WARN] ci-dessus (fichier:ligne), corrige, puis recommence."
+    exit 1
+fi
+
+echo "[pre-commit] Style OK."

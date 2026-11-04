@@ -1,0 +1,24 @@
+# Fichiers générés par Maven (recréés à chaque build)
+target/
+
+# Fichiers propres à chaque IDE / éditeur
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/private/
+nbactions.xml
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Métadonnées Windows créées en copiant des fichiers vers WSL
+*:Zone.Identifier
+
+# Générés par "mvn -P livraison package" (seul livraison/rapport/ est versionné)
+livraison/doc/
+livraison/src/
+livraison/dist/
