@@ -1,4 +1,4 @@
 /**
- * Les combattants, leur énergie, leur arsenal et leur création (Factory).
+ * Les combattants, leur énergie, leurs munitions et leur création (Factory).
  */
-package bastion.model.fighter;
+package bastion.modele.combattant;
