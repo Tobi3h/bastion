@@ -1,4 +1,4 @@
 /**
- * Le terrain : positions, directions, murs, pastilles d'énergie et voisinages.
+ * Le terrain : positions, directions, murs et pastilles d'énergie.
  */
-package bastion.model.grid;
+package bastion.modele.grille;
