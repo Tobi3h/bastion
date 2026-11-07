@@ -1,4 +1,4 @@
 /**
- * L'interface de lecture du plateau, partagée par la partie complète et les proxys par joueur.
+ * La lecture du plateau, partagée par la partie complète et les vues partielles des joueurs (Proxy).
  */
-package bastion.model.board;
+package bastion.modele.plateau;
