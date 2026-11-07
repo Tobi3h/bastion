@@ -57,19 +57,19 @@ java -jar target/bastion.jar      # lance le programme
 | Package | Rôle |
 |---|---|
 | `bastion.config` | Lecture et validation des réglages |
-| `bastion.model.grid` | Terrain : positions, murs, pastilles |
-| `bastion.model.fighter` | Combattants et leur création |
-| `bastion.model.explosive` | Mines, bombes, visibilité |
-| `bastion.model.board` | Interface de lecture du plateau |
-| `bastion.model.action` | Les coups possibles |
-| `bastion.model.event` | Événements de la partie |
-| `bastion.model.game` | Moteur des tours, vue partielle par joueur |
-| `bastion.model.generation` | Remplissage initial de la grille |
-| `bastion.ai` | Décisions des robots |
+| `bastion.modele.grille` | Terrain : positions, directions, murs, pastilles |
+| `bastion.modele.combattant` | Combattants et leur création |
+| `bastion.modele.engin` | Mines, bombes, visibilité |
+| `bastion.modele.plateau` | Interface de lecture du plateau |
+| `bastion.modele.action` | Les coups possibles |
+| `bastion.modele.evenement` | Événements de la partie et écouteurs |
+| `bastion.modele.partie` | Moteur des tours, vue partielle par joueur |
+| `bastion.modele.generation` | Remplissage initial de la grille |
+| `bastion.ia` | Décisions des robots |
 | `bastion.match` | Qui joue (robot ou humain), tournois |
-| `bastion.view` | Interface Swing |
-| `bastion.controller` | Transmission des actions du joueur au modèle |
-| `bastion.cli` | Mode console |
+| `bastion.vue` | Interface Swing |
+| `bastion.controleur` | Transmission des actions du joueur au modèle |
+| `bastion.console` | Mode console |
 
-Sens des dépendances : `view / controller / cli` → `match` → `ai` → `model` → `config`.
-Le modèle (`bastion.model` et ses sous-packages) n'importe jamais `view`, `controller`, `cli` ni Swing.
+Sens des dépendances : `vue / controleur / console` → `match` → `ia` → `modele` → `config`.
+Le modèle (`bastion.modele` et ses sous-packages) n'importe jamais `vue`, `controleur`, `console` ni Swing.
