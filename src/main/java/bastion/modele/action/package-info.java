@@ -1,4 +1,4 @@
 /**
- * Les coups possibles d'un combattant : déplacement, tir, pose d'engin, bouclier, attente (Command).
+ * Les coups possibles d'un combattant : déplacement, pose d'engin, tir, bouclier, attente (Command).
  */
-package bastion.model.action;
+package bastion.modele.action;
