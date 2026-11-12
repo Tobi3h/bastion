@@ -25,12 +25,19 @@ import org.junit.jupiter.api.Test;
  */
 class PartieTest {
 
-    /** Faux combattant : on peut le « tuer » pour simuler une élimination (la vraie viendra avec US10). */
+    /** Limite de tours assez grande pour ne jamais être atteinte, sauf dans les tests qui la visent. */
+    private static final int TOURS_MAX = 100;
+
+    /**
+     * Faux combattant : on peut changer son énergie ou le « tuer » pour simuler ce que
+     * feront les actions des autres stories (tir, bombe…).
+     */
     private static final class CombattantTest implements EtatCombattant {
         private final int identifiant;
         private final String nom;
         private final Position position;
         private boolean vivant = true;
+        private int energie = 10;
 
         CombattantTest(int identifiant, String nom, Position position) {
             this.identifiant = identifiant;
@@ -42,9 +49,13 @@ class PartieTest {
             vivant = false;
         }
 
+        void fixerEnergie(int valeur) {
+            energie = valeur;
+        }
+
         @Override public int identifiant() { return identifiant; }
         @Override public String nom() { return nom; }
-        @Override public int energie() { return 10; }
+        @Override public int energie() { return energie; }
         @Override public Position position() { return position; }
         @Override public boolean estVivant() { return vivant; }
         @Override public boolean aBouclier() { return false; }
@@ -90,14 +101,14 @@ class PartieTest {
         bob = new CombattantTest(2, "Bob", new Position(0, 4));
         cyd = new CombattantTest(3, "Cyd", new Position(4, 4));
         // Donnés dans le désordre : c'est la stratégie qui range
-        partie = new Partie(grille, List.of(cyd, ada, bob), new OrdreFixe());
+        partie = new Partie(grille, List.of(cyd, ada, bob), new OrdreFixe(), TOURS_MAX);
     }
 
     // ----- création -----
 
     @Test
     void ilFautAuMoinsDeuxCombattants() {
-        assertThrows(IllegalArgumentException.class, () -> new Partie(grille, List.of(ada), new OrdreFixe()));
+        assertThrows(IllegalArgumentException.class, () -> new Partie(grille, List.of(ada), new OrdreFixe(), TOURS_MAX));
     }
 
     @Test
@@ -105,7 +116,7 @@ class PartieTest {
         CombattantTest faussaire = new CombattantTest(1, "Faussaire", new Position(2, 2));
 
         assertThrows(IllegalArgumentException.class,
-                () -> new Partie(grille, List.of(ada, faussaire), new OrdreFixe()));
+                () -> new Partie(grille, List.of(ada, faussaire), new OrdreFixe(), TOURS_MAX));
     }
 
     @Test
@@ -113,7 +124,7 @@ class PartieTest {
         grille.placerMur(new Position(2, 2));
         CombattantTest emmure = new CombattantTest(4, "Emmuré", new Position(2, 2));
 
-        assertThrows(IllegalArgumentException.class, () -> new Partie(grille, List.of(ada, emmure), new OrdreFixe()));
+        assertThrows(IllegalArgumentException.class, () -> new Partie(grille, List.of(ada, emmure), new OrdreFixe(), TOURS_MAX));
     }
 
     // ----- démarrage -----
@@ -192,7 +203,7 @@ class PartieTest {
 
     @Test
     void laPartieUtiliseLaStrategieDOrdreRecue() {
-        Partie partieInverse = new Partie(grille, List.of(ada, bob, cyd), new OrdreInverse());
+        Partie partieInverse = new Partie(grille, List.of(ada, bob, cyd), new OrdreInverse(), TOURS_MAX);
 
         partieInverse.demarrer();
 
@@ -289,5 +300,176 @@ class PartieTest {
         partie.jouer(espionne);
 
         assertSame(partie, contextesRecus.get(0));
+    }
+
+    // ----- élimination (US10) -----
+
+    @Test
+    void unCombattantSansEnergieEstSauteDansLOrdre() {
+        partie.demarrer();
+        bob.fixerEnergie(0);
+
+        partie.jouer(new Passer()); // Ada
+
+        assertEquals(Optional.of(cyd), partie.combattantCourant(), "Bob n'a plus d'énergie : il est sauté");
+    }
+
+    @Test
+    void uneEnergieNegativeElimineAussi() {
+        partie.demarrer();
+        bob.fixerEnergie(-3);
+
+        partie.jouer(new Passer()); // Ada
+
+        assertEquals(Optional.of(cyd), partie.combattantCourant());
+    }
+
+    @Test
+    void unCombattantElimineNeRevientPasAuTourSuivant() {
+        partie.demarrer();
+        bob.fixerEnergie(0);
+
+        partie.jouer(new Passer()); // Ada
+        partie.jouer(new Passer()); // Cyd → fin du tour 1
+
+        assertEquals(2, partie.numeroTour());
+        assertEquals(Optional.of(ada), partie.combattantCourant());
+        partie.jouer(new Passer());
+        assertEquals(Optional.of(cyd), partie.combattantCourant(), "toujours sans Bob");
+    }
+
+    @Test
+    void unCombattantElimineNOccupePlusSaCase() {
+        bob.fixerEnergie(0);
+
+        assertTrue(partie.combattantEn(new Position(0, 4)).isEmpty());
+    }
+
+    // ----- victoire (US10) -----
+
+    @Test
+    void laPartieNEstPasTermineeTantQuIlResteDesAdversaires() {
+        partie.demarrer();
+        partie.jouer(new Passer());
+
+        assertFalse(partie.estTerminee());
+        assertTrue(partie.vainqueur().isEmpty());
+    }
+
+    @Test
+    void leDernierSurvivantGagne() {
+        partie.demarrer();
+        bob.fixerEnergie(0);
+        cyd.fixerEnergie(0);
+
+        partie.jouer(new Passer()); // Ada joue, puis la partie constate qu'elle est seule
+
+        assertTrue(partie.estTerminee());
+        assertEquals(Optional.of(ada), partie.vainqueur());
+        assertTrue(partie.combattantCourant().isEmpty(), "plus personne ne joue");
+    }
+
+    @Test
+    void siToutLeMondeEstElimineEnMemeTempsIlNYAPasDeVainqueur() {
+        partie.demarrer();
+        ada.fixerEnergie(0);
+        bob.fixerEnergie(0);
+        cyd.fixerEnergie(0);
+
+        partie.jouer(new Passer());
+
+        assertTrue(partie.estTerminee());
+        assertTrue(partie.vainqueur().isEmpty());
+    }
+
+    @Test
+    void onNePeutPlusJouerQuandLaPartieEstTerminee() {
+        partie.demarrer();
+        bob.fixerEnergie(0);
+        cyd.fixerEnergie(0);
+        partie.jouer(new Passer());
+
+        assertThrows(IllegalStateException.class, () -> partie.jouer(new Passer()));
+    }
+
+    @Test
+    void uneVictoireDesLeDemarrageSiUnSeulCombattantADeLEnergie() {
+        bob.fixerEnergie(0);
+        cyd.fixerEnergie(0);
+
+        partie.demarrer();
+
+        assertTrue(partie.estTerminee());
+        assertEquals(Optional.of(ada), partie.vainqueur());
+    }
+
+    // ----- limite de tours (US10) -----
+
+    @Test
+    void laLimiteDeToursDoitEtreAuMoinsUn() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Partie(grille, List.of(ada, bob), new OrdreFixe(), 0));
+    }
+
+    @Test
+    void avantLaLimiteLaPartieContinue() {
+        Partie courte = new Partie(grille, List.of(ada, bob, cyd), new OrdreFixe(), 2);
+        courte.demarrer();
+
+        jouerUnTourComplet(courte);
+
+        assertFalse(courte.estTerminee());
+        assertEquals(2, courte.numeroTour());
+    }
+
+    @Test
+    void aLaFinDuDernierTourLePlusDEnergieGagne() {
+        Partie courte = new Partie(grille, List.of(ada, bob, cyd), new OrdreFixe(), 2);
+        ada.fixerEnergie(10);
+        bob.fixerEnergie(15);
+        cyd.fixerEnergie(12);
+        courte.demarrer();
+
+        jouerUnTourComplet(courte);
+        jouerUnTourComplet(courte);
+
+        assertTrue(courte.estTerminee());
+        assertEquals(Optional.of(bob), courte.vainqueur());
+    }
+
+    @Test
+    void uneEgaliteDEnergieALaFinDonneUnMatchNul() {
+        Partie courte = new Partie(grille, List.of(ada, bob, cyd), new OrdreFixe(), 1);
+        ada.fixerEnergie(15);
+        bob.fixerEnergie(15);
+        cyd.fixerEnergie(12);
+        courte.demarrer();
+
+        jouerUnTourComplet(courte);
+
+        assertTrue(courte.estTerminee());
+        assertTrue(courte.vainqueur().isEmpty(), "Ada et Bob sont à égalité");
+    }
+
+    @Test
+    void leDepartageNeCompteQueLesCombattantsEnJeu() {
+        Partie courte = new Partie(grille, List.of(ada, bob, cyd), new OrdreFixe(), 1);
+        ada.fixerEnergie(8);
+        bob.fixerEnergie(50);
+        cyd.fixerEnergie(12);
+        courte.demarrer();
+        bob.tuer(); // le plus riche est mort : il ne peut pas gagner
+
+        jouerUnTourComplet(courte);
+
+        assertEquals(Optional.of(cyd), courte.vainqueur());
+    }
+
+    /** Fait passer chaque combattant encore en jeu jusqu'à la fin du tour en cours. */
+    private static void jouerUnTourComplet(Partie p) {
+        int tour = p.numeroTour();
+        while (!p.estTerminee() && p.numeroTour() == tour) {
+            p.jouer(new Passer());
+        }
     }
 }
