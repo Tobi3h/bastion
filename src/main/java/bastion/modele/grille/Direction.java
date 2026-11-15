@@ -1,7 +1,7 @@
 package bastion.modele.grille;
 
 /**
- * Les 4 directions de déplacement autorisées par le sujet.
+ * Les 4 directions de déplacement.
  *
  * <p>Chaque direction est un petit vecteur (décalage en ligne, décalage en colonne).
  */
