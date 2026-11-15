@@ -4,7 +4,16 @@ import bastion.modele.action.Action;
 import bastion.modele.action.ContexteAction;
 import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.engin.EtatEngin;
+import bastion.modele.evenement.ActionImpossible;
+import bastion.modele.evenement.CombattantAPasse;
+import bastion.modele.evenement.CombattantElimine;
+import bastion.modele.evenement.DiffuseurEvenements;
 import bastion.modele.evenement.EcouteurPartie;
+import bastion.modele.evenement.Evenement;
+import bastion.modele.evenement.PartieCommencee;
+import bastion.modele.evenement.PartieTerminee;
+import bastion.modele.evenement.TourCommence;
+import bastion.modele.evenement.TourDuCombattant;
 import bastion.modele.grille.Direction;
 import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
@@ -24,6 +33,10 @@ import java.util.Set;
  * <p>Un combattant dont l'énergie tombe à 0 ou moins est <b>éliminé</b> : il ne joue plus et
  * n'occupe plus sa case. La partie se termine quand il reste au plus un combattant (il gagne),
  * ou à la fin du dernier tour autorisé : le plus d'énergie gagne, une égalité donne un match nul.
+ *
+ * <p>Chaque changement est annoncé aux écouteurs (pattern Observer) : début de partie, nouveau
+ * tour, combattant qui reçoit la main, action impossible, élimination, fin de partie. Les actions
+ * annoncent elles-mêmes leur effet (par exemple {@link CombattantAPasse}).
  */
 public final class Partie implements ContexteAction {
 
@@ -31,8 +44,8 @@ public final class Partie implements ContexteAction {
     private final List<EtatCombattant> combattants;
     private final StrategieOrdre strategieOrdre;
     private final int nombreToursMax;
-    // Provisoire : sera remplacé par le DiffuseurEvenements de US11 une fois fusionné
-    private final List<EcouteurPartie> ecouteurs = new ArrayList<>();
+    private final DiffuseurEvenements diffuseur = new DiffuseurEvenements();
+    private final Set<Integer> eliminationsAnnoncees = new HashSet<>();
 
     private boolean demarree;
     private int numeroTour;
@@ -82,8 +95,11 @@ public final class Partie implements ContexteAction {
             throw new IllegalStateException("la partie est déjà démarrée");
         }
         demarree = true;
+        notifier(new PartieCommencee());
+        annoncerEliminations();
         if (!verifierDernierSurvivant()) {
             debuterTour();
+            annoncerJoueurCourant();
         }
     }
 
@@ -110,9 +126,13 @@ public final class Partie implements ContexteAction {
         boolean permise = action.estPermise(this, acteur);
         if (permise) {
             action.executer(this, acteur);
+        } else {
+            notifier(new ActionImpossible(acteur, "action impossible : " + action.decrire()));
         }
+        annoncerEliminations();
         if (!verifierDernierSurvivant()) {
             joueurSuivant();
+            annoncerJoueurCourant();
         }
         return permise;
     }
@@ -121,6 +141,7 @@ public final class Partie implements ContexteAction {
         numeroTour++;
         ordreDuTour = strategieOrdre.ordonner(enJeu());
         indexCourant = 0;
+        notifier(new TourCommence(numeroTour));
     }
 
     private void joueurSuivant() {
@@ -192,6 +213,27 @@ public final class Partie implements ContexteAction {
     private void terminer(EtatCombattant gagnant) {
         terminee = true;
         vainqueur = gagnant;
+        notifier(new PartieTerminee(gagnant, numeroTour));
+    }
+
+    // ===================================================================== événements
+
+    private void notifier(Evenement evenement) {
+        diffuseur.notifier(evenement);
+    }
+
+    /** Annonce le combattant qui a la main, sauf si la partie vient de se terminer. */
+    private void annoncerJoueurCourant() {
+        combattantCourant().ifPresent(c -> notifier(new TourDuCombattant(c, numeroTour)));
+    }
+
+    /** Annonce, une seule fois chacun, les combattants sortis du jeu depuis la dernière annonce. */
+    private void annoncerEliminations() {
+        for (EtatCombattant c : combattants) {
+            if (!estEnJeu(c) && eliminationsAnnoncees.add(c.identifiant())) {
+                notifier(new CombattantElimine(c));
+            }
+        }
     }
 
     // ===================================================================== lecture (Plateau)
@@ -261,12 +303,12 @@ public final class Partie implements ContexteAction {
 
     @Override
     public void ajouterEcouteur(EcouteurPartie ecouteur) {
-        ecouteurs.add(Objects.requireNonNull(ecouteur, "ecouteur"));
+        diffuseur.ajouter(ecouteur);
     }
 
     @Override
     public void retirerEcouteur(EcouteurPartie ecouteur) {
-        ecouteurs.remove(ecouteur);
+        diffuseur.retirer(ecouteur);
     }
 
     // ===================================================================== opérations (ContexteAction)
@@ -274,6 +316,7 @@ public final class Partie implements ContexteAction {
     @Override
     public void passer(EtatCombattant acteur) {
         // Attendre ne change rien et ne coûte aucune énergie
+        notifier(new CombattantAPasse(acteur));
     }
 
     @Override
