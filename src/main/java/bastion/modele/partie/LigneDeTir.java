@@ -18,10 +18,10 @@ public final class LigneDeTir {
 
     private LigneDeTir() {
     }
-
-    /**
+        /**
      * Liste des combattants en jeu touchés par un tir.
      *
+     * @param <C>         le type des combattants
      * @param grille      le terrain, pour les murs
      * @param combattants tous les combattants
      * @param origine     la case du tireur
@@ -29,9 +29,10 @@ public final class LigneDeTir {
      * @param portee      la portée d : seules les cases à distance strictement inférieure sont touchées
      * @return les combattants touchés, de chaque côté du plus proche au plus lointain
      */
-    public static List<EtatCombattant> cibles(Grille grille, List<? extends EtatCombattant> combattants,
-                                              Position origine, boolean horizontal, int portee) {
-        List<EtatCombattant> touches = new ArrayList<>();
+    public static <C extends EtatCombattant> List<C> cibles(Grille grille, List<C> combattants,
+                                                            Position origine, boolean horizontal,
+                                                            int portee) {
+        List<C> touches = new ArrayList<>();
         Direction[] sens = horizontal
                 ? new Direction[] {Direction.GAUCHE, Direction.DROITE}
                 : new Direction[] {Direction.HAUT, Direction.BAS};
@@ -42,7 +43,7 @@ public final class LigneDeTir {
                 if (grille.estMur(courante)) {
                     break;
                 }
-                for (EtatCombattant c : combattants) {
+                for (C c : combattants) {
                     if (c.estVivant() && c.energie() > 0 && c.position().equals(courante)) {
                         touches.add(c);
                     }

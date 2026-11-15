@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import bastion.modele.action.Action;
+import bastion.modele.combattant.Combattant;
 import bastion.modele.action.ContexteAction;
 import bastion.modele.action.Passer;
 import bastion.modele.combattant.EtatCombattant;
@@ -32,7 +33,7 @@ class PartieTest {
      * Faux combattant : on peut changer son énergie ou le « tuer » pour simuler ce que
      * feront les actions des autres stories (tir, bombe…).
      */
-    private static final class CombattantTest implements EtatCombattant {
+    private static final class CombattantTest implements Combattant {
         private final int identifiant;
         private final String nom;
         private final Position position;
@@ -62,6 +63,8 @@ class PartieTest {
         @Override public int mines() { return 0; }
         @Override public int bombes() { return 0; }
         @Override public int tirs() { return 0; }
+        @Override public void retirerEnergie(int valeur) { energie -= valeur; }
+        @Override public void consommerTir() { }
     }
 
     /** Fausse action qui note qui l'a exécutée ; on choisit si elle est permise. */
@@ -248,7 +251,6 @@ class PartieTest {
     @Test
     void lesActionsDesAutresStoriesNeSontPasEncoreDisponibles() {
         assertThrows(UnsupportedOperationException.class, () -> partie.deplacer(ada, Direction.BAS));
-        assertThrows(UnsupportedOperationException.class, () -> partie.tirer(ada, true));
         assertThrows(UnsupportedOperationException.class,
                 () -> partie.poserEngin(ada, new Position(1, 1), true, true));
         assertThrows(UnsupportedOperationException.class, () -> partie.activerBouclier(ada));
@@ -472,4 +474,5 @@ class PartieTest {
             p.jouer(new Passer());
         }
     }
+   
 }

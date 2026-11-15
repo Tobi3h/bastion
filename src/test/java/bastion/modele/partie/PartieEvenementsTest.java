@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import bastion.modele.action.Action;
 import bastion.modele.action.ContexteAction;
 import bastion.modele.action.Passer;
+import bastion.modele.combattant.Combattant;
 import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.evenement.ActionImpossible;
 import bastion.modele.evenement.CombattantAPasse;
@@ -32,7 +33,7 @@ class PartieEvenementsTest {
     private static final int TOURS_MAX = 100;
 
     /** Faux combattant dont on peut changer l'énergie ou qu'on peut « tuer ». */
-    private static final class CombattantTest implements EtatCombattant {
+    private static final class CombattantTest implements Combattant {
         private final int identifiant;
         private final String nom;
         private final Position position;
@@ -62,6 +63,8 @@ class PartieEvenementsTest {
         @Override public int mines() { return 0; }
         @Override public int bombes() { return 0; }
         @Override public int tirs() { return 0; }
+        @Override public void retirerEnergie(int valeur) { energie -= valeur; }
+        @Override public void consommerTir() { }
     }
 
     /** Action toujours interdite. */

@@ -1,7 +1,9 @@
 package bastion.modele.partie;
 
+import bastion.config.ConfigurationJeu;
 import bastion.modele.action.Action;
 import bastion.modele.action.ContexteAction;
+import bastion.modele.combattant.Combattant;
 import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.engin.EtatEngin;
 import bastion.modele.evenement.ActionImpossible;
@@ -41,7 +43,8 @@ import java.util.Set;
 public final class Partie implements ContexteAction {
 
     private final Grille grille;
-    private final List<EtatCombattant> combattants;
+    private final List<Combattant> combattants;
+    private final ConfigurationJeu configuration;
     private final StrategieOrdre strategieOrdre;
     private final int nombreToursMax;
     private final DiffuseurEvenements diffuseur = new DiffuseurEvenements();
@@ -55,15 +58,30 @@ public final class Partie implements ContexteAction {
     private EtatCombattant vainqueur;
 
     /**
-     * Prépare une partie. Elle ne commence qu'à l'appel de {@link #demarrer()}.
+     * Prépare une partie avec la configuration par défaut.
      *
      * @param grille         le terrain, déjà rempli
      * @param combattants    les combattants, déjà placés (au moins 2, identifiants tous différents)
      * @param strategieOrdre la règle d'ordre de passage
      * @param nombreToursMax nombre de tours au bout duquel la partie s'arrête (au moins 1)
      */
-    public Partie(Grille grille, List<? extends EtatCombattant> combattants, StrategieOrdre strategieOrdre,
+    public Partie(Grille grille, List<? extends Combattant> combattants, StrategieOrdre strategieOrdre,
                   int nombreToursMax) {
+        this(grille, combattants, strategieOrdre, nombreToursMax, ConfigurationJeu.creerParDefaut());
+    }
+
+    /**
+     * Prépare une partie. Elle ne commence qu'à l'appel de {@link #demarrer()}.
+     *
+     * @param grille         le terrain, déjà rempli
+     * @param combattants    les combattants, déjà placés (au moins 2, identifiants tous différents)
+     * @param strategieOrdre la règle d'ordre de passage
+     * @param nombreToursMax nombre de tours au bout duquel la partie s'arrête (au moins 1)
+     * @param configuration  les paramètres du jeu (portée et dégâts des tirs, etc.)
+     */
+    public Partie(Grille grille, List<? extends Combattant> combattants, StrategieOrdre strategieOrdre,
+                  int nombreToursMax, ConfigurationJeu configuration) {
+        this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.grille = Objects.requireNonNull(grille, "grille");
         this.strategieOrdre = Objects.requireNonNull(strategieOrdre, "strategieOrdre");
         if (nombreToursMax < 1) {
@@ -260,7 +278,7 @@ public final class Partie implements ContexteAction {
 
     @Override
     public List<EtatCombattant> combattants() {
-        return combattants;
+        return List.copyOf(combattants);
     }
 
     @Override
@@ -326,7 +344,26 @@ public final class Partie implements ContexteAction {
 
     @Override
     public void tirer(EtatCombattant acteur, boolean horizontal) {
-        throw new UnsupportedOperationException("tir : US07");
+        Combattant tireur = modifiable(acteur);
+        tireur.consommerTir();
+        List<Combattant> touches = LigneDeTir.cibles(grille, combattants, tireur.position(), horizontal,
+                configuration.getPorteeTir());
+        for (Combattant cible : touches) {
+            // Le bouclier (US09) protège des tirs
+            if (!cible.aBouclier()) {
+                cible.retirerEnergie(configuration.getDegatsTir());
+            }
+        }
+    }
+
+    /** Retrouve, parmi les combattants de la partie, la version modifiable d'un combattant. */
+    private Combattant modifiable(EtatCombattant etat) {
+        for (Combattant c : combattants) {
+            if (c.identifiant() == etat.identifiant()) {
+                return c;
+            }
+        }
+        throw new IllegalArgumentException("combattant inconnu : " + etat.nom());
     }
 
     @Override
