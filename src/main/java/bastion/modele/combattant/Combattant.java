@@ -21,4 +21,18 @@ public interface Combattant extends EtatCombattant {
      * @throws IllegalStateException s'il ne reste aucun tir
      */
     void consommerTir();
+
+    /**
+     * Consomme une mine.
+     *
+     * @throws IllegalStateException s'il ne reste aucune mine
+     */
+    void consommerMine();
+
+    /**
+     * Consomme une bombe.
+     *
+     * @throws IllegalStateException s'il ne reste aucune bombe
+     */
+    void consommerBombe();
 }

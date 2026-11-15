@@ -13,8 +13,8 @@ public final class CombattantBase implements Combattant {
     private final String nom;
     private final Position position;
     private int energie;
-    private final int mines;
-    private final int bombes;
+    private int mines;
+    private int bombes;
     private int tirs;
 
     /**
@@ -98,5 +98,21 @@ public final class CombattantBase implements Combattant {
             throw new IllegalStateException(nom + " n'a plus de tir");
         }
         tirs--;
+    }
+
+    @Override
+    public void consommerMine() {
+        if (mines <= 0) {
+            throw new IllegalStateException(nom + " n'a plus de mine");
+        }
+        mines--;
+    }
+
+    @Override
+    public void consommerBombe() {
+        if (bombes <= 0) {
+            throw new IllegalStateException(nom + " n'a plus de bombe");
+        }
+        bombes--;
     }
 }

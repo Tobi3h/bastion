@@ -65,6 +65,8 @@ class PartieEvenementsTest {
         @Override public int tirs() { return 0; }
         @Override public void retirerEnergie(int valeur) { energie -= valeur; }
         @Override public void consommerTir() { }
+                @Override public void consommerMine() { }
+        @Override public void consommerBombe() { }
     }
 
     /** Action toujours interdite. */

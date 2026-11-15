@@ -65,6 +65,8 @@ class PartieTest {
         @Override public int tirs() { return 0; }
         @Override public void retirerEnergie(int valeur) { energie -= valeur; }
         @Override public void consommerTir() { }
+                @Override public void consommerMine() { }
+        @Override public void consommerBombe() { }
     }
 
     /** Fausse action qui note qui l'a exécutée ; on choisit si elle est permise. */
@@ -251,8 +253,6 @@ class PartieTest {
     @Test
     void lesActionsDesAutresStoriesNeSontPasEncoreDisponibles() {
         assertThrows(UnsupportedOperationException.class, () -> partie.deplacer(ada, Direction.BAS));
-        assertThrows(UnsupportedOperationException.class,
-                () -> partie.poserEngin(ada, new Position(1, 1), true, true));
         assertThrows(UnsupportedOperationException.class, () -> partie.activerBouclier(ada));
     }
 
