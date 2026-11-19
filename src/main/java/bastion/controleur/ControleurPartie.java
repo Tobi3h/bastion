@@ -1,5 +1,6 @@
 package bastion.controleur;
 
+import bastion.match.Match;
 import bastion.modele.action.Passer;
 import bastion.modele.partie.Partie;
 import bastion.modele.plateau.Plateau;
@@ -10,8 +11,8 @@ import java.util.Objects;
  * le combattant dont c'est le tour.
  *
  * <p>Il ne sait pas <em>comment</em> un coup est choisi : ce travail revient au match et aux robots
- * (US14). On lui donne donc un {@link Runnable} « joue un coup » ; quand le match existera, on passera
- * simplement {@code match::jouerUnCoup}. La vue, elle, n'appelle jamais le modèle directement pour
+ * (US14). On lui donne donc un {@link Runnable} « joue un coup » : pour une vraie partie, c'est
+ * {@code match::etape}, voir {@link #pour(Match)}. La vue, elle, n'appelle jamais le modèle directement pour
  * jouer : tout passe par ici. Et elle se redessine grâce aux événements, pas grâce à ce contrôleur.
  */
 public final class ControleurPartie {
@@ -29,6 +30,17 @@ public final class ControleurPartie {
     public ControleurPartie(Plateau plateau, Runnable jouerUnCoup) {
         this.plateau = Objects.requireNonNull(plateau, "Le plateau ne peut pas être nul");
         this.jouerUnCoup = Objects.requireNonNull(jouerUnCoup, "Le coup à jouer ne peut pas être nul");
+    }
+
+    /**
+     * Contrôleur d'une vraie partie : « Suivant » fait jouer le combattant courant par son pilote
+     * (robot ou, plus tard, humain), via le {@link Match}.
+     *
+     * @param match le match, dont la partie est déjà démarrée
+     * @return un contrôleur branché sur ce match
+     */
+    public static ControleurPartie pour(Match match) {
+        return new ControleurPartie(match.plateau(), match::etape);
     }
 
     /**

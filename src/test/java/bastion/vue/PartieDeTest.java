@@ -1,6 +1,6 @@
 package bastion.vue;
 
-import bastion.modele.combattant.EtatCombattant;
+import bastion.modele.combattant.CombattantBase;
 import bastion.modele.engin.EtatEngin;
 import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
@@ -12,16 +12,6 @@ import java.util.List;
 
 /** Outils de test : une petite partie à 2 combattants et un plateau qui contient une mine. */
 public final class PartieDeTest {
-
-    /** Faux combattant immobile. */
-    public record Faux(int identifiant, String nom, Position position) implements EtatCombattant {
-        @Override public int energie() { return 10; }
-        @Override public boolean estVivant() { return true; }
-        @Override public boolean aBouclier() { return false; }
-        @Override public int mines() { return 1; }
-        @Override public int bombes() { return 1; }
-        @Override public int tirs() { return 1; }
-    }
 
     /** Mine visible seulement de son propriétaire. */
     public record Mine(Position position, int identifiantProprietaire) implements EtatEngin {
@@ -36,8 +26,8 @@ public final class PartieDeTest {
     public static Partie creer(int toursMax) {
         Grille grille = new Grille(5, 5);
         grille.placerMur(new Position(2, 2));
-        return new Partie(grille, List.of(new Faux(1, "Alice", new Position(0, 0)),
-                new Faux(2, "Bob", new Position(4, 4))), new OrdreFixe(), toursMax);
+        return new Partie(grille, List.of(new CombattantBase(1, "Alice", new Position(0, 0), 10, 1, 1, 1),
+                new CombattantBase(2, "Bob", new Position(4, 4), 10, 1, 1, 1)), new OrdreFixe(), toursMax);
     }
 
     /** Enveloppe la partie pour que engins() renvoie la liste donnée (le reste est délégué). */
