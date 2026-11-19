@@ -1,8 +1,11 @@
 package bastion.modele.partie;
 
+import bastion.config.ConfigurationJeu;
 import bastion.modele.action.Action;
 import bastion.modele.action.ContexteAction;
+import bastion.modele.combattant.Combattant;
 import bastion.modele.combattant.EtatCombattant;
+import bastion.modele.engin.Engin;
 import bastion.modele.engin.EtatEngin;
 import bastion.modele.evenement.ActionImpossible;
 import bastion.modele.evenement.CombattantAPasse;
@@ -28,7 +31,8 @@ import java.util.Set;
  * Le moteur de la partie, il fait jouer les combattants l'un après l'autre, tour par tour.
  *
  * <p>Un <b>tour</b> se termine quand chaque combattant en jeu a joué une fois. Au début de
- * chaque tour, la {@link StrategieOrdre} décide de l'ordre de passage.
+ * chaque tour, les bombes avancent leur compte à rebours, puis la {@link StrategieOrdre}
+ * décide de l'ordre de passage.
  *
  * <p>Un combattant dont l'énergie tombe à 0 ou moins est <b>éliminé</b> : il ne joue plus et
  * n'occupe plus sa case. La partie se termine quand il reste au plus un combattant (il gagne),
@@ -41,9 +45,11 @@ import java.util.Set;
 public final class Partie implements ContexteAction {
 
     private final Grille grille;
-    private final List<EtatCombattant> combattants;
+    private final List<Combattant> combattants;
+    private final ConfigurationJeu configuration;
     private final StrategieOrdre strategieOrdre;
     private final int nombreToursMax;
+    private final List<Engin> engins = new ArrayList<>();
     private final DiffuseurEvenements diffuseur = new DiffuseurEvenements();
     private final Set<Integer> eliminationsAnnoncees = new HashSet<>();
 
@@ -55,15 +61,30 @@ public final class Partie implements ContexteAction {
     private EtatCombattant vainqueur;
 
     /**
-     * Prépare une partie. Elle ne commence qu'à l'appel de {@link #demarrer()}.
+     * Prépare une partie avec la configuration par défaut.
      *
      * @param grille         le terrain, déjà rempli
      * @param combattants    les combattants, déjà placés (au moins 2, identifiants tous différents)
      * @param strategieOrdre la règle d'ordre de passage
      * @param nombreToursMax nombre de tours au bout duquel la partie s'arrête (au moins 1)
      */
-    public Partie(Grille grille, List<? extends EtatCombattant> combattants, StrategieOrdre strategieOrdre,
+    public Partie(Grille grille, List<? extends Combattant> combattants, StrategieOrdre strategieOrdre,
                   int nombreToursMax) {
+        this(grille, combattants, strategieOrdre, nombreToursMax, ConfigurationJeu.creerParDefaut());
+    }
+
+    /**
+     * Prépare une partie. Elle ne commence qu'à l'appel de {@link #demarrer()}.
+     *
+     * @param grille         le terrain, déjà rempli
+     * @param combattants    les combattants, déjà placés (au moins 2, identifiants tous différents)
+     * @param strategieOrdre la règle d'ordre de passage
+     * @param nombreToursMax nombre de tours au bout duquel la partie s'arrête (au moins 1)
+     * @param configuration  les paramètres du jeu (portée et dégâts des tirs, engins, etc.)
+     */
+    public Partie(Grille grille, List<? extends Combattant> combattants, StrategieOrdre strategieOrdre,
+                  int nombreToursMax, ConfigurationJeu configuration) {
+        this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.grille = Objects.requireNonNull(grille, "grille");
         this.strategieOrdre = Objects.requireNonNull(strategieOrdre, "strategieOrdre");
         if (nombreToursMax < 1) {
@@ -137,8 +158,17 @@ public final class Partie implements ContexteAction {
         return permise;
     }
 
+    /**
+     * Début d'un tour : les bombes décomptent et explosent éventuellement, puis on fixe l'ordre
+     * de passage parmi les combattants encore en jeu.
+     */
     private void debuterTour() {
         numeroTour++;
+        decompterBombes();
+        annoncerEliminations();
+        if (verifierDernierSurvivant()) {
+            return;
+        }
         ordreDuTour = strategieOrdre.ordonner(enJeu());
         indexCourant = 0;
         notifier(new TourCommence(numeroTour));
@@ -260,7 +290,7 @@ public final class Partie implements ContexteAction {
 
     @Override
     public List<EtatCombattant> combattants() {
-        return combattants;
+        return List.copyOf(combattants);
     }
 
     @Override
@@ -275,7 +305,7 @@ public final class Partie implements ContexteAction {
 
     @Override
     public List<EtatEngin> engins() {
-        return List.of(); // US08 : mines et bombes
+        return List.copyOf(engins);
     }
 
     @Override
@@ -321,21 +351,95 @@ public final class Partie implements ContexteAction {
 
     @Override
     public void deplacer(EtatCombattant acteur, Direction direction) {
+        // US06 : après chaque pas, appeler declencherEnginSous(...) sur le combattant déplacé
         throw new UnsupportedOperationException("déplacement : US06");
     }
 
     @Override
     public void tirer(EtatCombattant acteur, boolean horizontal) {
-        throw new UnsupportedOperationException("tir : US07");
+        Combattant tireur = modifiable(acteur);
+        tireur.consommerTir();
+        List<Combattant> touches = LigneDeTir.cibles(grille, combattants, tireur.position(), horizontal,
+                configuration.getPorteeTir());
+        for (Combattant cible : touches) {
+            // Le bouclier (US09) protège des tirs
+            if (!cible.aBouclier()) {
+                cible.retirerEnergie(configuration.getDegatsTir());
+            }
+        }
     }
 
     @Override
     public void poserEngin(EtatCombattant acteur, Position cible, boolean estBombe, boolean visiblePourTous) {
-        throw new UnsupportedOperationException("pose d'engin : US08");
+        Combattant poseur = modifiable(acteur);
+        if (estBombe) {
+            poseur.consommerBombe();
+        } else {
+            poseur.consommerMine();
+        }
+        engins.add(new Engin(cible, poseur.identifiant(), estBombe, visiblePourTous,
+                configuration.getDelaiBombe()));
     }
 
     @Override
     public void activerBouclier(EtatCombattant acteur) {
         throw new UnsupportedOperationException("bouclier : US09");
+    }
+
+    /**
+     * Fait exploser l'engin qui se trouve sous un combattant, s'il y en a un.
+     *
+     * <p>À appeler par le déplacement (US06) chaque fois qu'un combattant arrive sur une case.
+     *
+     * @param victime le combattant qui vient d'arriver sur sa case
+     */
+    void declencherEnginSous(Combattant victime) {
+        for (Engin engin : List.copyOf(engins)) {
+            if (engin.position().equals(victime.position())) {
+                exploser(engin);
+            }
+        }
+    }
+
+    // ===================================================================== engins
+
+    /** Avance le compte à rebours de chaque bombe, et fait exploser celles qui arrivent à 0. */
+    private void decompterBombes() {
+        for (Engin engin : List.copyOf(engins)) {
+            if (engin.estBombe() && engin.decompter()) {
+                exploser(engin);
+            }
+        }
+    }
+
+    /**
+     * Fait exploser un engin et le retire de la grille. Une mine touche sa case ; une bombe
+     * touche sa case et les 8 voisines. Le bouclier protège des bombes, pas des mines.
+     */
+    private void exploser(Engin engin) {
+        engins.remove(engin);
+        Set<Position> zone = new HashSet<>();
+        zone.add(engin.position());
+        int degats = configuration.getDegatsMine();
+        if (engin.estBombe()) {
+            zone.addAll(engin.position().voisines8());
+            degats = configuration.getDegatsBombe();
+        }
+        for (Combattant c : combattants) {
+            boolean protege = engin.estBombe() && c.aBouclier();
+            if (estEnJeu(c) && zone.contains(c.position()) && !protege) {
+                c.retirerEnergie(degats);
+            }
+        }
+    }
+
+    /** Retrouve, parmi les combattants de la partie, la version modifiable d'un combattant. */
+    private Combattant modifiable(EtatCombattant etat) {
+        for (Combattant c : combattants) {
+            if (c.identifiant() == etat.identifiant()) {
+                return c;
+            }
+        }
+        throw new IllegalArgumentException("combattant inconnu : " + etat.nom());
     }
 }

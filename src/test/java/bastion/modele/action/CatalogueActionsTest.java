@@ -1,8 +1,11 @@
 package bastion.modele.action;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import bastion.modele.combattant.CombattantBase;
 import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
@@ -19,23 +22,13 @@ import org.junit.jupiter.api.Test;
  */
 class CatalogueActionsTest {
 
-    /** Faux combattant : le vrai arrivera avec US04. */
-    private record CombattantTest(int identifiant, String nom, Position position) implements EtatCombattant {
-        @Override public int energie() { return 10; }
-        @Override public boolean estVivant() { return true; }
-        @Override public boolean aBouclier() { return false; }
-        @Override public int mines() { return 2; }
-        @Override public int bombes() { return 2; }
-        @Override public int tirs() { return 5; }
-    }
-
     private Plateau vueDAda;
-    private EtatCombattant ada;
+    private CombattantBase ada;
 
     @BeforeEach
     void preparer() {
-        ada = new CombattantTest(1, "Ada", new Position(2, 2));
-        EtatCombattant bob = new CombattantTest(2, "Bob", new Position(4, 4));
+        ada = new CombattantBase(1, "Ada", new Position(2, 2), 10, 2, 2, 5);
+        CombattantBase bob = new CombattantBase(2, "Bob", new Position(4, 4), 10, 2, 2, 5);
         Partie partie = new Partie(new Grille(5, 5), List.of(ada, bob), new OrdreFixe(), 10);
         partie.demarrer();
         vueDAda = new ProxyPlateauJoueur(partie, ada.identifiant());
@@ -57,5 +50,34 @@ class CatalogueActionsTest {
         for (Action action : CatalogueActions.actionsPermises(vueDAda, ada)) {
             assertTrue(action.estPermise(vueDAda, ada), "coup interdit proposé : " + action.decrire());
         }
+    }
+
+    @Test
+    void lesDeuxTirsSontProposesQuandIlResteDesMunitions() {
+        long tirs = CatalogueActions.actionsPermises(vueDAda, ada).stream()
+                .filter(action -> action instanceof Tirer).count();
+
+        assertEquals(2, tirs);
+    }
+
+    @Test
+    void minesEtBombesVisiblesOuCacheesSontProposeesSurLes8CasesVoisines() {
+        long poses = CatalogueActions.actionsPermises(vueDAda, ada).stream()
+                .filter(action -> action instanceof PoserEngin).count();
+
+        assertEquals(8 * 2 * 2, poses); // 8 cases × (mine ou bombe) × (visible ou cachée)
+    }
+
+    @Test
+    void sansMunitionsSeulPasserEstPropose() {
+        CombattantBase desarme = new CombattantBase(3, "Cyd", new Position(0, 0), 10, 0, 0, 0);
+        CombattantBase autre = new CombattantBase(4, "Dan", new Position(4, 4), 10, 0, 0, 0);
+        Partie partie = new Partie(new Grille(5, 5), List.of(desarme, autre), new OrdreFixe(), 10);
+        partie.demarrer();
+
+        List<Action> coups = CatalogueActions.actionsPermises(new ProxyPlateauJoueur(partie, 3), desarme);
+
+        assertEquals(1, coups.size());
+        assertInstanceOf(Passer.class, coups.get(0));
     }
 }

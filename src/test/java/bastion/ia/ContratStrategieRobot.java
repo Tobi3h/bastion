@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import bastion.modele.action.Action;
+import bastion.modele.combattant.CombattantBase;
 import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
@@ -25,18 +26,8 @@ import org.junit.jupiter.api.Test;
  */
 abstract class ContratStrategieRobot {
 
-    /** Faux combattant : le vrai arrivera avec US04. */
-    private record CombattantTest(int identifiant, String nom, Position position) implements EtatCombattant {
-        @Override public int energie() { return 10; }
-        @Override public boolean estVivant() { return true; }
-        @Override public boolean aBouclier() { return false; }
-        @Override public int mines() { return 2; }
-        @Override public int bombes() { return 2; }
-        @Override public int tirs() { return 5; }
-    }
-
     private Plateau vueDuRobot;
-    private EtatCombattant moi;
+    private CombattantBase moi;
 
     /**
      * La stratégie à vérifier.
@@ -47,8 +38,8 @@ abstract class ContratStrategieRobot {
 
     @BeforeEach
     void preparer() {
-        moi = new CombattantTest(1, "Robot", new Position(2, 2));
-        EtatCombattant adversaire = new CombattantTest(2, "Adversaire", new Position(4, 4));
+        moi = new CombattantBase(1, "Robot", new Position(2, 2), 10, 2, 2, 5);
+        CombattantBase adversaire = new CombattantBase(2, "Adversaire", new Position(4, 4), 10, 2, 2, 5);
         Partie partie = new Partie(new Grille(5, 5), List.of(moi, adversaire), new OrdreFixe(), 10);
         partie.demarrer();
         vueDuRobot = new ProxyPlateauJoueur(partie, moi.identifiant());

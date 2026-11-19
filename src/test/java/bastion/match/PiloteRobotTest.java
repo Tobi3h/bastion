@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import bastion.ia.StrategieRobot;
 import bastion.modele.action.Action;
 import bastion.modele.action.Passer;
+import bastion.modele.combattant.CombattantBase;
 import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
@@ -24,16 +25,6 @@ import org.junit.jupiter.api.Test;
  */
 class PiloteRobotTest {
 
-    /** Faux combattant : le vrai arrivera avec US04. */
-    private record CombattantTest(int identifiant, String nom, Position position) implements EtatCombattant {
-        @Override public int energie() { return 10; }
-        @Override public boolean estVivant() { return true; }
-        @Override public boolean aBouclier() { return false; }
-        @Override public int mines() { return 0; }
-        @Override public int bombes() { return 0; }
-        @Override public int tirs() { return 0; }
-    }
-
     /** Fausse stratégie qui joue toujours le même coup et note ce qu'on lui a donné. */
     private static final class StrategieEspion implements StrategieRobot {
         private final Action coup = new Passer();
@@ -51,15 +42,15 @@ class PiloteRobotTest {
     }
 
     private Plateau vueDAda;
-    private EtatCombattant ada;
+    private CombattantBase ada;
     private StrategieEspion strategie;
     private Random hasard;
     private PiloteRobot pilote;
 
     @BeforeEach
     void preparer() {
-        ada = new CombattantTest(1, "Ada", new Position(0, 0));
-        EtatCombattant bob = new CombattantTest(2, "Bob", new Position(2, 2));
+        ada = new CombattantBase(1, "Ada", new Position(0, 0), 10, 2, 2, 5);
+        CombattantBase bob = new CombattantBase(2, "Bob", new Position(2, 2), 10, 2, 2, 5);
         Partie partie = new Partie(new Grille(3, 3), List.of(ada, bob), new OrdreFixe(), 10);
         vueDAda = new ProxyPlateauJoueur(partie, ada.identifiant());
         strategie = new StrategieEspion();

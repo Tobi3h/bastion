@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import bastion.ia.StrategieAleatoire;
 import bastion.modele.action.Action;
 import bastion.modele.action.Passer;
+import bastion.modele.combattant.CombattantBase;
 import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
@@ -32,16 +33,7 @@ import org.junit.jupiter.api.Test;
 class MatchTest {
 
     private static final int TOURS_MAX = 20;
-
-    /** Faux combattant : le vrai arrivera avec US04. */
-    private record CombattantTest(int identifiant, String nom, Position position) implements EtatCombattant {
-        @Override public int energie() { return 10; }
-        @Override public boolean estVivant() { return true; }
-        @Override public boolean aBouclier() { return false; }
-        @Override public int mines() { return 0; }
-        @Override public int bombes() { return 0; }
-        @Override public int tirs() { return 0; }
-    }
+    private static final int ENERGIE_DEPART = 10;
 
     /** Faux pilote qui répond ce qu'on lui dit et note ce qu'il a reçu. */
     private static final class PiloteEspion implements Pilote {
@@ -61,14 +53,14 @@ class MatchTest {
         }
     }
 
-    private CombattantTest ada;
-    private CombattantTest bob;
+    private CombattantBase ada;
+    private CombattantBase bob;
     private Partie partie;
 
     @BeforeEach
     void preparer() {
-        ada = new CombattantTest(1, "Ada", new Position(0, 0));
-        bob = new CombattantTest(2, "Bob", new Position(4, 4));
+        ada = new CombattantBase(1, "Ada", new Position(0, 0), ENERGIE_DEPART, 2, 2, 5);
+        bob = new CombattantBase(2, "Bob", new Position(4, 4), ENERGIE_DEPART, 2, 2, 5);
         partie = new Partie(new Grille(5, 5), List.of(ada, bob), new OrdreFixe(), TOURS_MAX);
         partie.demarrer();
     }
@@ -135,8 +127,8 @@ class MatchTest {
 
     @Test
     void unePartieEntreRobotsAleatoiresVaJusquALaFin() {
-        CombattantTest cyd = new CombattantTest(3, "Cyd", new Position(0, 4));
-        CombattantTest dan = new CombattantTest(4, "Dan", new Position(4, 0));
+        CombattantBase cyd = new CombattantBase(3, "Cyd", new Position(0, 4), ENERGIE_DEPART, 2, 2, 5);
+        CombattantBase dan = new CombattantBase(4, "Dan", new Position(4, 0), ENERGIE_DEPART, 2, 2, 5);
         Partie partieDeRobots = new Partie(new Grille(5, 5), List.of(ada, bob, cyd, dan), new OrdreFixe(),
                 TOURS_MAX);
         partieDeRobots.demarrer();
@@ -150,7 +142,31 @@ class MatchTest {
         match.jouerJusquALaFin();
 
         assertTrue(match.estTerminee());
-        assertEquals(TOURS_MAX, partieDeRobots.numeroTour());
+        assertTrue(partieDeRobots.numeroTour() <= TOURS_MAX);
+        // les robots ne se contentent pas de passer : quelqu'un a pris des dégâts
+        assertTrue(partieDeRobots.combattants().stream().anyMatch(c -> c.energie() < ENERGIE_DEPART));
+    }
+
+    @Test
+    void cinquantePartiesEntreRobotsAleatoiresVontJusquALaFinSansErreur() {
+        for (int graine = 0; graine < 50; graine++) {
+            List<CombattantBase> combattants = List.of(
+                    new CombattantBase(1, "Ada", new Position(0, 0), ENERGIE_DEPART, 2, 2, 5),
+                    new CombattantBase(2, "Bob", new Position(4, 4), ENERGIE_DEPART, 2, 2, 5),
+                    new CombattantBase(3, "Cyd", new Position(0, 4), ENERGIE_DEPART, 2, 2, 5),
+                    new CombattantBase(4, "Dan", new Position(4, 0), ENERGIE_DEPART, 2, 2, 5));
+            Partie partieDeRobots = new Partie(new Grille(5, 5), combattants, new OrdreFixe(), TOURS_MAX);
+            partieDeRobots.demarrer();
+            Map<Integer, Pilote> robots = new HashMap<>();
+            for (CombattantBase combattant : combattants) {
+                robots.put(combattant.identifiant(),
+                        new PiloteRobot(new StrategieAleatoire(), new Random(graine * 10L + combattant.identifiant())));
+            }
+
+            new Match(partieDeRobots, robots).jouerJusquALaFin();
+
+            assertTrue(partieDeRobots.estTerminee(), "graine " + graine);
+        }
     }
 
     @Test

@@ -1,6 +1,7 @@
 package bastion.modele.action;
 
 import bastion.modele.combattant.EtatCombattant;
+import bastion.modele.grille.Position;
 import bastion.modele.plateau.Plateau;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +30,17 @@ public final class CatalogueActions {
      */
     public static List<Action> actionsPermises(Plateau plateau, EtatCombattant acteur) {
         List<Action> candidats = new ArrayList<>();
-        // Les autres actions viendront ici, une fois US06 à US09 fusionnées.
+        // US06 (déplacement) et US09 (bouclier) viendront ici une fois fusionnées.
+        for (boolean horizontal : List.of(true, false)) {
+            candidats.add(new Tirer(horizontal));
+        }
+        for (Position cible : acteur.position().voisines8()) {
+            for (boolean bombe : List.of(false, true)) {
+                for (boolean visiblePourTous : List.of(true, false)) {
+                    candidats.add(new PoserEngin(cible, bombe, visiblePourTous));
+                }
+            }
+        }
         candidats.add(new Passer());
         return candidats.stream().filter(action -> action.estPermise(plateau, acteur)).toList();
     }
