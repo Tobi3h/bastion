@@ -1,7 +1,17 @@
 package bastion;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import bastion.config.ConfigurationJeu;
+import bastion.match.Match;
+import bastion.modele.combattant.EtatCombattant;
+import bastion.modele.grille.Position;
+import bastion.modele.plateau.Plateau;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -11,6 +21,8 @@ import org.junit.jupiter.api.Test;
  */
 class MainTest {
 
+    private static final ConfigurationJeu CONFIG = ConfigurationJeu.creerParDefaut();
+
     @Test
     void leMessageAccueilContientLeNomDuJeu() {
         // Agir
@@ -18,5 +30,59 @@ class MainTest {
 
         // Vérifier
         assertTrue(message.contains("Bastion"), "Le message doit citer le nom du jeu");
+    }
+
+    @Test
+    void lePlateauALaTailleDeLaConfiguration() {
+        Plateau plateau = Main.creerMatch(CONFIG, 1).plateau();
+
+        assertEquals(CONFIG.getHauteurGrille(), plateau.nombreLignes());
+        assertEquals(CONFIG.getLargeurGrille(), plateau.nombreColonnes());
+    }
+
+    @Test
+    void lesCombattantsSontPlacesSurDesCasesLibresDifferentes() {
+        Plateau plateau = Main.creerMatch(CONFIG, 1).plateau();
+        List<EtatCombattant> combattants = plateau.combattants();
+
+        assertEquals(Main.NOMBRE_COMBATTANTS, combattants.size());
+        Set<Position> cases = new HashSet<>();
+        for (EtatCombattant combattant : combattants) {
+            assertFalse(plateau.estMur(combattant.position()), combattant.nom() + " est sur un mur");
+            assertTrue(cases.add(combattant.position()), "deux combattants sur la même case");
+            assertEquals(CONFIG.getEnergieInitiale(), combattant.energie());
+        }
+    }
+
+    @Test
+    void laPartieEstDemarreeEtUnCombattantALaMain() {
+        Plateau plateau = Main.creerMatch(CONFIG, 1).plateau();
+
+        assertTrue(plateau.combattantCourant().isPresent());
+    }
+
+    @Test
+    void laMemeGraineDonneLaMemeCarte() {
+        Plateau a = Main.creerMatch(CONFIG, 42).plateau();
+        Plateau b = Main.creerMatch(CONFIG, 42).plateau();
+
+        for (int ligne = 0; ligne < a.nombreLignes(); ligne++) {
+            for (int colonne = 0; colonne < a.nombreColonnes(); colonne++) {
+                Position p = new Position(ligne, colonne);
+                assertEquals(a.estMur(p), b.estMur(p));
+                assertEquals(a.aPastille(p), b.aPastille(p));
+            }
+        }
+        assertEquals(a.combattants().stream().map(EtatCombattant::position).toList(),
+                b.combattants().stream().map(EtatCombattant::position).toList());
+    }
+
+    @Test
+    void lesRobotsJouentLaPartieJusquAuBout() {
+        Match match = Main.creerMatch(CONFIG, 7);
+
+        match.jouerJusquALaFin();
+
+        assertTrue(match.estTerminee());
     }
 }
