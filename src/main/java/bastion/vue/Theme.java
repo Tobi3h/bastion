@@ -1,0 +1,99 @@
+package bastion.vue;
+
+import java.awt.Color;
+import java.awt.Font;
+import javax.swing.UIManager;
+
+/**
+ * Thème graphique unique de l'application : toutes les couleurs et polices sont ici, pour que
+ * toutes les fenêtres aient le même style (US27).
+ */
+public final class Theme {
+
+    /** Fond des fenêtres. */
+    public static final Color FOND = new Color(0x0E1320);
+    /** Fond de la zone de jeu. */
+    public static final Color FOND_PLATEAU = new Color(0x121A2B);
+    /** Fond des cartes et panneaux. */
+    public static final Color CARTE = new Color(0x1A2338);
+    /** Bordure discrète. */
+    public static final Color BORDURE = new Color(0x2A3550);
+    /** Case de la grille, teinte claire. */
+    public static final Color CASE_A = new Color(0x1A2338);
+    /** Case de la grille, teinte sombre. */
+    public static final Color CASE_B = new Color(0x1D273F);
+    /** Mur. */
+    public static final Color MUR = new Color(0x3B4668);
+    /** Reflet du dessus d'un mur. */
+    public static final Color MUR_CLAIR = new Color(0x56628C);
+    /** Pastille d'énergie. */
+    public static final Color PASTILLE = new Color(0xFFC857);
+    /** Texte principal. */
+    public static final Color TEXTE = new Color(0xE8ECF5);
+    /** Texte secondaire. */
+    public static final Color TEXTE_DISCRET = new Color(0x8B95AD);
+    /** Couleur d'accent (tirs, boutons). */
+    public static final Color ACCENT = new Color(0x4CC9F0);
+    /** Danger : dégâts, élimination. */
+    public static final Color DANGER = new Color(0xFF4D6D);
+    /** Succès : gain d'énergie. */
+    public static final Color VERT = new Color(0x80ED99);
+    /** Mine. */
+    public static final Color MINE = new Color(0xB388FF);
+    /** Bombe. */
+    public static final Color BOMBE = new Color(0xFF8A3D);
+    /** Bouclier. */
+    public static final Color BOUCLIER = new Color(0x4CC9F0);
+
+    private static final Color[] JOUEURS = {
+        new Color(0x4CC9F0), new Color(0x80ED99), new Color(0xFFB703),
+        new Color(0xFF5D8F), new Color(0xB388FF), new Color(0x2EC4B6),
+    };
+
+    private Theme() {
+        // Classe utilitaire : on ne l'instancie pas.
+    }
+
+    /**
+     * Couleur d'un combattant, toujours la même pour un identifiant donné.
+     *
+     * @param identifiant identifiant du combattant
+     * @return sa couleur
+     */
+    public static Color couleurJoueur(int identifiant) {
+        return JOUEURS[Math.floorMod(identifiant, JOUEURS.length)];
+    }
+
+    /**
+     * Même couleur avec une transparence.
+     *
+     * @param couleur la couleur de base
+     * @param alpha   opacité de 0 (invisible) à 1 (opaque)
+     * @return la couleur transparente
+     */
+    public static Color avecAlpha(Color couleur, double alpha) {
+        int a = (int) Math.round(255 * Math.max(0, Math.min(1, alpha)));
+        return new Color(couleur.getRed(), couleur.getGreen(), couleur.getBlue(), a);
+    }
+
+    /**
+     * Police du thème.
+     *
+     * @param style style AWT ({@link Font#BOLD}...)
+     * @param taille taille en points
+     * @return la police
+     */
+    public static Font police(int style, float taille) {
+        return new Font(Font.SANS_SERIF, style, 12).deriveFont(taille);
+    }
+
+    /** Applique les couleurs du thème aux composants Swing standards (à appeler au lancement). */
+    public static void installer() {
+        UIManager.put("Panel.background", FOND);
+        UIManager.put("Label.foreground", TEXTE);
+        UIManager.put("OptionPane.background", FOND);
+        UIManager.put("OptionPane.messageForeground", TEXTE);
+        UIManager.put("ToolTip.background", CARTE);
+        UIManager.put("ToolTip.foreground", TEXTE);
+    }
+}

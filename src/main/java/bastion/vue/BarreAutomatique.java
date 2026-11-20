@@ -2,7 +2,6 @@ package bastion.vue;
 
 import bastion.controleur.ControleurAuto;
 import java.util.Objects;
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
@@ -20,7 +19,7 @@ public final class BarreAutomatique extends JPanel {
     private static final int VITESSE_DEPART = 5;
 
     private final transient ControleurAuto auto;
-    private final JButton bouton = new JButton("Auto");
+    private final BoutonBastion bouton = new BoutonBastion("Auto", Theme.VERT);
     private final JSlider curseur = new JSlider(VITESSE_MIN, VITESSE_MAX, VITESSE_DEPART);
 
     /**
@@ -31,8 +30,13 @@ public final class BarreAutomatique extends JPanel {
      */
     public BarreAutomatique(ControleurAuto auto) {
         this.auto = Objects.requireNonNull(auto, "Le contrôleur ne peut pas être nul");
+        setOpaque(false);
+        JLabel vitesse = new JLabel("Vitesse");
+        vitesse.setForeground(Theme.TEXTE_DISCRET);
+        curseur.setOpaque(false);
+        curseur.setFocusable(false);
         add(bouton);
-        add(new JLabel("Vitesse"));
+        add(vitesse);
         add(curseur);
 
         auto.fixerDelai(delaiPourVitesse(curseur.getValue()));

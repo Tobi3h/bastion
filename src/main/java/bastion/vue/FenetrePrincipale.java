@@ -1,33 +1,31 @@
 package bastion.vue;
 
 import bastion.controleur.ControleurPartie;
-import bastion.modele.evenement.EcouteurPartie;
-import bastion.modele.evenement.Evenement;
 import bastion.modele.plateau.Plateau;
+import bastion.vue.animation.SuiviPartie;
 import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.util.Objects;
-import javax.swing.JButton;
+import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
 
 /**
- * Fenêtre principale (US15) : le plateau, une barre d'état et le bouton « Suivant ».
+ * Fenêtre principale (US15, US27) : bandeau d'état, plateau animé, cartes des combattants, journal
+ * et bouton « Suivant ».
  *
- * <p>Le bouton appelle le {@link ControleurPartie}. La fenêtre ne se redessine pas à la main : elle
- * écoute la partie (Observer) et met à jour le texte, le bouton et le dessin à chaque événement.
+ * <p>Le bouton appelle le {@link ControleurPartie}. La fenêtre ne se redessine pas à la main : tous ses
+ * composants écoutent la partie (Observer) à travers un {@link SuiviPartie}.
  */
-public final class FenetrePrincipale extends JFrame implements EcouteurPartie {
+public final class FenetrePrincipale extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
-    private final transient Plateau plateau;
+    private final transient SuiviPartie suivi;
     private final PanneauPlateau panneau;
-    private final JLabel etat = new JLabel("", SwingConstants.CENTER);
-    private final JButton boutonSuivant = new JButton("Suivant");
+    private final BoutonBastion boutonSuivant = new BoutonBastion("Suivant", Theme.ACCENT);
     private final JPanel bas = new JPanel(new GridLayout(0, 1));
 
     /**
@@ -39,23 +37,39 @@ public final class FenetrePrincipale extends JFrame implements EcouteurPartie {
      */
     public FenetrePrincipale(Plateau plateau, ControleurPartie controleur) {
         super("Bastion");
-        this.plateau = Objects.requireNonNull(plateau, "Le plateau ne peut pas être nul");
+        Objects.requireNonNull(plateau, "Le plateau ne peut pas être nul");
         Objects.requireNonNull(controleur, "Le contrôleur ne peut pas être nul");
-        this.panneau = new PanneauPlateau(plateau);
+        this.suivi = new SuiviPartie(plateau);
+        this.panneau = new PanneauPlateau(plateau, suivi);
 
         boutonSuivant.addActionListener(e -> controleur.suivant());
-        JPanel commandes = new JPanel();
+        boutonSuivant.setEnabled(!plateau.estTerminee());
+        suivi.abonner((evenement, effets) -> boutonSuivant.setEnabled(!plateau.estTerminee()));
+
+        JPanel commandes = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 6));
+        commandes.setOpaque(false);
         commandes.add(boutonSuivant);
-        bas.add(etat);
+        bas.setOpaque(false);
         bas.add(commandes);
 
-        add(panneau, BorderLayout.CENTER);
+        JPanel lateral = new JPanel(new BorderLayout(0, 10));
+        lateral.setOpaque(false);
+        lateral.add(new TableauCombattants(suivi), BorderLayout.NORTH);
+        lateral.add(new JournalEvenements(suivi), BorderLayout.CENTER);
+
+        JPanel centre = new JPanel(new BorderLayout(14, 0));
+        centre.setOpaque(false);
+        centre.setBorder(BorderFactory.createEmptyBorder(14, 14, 6, 14));
+        centre.add(panneau, BorderLayout.CENTER);
+        centre.add(lateral, BorderLayout.EAST);
+
+        getContentPane().setBackground(Theme.FOND);
+        add(new BandeauEtat(plateau, suivi, "Vue de l'arbitre : tout est visible"), BorderLayout.NORTH);
+        add(centre, BorderLayout.CENTER);
         add(bas, BorderLayout.SOUTH);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
-        panneau.connecter();
-        plateau.ajouterEcouteur(this);
-        rafraichir();
+        suivi.connecter();
         pack();
     }
 
@@ -71,19 +85,8 @@ public final class FenetrePrincipale extends JFrame implements EcouteurPartie {
     }
 
     @Override
-    public void evenementSurvenu(Evenement evenement) {
-        rafraichir();
-    }
-
-    private void rafraichir() {
-        etat.setText(ResumePartie.decrire(plateau));
-        boutonSuivant.setEnabled(!plateau.estTerminee());
-    }
-
-    @Override
     public void dispose() {
-        panneau.deconnecter();
-        plateau.retirerEcouteur(this);
+        suivi.deconnecter();
         super.dispose();
     }
 }

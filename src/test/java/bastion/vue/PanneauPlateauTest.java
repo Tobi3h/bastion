@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import bastion.modele.partie.Partie;
 import bastion.modele.partie.ProxyPlateauJoueur;
 import bastion.modele.plateau.Plateau;
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
@@ -17,10 +16,12 @@ import org.junit.jupiter.api.Test;
 class PanneauPlateauTest {
 
     private static final int COTE = 50;
+    /** Marge du panneau autour de la grille (voir PanneauPlateau). */
+    private static final int MARGE = 14;
 
     private static BufferedImage peindre(Plateau plateau) {
         PanneauPlateau panneau = new PanneauPlateau(plateau);
-        panneau.setSize(plateau.nombreColonnes() * COTE, plateau.nombreLignes() * COTE);
+        panneau.setSize(plateau.nombreColonnes() * COTE + 2 * MARGE, plateau.nombreLignes() * COTE + 2 * MARGE);
         BufferedImage image = new BufferedImage(panneau.getWidth(), panneau.getHeight(), BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         panneau.paint(g);
@@ -29,7 +30,7 @@ class PanneauPlateauTest {
     }
 
     private static int couleurAuCentre(BufferedImage image, int ligne, int colonne) {
-        return image.getRGB(colonne * COTE + COTE / 2, ligne * COTE + COTE / 2);
+        return image.getRGB(MARGE + colonne * COTE + COTE / 2, MARGE + ligne * COTE + COTE / 2);
     }
 
     @Test
@@ -37,8 +38,8 @@ class PanneauPlateauTest {
         Partie partie = PartieDeTest.creer(10);
         partie.demarrer();
         BufferedImage image = peindre(partie);
-        assertEquals(new Color(0x3A3F4B).getRGB(), couleurAuCentre(image, 2, 2));
-        assertFalse(new Color(0x3A3F4B).getRGB() == couleurAuCentre(image, 1, 3));
+        assertEquals(Theme.MUR.getRGB(), couleurAuCentre(image, 2, 2));
+        assertFalse(Theme.MUR.getRGB() == couleurAuCentre(image, 1, 3));
     }
 
     @Test
