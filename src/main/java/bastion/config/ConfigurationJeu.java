@@ -7,6 +7,7 @@ public class ConfigurationJeu {
 
     public static final int LARGEUR_DEFAUT = 10;
     public static final int HAUTEUR_DEFAUT = 10;
+    public static final int TOURS_MAX_DEFAUT = 100;
     public static final int COUT_DEPLACEMENT_DEFAUT = 1;
     public static final int COUT_BOUCLIER_DEFAUT = 2;
     public static final int DEGATS_TIR_DEFAUT = 3;
@@ -15,9 +16,13 @@ public class ConfigurationJeu {
     public static final int DELAI_BOMBE_DEFAUT = 3;
     public static final int DEGATS_MINE_DEFAUT = 4;
     public static final int ENERGIE_DEFAUT = 20;
+    public static final int MINES_INITIALES_DEFAUT = 2;
+    public static final int BOMBES_INITIALES_DEFAUT = 2;
+    public static final int TIRS_INITIAUX_DEFAUT = 5;
 
     private final int largeurGrille;
     private final int hauteurGrille;
+    private final int nombreToursMax;
     private final int coutDeplacement;
     private final int coutBouclier;
     private final int degatsTir;
@@ -26,9 +31,12 @@ public class ConfigurationJeu {
     private final int delaiBombe;
     private final int degatsMine;
     private final int energieInitiale;
+    private final int minesInitiales;
+    private final int bombesInitiales;
+    private final int tirsInitiaux;
 
     /**
-     * Initialise une configuration complète.
+     * Initialise une configuration avec les armes et les tours par défaut.
      *
      * @param largeurGrille   nombre de colonnes du plateau
      * @param hauteurGrille   nombre de lignes du plateau
@@ -45,8 +53,38 @@ public class ConfigurationJeu {
                             int coutBouclier, int degatsTir, int porteeTir,
                             int degatsBombe, int delaiBombe, int degatsMine,
                             int energieInitiale) {
+        this(largeurGrille, hauteurGrille, TOURS_MAX_DEFAUT, coutDeplacement,
+             coutBouclier, degatsTir, porteeTir, degatsBombe, delaiBombe,
+             degatsMine, energieInitiale, MINES_INITIALES_DEFAUT,
+             BOMBES_INITIALES_DEFAUT, TIRS_INITIAUX_DEFAUT);
+    }
+
+    /**
+     * Initialise une configuration complète.
+     *
+     * @param largeurGrille    nombre de colonnes du plateau
+     * @param hauteurGrille    nombre de lignes du plateau
+     * @param nombreToursMax   nombre maximal de tours autorisés
+     * @param coutDeplacement  énergie dépensée pour un déplacement
+     * @param coutBouclier     énergie dépensée pour lever le bouclier
+     * @param degatsTir        points retirés lors d'un tir
+     * @param porteeTir        portée maximale du tir en ligne droite
+     * @param degatsBombe      dégâts de l'explosion d'une bombe
+     * @param delaiBombe       délai en nombre de tours avant explosion
+     * @param degatsMine       dégâts déclenchés par une mine
+     * @param energieInitiale  points d'énergie de départ d'un combattant
+     * @param minesInitiales   nombre de mines initiales par combattant
+     * @param bombesInitiales  nombre de bombes initiales par combattant
+     * @param tirsInitiaux     nombre de tirs initiaux par combattant
+     */
+    public ConfigurationJeu(int largeurGrille, int hauteurGrille, int nombreToursMax,
+                            int coutDeplacement, int coutBouclier, int degatsTir,
+                            int porteeTir, int degatsBombe, int delaiBombe,
+                            int degatsMine, int energieInitiale, int minesInitiales,
+                            int bombesInitiales, int tirsInitiaux) {
         this.largeurGrille = largeurGrille;
         this.hauteurGrille = hauteurGrille;
+        this.nombreToursMax = nombreToursMax;
         this.coutDeplacement = coutDeplacement;
         this.coutBouclier = coutBouclier;
         this.degatsTir = degatsTir;
@@ -55,6 +93,9 @@ public class ConfigurationJeu {
         this.delaiBombe = delaiBombe;
         this.degatsMine = degatsMine;
         this.energieInitiale = energieInitiale;
+        this.minesInitiales = minesInitiales;
+        this.bombesInitiales = bombesInitiales;
+        this.tirsInitiaux = tirsInitiaux;
     }
 
     /**
@@ -64,11 +105,13 @@ public class ConfigurationJeu {
      */
     public static ConfigurationJeu creerParDefaut() {
         return new ConfigurationJeu(
-            LARGEUR_DEFAUT, HAUTEUR_DEFAUT,
+            LARGEUR_DEFAUT, HAUTEUR_DEFAUT, TOURS_MAX_DEFAUT,
             COUT_DEPLACEMENT_DEFAUT, COUT_BOUCLIER_DEFAUT,
             DEGATS_TIR_DEFAUT, PORTEE_TIR_DEFAUT,
             DEGATS_BOMBE_DEFAUT, DELAI_BOMBE_DEFAUT,
-            DEGATS_MINE_DEFAUT, ENERGIE_DEFAUT
+            DEGATS_MINE_DEFAUT, ENERGIE_DEFAUT,
+            MINES_INITIALES_DEFAUT, BOMBES_INITIALES_DEFAUT,
+            TIRS_INITIAUX_DEFAUT
         );
     }
 
@@ -78,6 +121,10 @@ public class ConfigurationJeu {
 
     public int getHauteurGrille() {
         return this.hauteurGrille;
+    }
+
+    public int getNombreToursMax() {
+        return this.nombreToursMax;
     }
 
     public int getCoutDeplacement() {
@@ -110,5 +157,17 @@ public class ConfigurationJeu {
 
     public int getEnergieInitiale() {
         return this.energieInitiale;
+    }
+
+    public int getMinesInitiales() {
+        return this.minesInitiales;
+    }
+
+    public int getBombesInitiales() {
+        return this.bombesInitiales;
+    }
+
+    public int getTirsInitiaux() {
+        return this.tirsInitiaux;
     }
 }
