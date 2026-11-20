@@ -3,8 +3,10 @@ package bastion;
 import bastion.config.ChargeurConfiguration;
 import bastion.config.ConfigurationJeu;
 import bastion.controleur.ControleurAuto;
+import bastion.controleur.ControleurHumain;
 import bastion.controleur.ControleurPartie;
 import bastion.ia.StrategieAleatoire;
+import bastion.match.HumanPilot;
 import bastion.match.Match;
 import bastion.match.Pilote;
 import bastion.match.PiloteRobot;
@@ -15,9 +17,12 @@ import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
 import bastion.modele.partie.OrdreFixe;
 import bastion.modele.partie.Partie;
+import bastion.modele.partie.ProxyPlateauJoueur;
 import bastion.vue.BarreAutomatique;
 import bastion.vue.FenetreJoueur;
 import bastion.vue.FenetrePrincipale;
+import bastion.vue.PanneauActions;
+import bastion.vue.Theme;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -40,6 +45,8 @@ public final class Main {
     public static final String NOM_APPLICATION = "Bastion";
     /** Nombre de combattants de la partie. */
     public static final int NOMBRE_COMBATTANTS = 4;
+    /** Identifiant du combattant que le joueur humain contrôle avec l'option {@code --humain}. */
+    public static final int IDENTIFIANT_HUMAIN = 1;
 
     private static final String[] NOMS = {"Alpha", "Bravo", "Charlie", "Delta"};
     private static final int TOURS_MAX = 100;
@@ -53,6 +60,7 @@ public final class Main {
     private static final int ENERGIE_PASTILLE = 5;
     private static final int DISTANCE_DEPARTS = 4;
     private static final int DELAI_AUTO_MS = 500;
+    private static final int DELAI_ROBOTS_MS = 650;
     private static final int DECALAGE_FENETRES = 40;
 
     private Main() {
@@ -76,6 +84,18 @@ public final class Main {
      * @return le match prêt à jouer
      */
     public static Match creerMatch(ConfigurationJeu config, long graine) {
+        return creerMatch(config, graine, null);
+    }
+
+    /**
+     * Prépare une partie démarrée où un humain peut prendre la place du premier combattant (US24).
+     *
+     * @param config la configuration du jeu
+     * @param graine la graine du hasard
+     * @param humain le pilote humain du combattant n° 1, ou {@code null} pour n'avoir que des robots
+     * @return le match prêt à jouer
+     */
+    public static Match creerMatch(ConfigurationJeu config, long graine, HumanPilot humain) {
         Random hasard = new Random(graine);
         Grille grille = new Grille(config.getHauteurGrille(), config.getLargeurGrille());
         List<Position> departs = new GenerateurAleatoire(MURS, PASTILLES, ENERGIE_PASTILLE, DISTANCE_DEPARTS)
@@ -92,22 +112,56 @@ public final class Main {
         Map<Integer, Pilote> pilotes = new HashMap<>();
         for (CombattantBase combattant : combattants) {
             Random hasardDuRobot = new Random(hasard.nextLong());
-            pilotes.put(combattant.identifiant(), new PiloteRobot(new StrategieAleatoire(), hasardDuRobot));
+            Pilote pilote = new PiloteRobot(new StrategieAleatoire(), hasardDuRobot);
+            if (humain != null && combattant.identifiant() == IDENTIFIANT_HUMAIN) {
+                pilote = humain;
+            }
+            pilotes.put(combattant.identifiant(), pilote);
         }
         return new Match(partie, pilotes);
     }
 
     /**
-     * Lance l'application : la fenêtre principale (bouton Suivant et mode Auto) et une fenêtre par
-     * joueur.
+     * Lance l'application. Sans option : la fenêtre principale (bouton Suivant et mode Auto) et une
+     * fenêtre par joueur. Avec {@code --humain} : une seule fenêtre, celle du joueur humain, qui
+     * affronte les robots (US24).
      *
-     * @param args une graine facultative, pour rejouer une partie
+     * @param args une graine facultative pour rejouer une partie, et l'option {@code --humain}
      */
     public static void main(String[] args) {
-        long graine = args.length > 0 ? Long.parseLong(args[0]) : System.currentTimeMillis();
+        boolean modeHumain = false;
+        long graine = System.currentTimeMillis();
+        for (String argument : args) {
+            if ("--humain".equals(argument)) {
+                modeHumain = true;
+            } else {
+                graine = Long.parseLong(argument);
+            }
+        }
         System.out.println(messageAccueil() + " Graine : " + graine);
-        Match match = creerMatch(ChargeurConfiguration.charger(), graine);
-        SwingUtilities.invokeLater(() -> ouvrirFenetres(match));
+        HumanPilot humain = modeHumain ? new HumanPilot() : null;
+        Match match = creerMatch(ChargeurConfiguration.charger(), graine, humain);
+        SwingUtilities.invokeLater(() -> {
+            Theme.installer();
+            if (humain == null) {
+                ouvrirFenetres(match);
+            } else {
+                ouvrirFenetreHumain(match, humain);
+            }
+        });
+    }
+
+    private static void ouvrirFenetreHumain(Match match, HumanPilot humain) {
+        ControleurPartie controleur = ControleurPartie.pour(match);
+        ProxyPlateauJoueur vue = match.vueDe(IDENTIFIANT_HUMAIN);
+        ControleurHumain controleurHumain = new ControleurHumain(match.plateau(), vue, controleur, humain,
+                IDENTIFIANT_HUMAIN, DELAI_ROBOTS_MS);
+        FenetreJoueur fenetre = new FenetreJoueur(vue, NOMS[IDENTIFIANT_HUMAIN - 1], true);
+        fenetre.ajouterEnBas(new PanneauActions(controleurHumain, fenetre.panneau(), fenetre.suivi()));
+        fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        fenetre.setLocationByPlatform(true);
+        fenetre.setVisible(true);
+        controleurHumain.demarrer();
     }
 
     private static void ouvrirFenetres(Match match) {
