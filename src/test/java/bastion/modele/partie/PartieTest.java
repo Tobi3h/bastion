@@ -247,11 +247,9 @@ class PartieTest {
 
     @Test
     void lesActionsDesAutresStoriesNeSontPasEncoreDisponibles() {
-        assertThrows(UnsupportedOperationException.class, () -> partie.deplacer(ada, Direction.BAS));
         assertThrows(UnsupportedOperationException.class, () -> partie.tirer(ada, true));
         assertThrows(UnsupportedOperationException.class,
                 () -> partie.poserEngin(ada, new Position(1, 1), true, true));
-        assertThrows(UnsupportedOperationException.class, () -> partie.activerBouclier(ada));
     }
 
     // ----- lecture du plateau -----
