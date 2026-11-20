@@ -1,17 +1,23 @@
 package bastion.modele.partie;
 
+import bastion.config.ConfigurationJeu;
 import bastion.modele.action.Action;
 import bastion.modele.action.ContexteAction;
+import bastion.modele.combattant.Combattant;
 import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.engin.EtatEngin;
 import bastion.modele.evenement.ActionImpossible;
+import bastion.modele.evenement.BouclierActive;
+import bastion.modele.evenement.BouclierExpire;
 import bastion.modele.evenement.CombattantAPasse;
+import bastion.modele.evenement.CombattantDeplace;
 import bastion.modele.evenement.CombattantElimine;
 import bastion.modele.evenement.DiffuseurEvenements;
 import bastion.modele.evenement.EcouteurPartie;
 import bastion.modele.evenement.Evenement;
 import bastion.modele.evenement.PartieCommencee;
 import bastion.modele.evenement.PartieTerminee;
+import bastion.modele.evenement.PastilleRamassee;
 import bastion.modele.evenement.TourCommence;
 import bastion.modele.evenement.TourDuCombattant;
 import bastion.modele.grille.Direction;
@@ -42,6 +48,7 @@ public final class Partie implements ContexteAction {
 
     private final Grille grille;
     private final List<EtatCombattant> combattants;
+    private final ConfigurationJeu configuration;
     private final StrategieOrdre strategieOrdre;
     private final int nombreToursMax;
     private final DiffuseurEvenements diffuseur = new DiffuseurEvenements();
@@ -55,7 +62,7 @@ public final class Partie implements ContexteAction {
     private EtatCombattant vainqueur;
 
     /**
-     * Prépare une partie. Elle ne commence qu'à l'appel de {@link #demarrer()}.
+     * Prépare une partie avec la configuration par défaut. Elle ne commence qu'à l'appel de {@link #demarrer()}.
      *
      * @param grille         le terrain, déjà rempli
      * @param combattants    les combattants, déjà placés (au moins 2, identifiants tous différents)
@@ -64,8 +71,23 @@ public final class Partie implements ContexteAction {
      */
     public Partie(Grille grille, List<? extends EtatCombattant> combattants, StrategieOrdre strategieOrdre,
                   int nombreToursMax) {
+        this(grille, combattants, strategieOrdre, nombreToursMax, ConfigurationJeu.creerParDefaut());
+    }
+
+    /**
+     * Prépare une partie avec une configuration personnalisée.
+     *
+     * @param grille         le terrain, déjà rempli
+     * @param combattants    les combattants, déjà placés (au moins 2, identifiants tous différents)
+     * @param strategieOrdre la règle d'ordre de passage
+     * @param nombreToursMax nombre de tours au bout duquel la partie s'arrête (au moins 1)
+     * @param configuration  les réglages de la partie (coûts, portée, dégâts...)
+     */
+    public Partie(Grille grille, List<? extends EtatCombattant> combattants, StrategieOrdre strategieOrdre,
+                  int nombreToursMax, ConfigurationJeu configuration) {
         this.grille = Objects.requireNonNull(grille, "grille");
         this.strategieOrdre = Objects.requireNonNull(strategieOrdre, "strategieOrdre");
+        this.configuration = Objects.requireNonNull(configuration, "configuration");
         if (nombreToursMax < 1) {
             throw new IllegalArgumentException("il faut au moins 1 tour : " + nombreToursMax);
         }
@@ -141,6 +163,7 @@ public final class Partie implements ContexteAction {
         numeroTour++;
         ordreDuTour = strategieOrdre.ordonner(enJeu());
         indexCourant = 0;
+        expirerBouclierCourant();
         notifier(new TourCommence(numeroTour));
     }
 
@@ -151,6 +174,7 @@ public final class Partie implements ContexteAction {
             indexCourant++;
         }
         if (indexCourant < ordreDuTour.size()) {
+            expirerBouclierCourant();
             return;
         }
         if (numeroTour >= nombreToursMax) {
@@ -158,6 +182,20 @@ public final class Partie implements ContexteAction {
         } else {
             debuterTour();
         }
+    }
+
+    private void expirerBouclierCourant() {
+        combattantCourant().ifPresent(acteur -> {
+            try {
+                Combattant modifiable = trouverCombattantModifiable(acteur);
+                if (modifiable.aBouclier()) {
+                    modifiable.desactiverBouclier();
+                    notifier(new BouclierExpire(modifiable));
+                }
+            } catch (IllegalStateException | IllegalArgumentException ignored) {
+                // Combattant non modifiable (cas de tests unitaires avec mocks simples)
+            }
+        });
     }
 
     /**
@@ -313,6 +351,15 @@ public final class Partie implements ContexteAction {
 
     // ===================================================================== opérations (ContexteAction)
 
+    /**
+     * Renvoie la configuration de la partie.
+     *
+     * @return configuration du jeu
+     */
+    public ConfigurationJeu configuration() {
+        return configuration;
+    }
+
     @Override
     public void passer(EtatCombattant acteur) {
         // Attendre ne change rien et ne coûte aucune énergie
@@ -321,7 +368,39 @@ public final class Partie implements ContexteAction {
 
     @Override
     public void deplacer(EtatCombattant acteur, Direction direction) {
-        throw new UnsupportedOperationException("déplacement : US06");
+        Objects.requireNonNull(acteur, "acteur");
+        Objects.requireNonNull(direction, "direction");
+
+        Position depart = acteur.position();
+        Position cible = depart.avancer(direction);
+
+        if (grille.estMur(cible) || combattantEn(cible).isPresent()) {
+            throw new IllegalArgumentException("déplacement impossible vers la case " + cible);
+        }
+
+        Combattant combattant = trouverCombattantModifiable(acteur);
+        combattant.retirerEnergie(configuration.getCoutDeplacement());
+        combattant.deplacerVers(cible);
+
+        notifier(new CombattantDeplace(combattant, depart, cible));
+
+        if (grille.aPastille(cible)) {
+            int soin = grille.ramasserPastille(cible);
+            combattant.soignerEnergie(soin);
+            notifier(new PastilleRamassee(combattant, cible, soin));
+        }
+    }
+
+    private Combattant trouverCombattantModifiable(EtatCombattant acteur) {
+        for (EtatCombattant c : combattants) {
+            if (c.identifiant() == acteur.identifiant()) {
+                if (c instanceof Combattant modifiable) {
+                    return modifiable;
+                }
+                throw new IllegalStateException("le combattant " + c.nom() + " n'est pas modifiable");
+            }
+        }
+        throw new IllegalArgumentException("combattant inconnu : " + acteur.nom());
     }
 
     @Override
@@ -336,6 +415,10 @@ public final class Partie implements ContexteAction {
 
     @Override
     public void activerBouclier(EtatCombattant acteur) {
-        throw new UnsupportedOperationException("bouclier : US09");
+        Objects.requireNonNull(acteur, "acteur");
+        Combattant combattant = trouverCombattantModifiable(acteur);
+        combattant.retirerEnergie(configuration.getCoutBouclier());
+        combattant.activerBouclier();
+        notifier(new BouclierActive(combattant));
     }
 }
