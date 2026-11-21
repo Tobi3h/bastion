@@ -15,7 +15,12 @@ import bastion.match.HumanPilot;
 import bastion.match.Match;
 import bastion.match.Pilote;
 import bastion.match.PiloteRobot;
-import bastion.modele.combattant.CombattantBase;
+import bastion.modele.combattant.Combattant;
+import bastion.modele.combattant.FabriqueColosse;
+import bastion.modele.combattant.FabriqueCombattant;
+import bastion.modele.combattant.FabriqueSapeur;
+import bastion.modele.combattant.FabriqueSoldat;
+import bastion.modele.combattant.FabriqueTireurElite;
 import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.generation.GenerateurAleatoire;
 import bastion.modele.grille.Grille;
@@ -56,10 +61,6 @@ public final class Main {
     /** Un nom par joueur possible (le nombre de joueurs se règle dans bastion.properties). */
     private static final String[] NOMS = {"Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel"};
     private static final int TOURS_MAX = 100;
-    // Munitions de départ (US04 les fera dépendre du type de combattant)
-    private static final int MINES = 2;
-    private static final int BOMBES = 2;
-    private static final int TIRS = 5;
     // Remplissage de la grille (US12)
     private static final int MURS = 12;
     private static final int PASTILLES = 6;
@@ -107,16 +108,16 @@ public final class Main {
         List<Position> departs = new GenerateurAleatoire(MURS, PASTILLES, ENERGIE_PASTILLE, DISTANCE_DEPARTS)
                 .generer(grille, config.getNombreJoueurs(), hasard);
 
-        List<CombattantBase> combattants = new ArrayList<>();
+        // Factory Method (US04) : chaque combattant est recruté par la fabrique de son type
+        List<Combattant> combattants = new ArrayList<>();
         for (int i = 0; i < config.getNombreJoueurs(); i++) {
-            combattants.add(new CombattantBase(i + 1, NOMS[i], departs.get(i), config.getEnergieInitiale(),
-                    MINES, BOMBES, TIRS));
+            combattants.add(fabriquePour(i + 1).recruter(i + 1, NOMS[i], departs.get(i)));
         }
         Partie partie = new Partie(grille, combattants, new OrdreFixe(), TOURS_MAX, config);
         partie.demarrer();
 
         Map<Integer, Pilote> pilotes = new HashMap<>();
-        for (CombattantBase combattant : combattants) {
+        for (Combattant combattant : combattants) {
             Random hasardDuRobot = new Random(hasard.nextLong());
             Pilote pilote = new PiloteRobot(strategiePour(combattant.identifiant(), config), hasardDuRobot);
             if (humain != null && combattant.identifiant() == IDENTIFIANT_HUMAIN) {
@@ -128,11 +129,27 @@ public final class Main {
     }
 
     /**
-     * La stratégie de chaque robot (US20) : on fait s'affronter les quatre, pour les comparer.
+     * La fabrique de chaque combattant (US04, Factory Method) : Soldat, Sapeur, Tireur d'élite
+     * puis Colosse, à tour de rôle.
      *
-     * @param identifiant l'identifiant du combattant (1 à 4)
+     * @param identifiant l'identifiant du combattant
+     * @return la fabrique de son type
+     */
+    static FabriqueCombattant fabriquePour(int identifiant) {
+        return switch ((identifiant - 1) % 4) {       // à tour de rôle, comme les stratégies
+            case 0 -> new FabriqueSoldat();
+            case 1 -> new FabriqueSapeur();
+            case 2 -> new FabriqueTireurElite();
+            default -> new FabriqueColosse();
+        };
+    }
+
+    /**
+     * La stratégie de chaque robot (US20), à tour de rôle.
+     *
+     * @param identifiant l'identifiant du combattant
      * @param config      les paramètres du jeu
-     * @return chasseur, tacticien, tactique puis aléatoire, à tour de rôle (Alpha, Bravo, Charlie, Delta, Echo...)
+     * @return la stratégie
      */
     static StrategieRobot strategiePour(int identifiant, ConfigurationJeu config) {
         return switch ((identifiant - 1) % 4) {       // à tour de rôle, quel que soit le nombre de joueurs

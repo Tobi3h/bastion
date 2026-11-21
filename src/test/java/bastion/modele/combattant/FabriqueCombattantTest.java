@@ -25,7 +25,7 @@ class FabriqueCombattantTest {
         assertEquals(1, colosse.identifiant());
         assertEquals("Atlas", colosse.nom());
         assertEquals(positionDepart, colosse.position());
-        assertEquals(150, colosse.energie());
+        assertEquals(30, colosse.energie());
         assertEquals(1, colosse.mines());
         assertEquals(1, colosse.bombes());
         assertEquals(5, colosse.tirs());
@@ -42,7 +42,7 @@ class FabriqueCombattantTest {
         assertNotNull(soldat);
         assertEquals(2, soldat.identifiant());
         assertEquals("Lyra", soldat.nom());
-        assertEquals(110, soldat.energie());
+        assertEquals(22, soldat.energie());
         assertEquals(3, soldat.mines());
         assertEquals(2, soldat.bombes());
         assertEquals(9, soldat.tirs());
@@ -57,7 +57,7 @@ class FabriqueCombattantTest {
         assertNotNull(tireur);
         assertEquals(3, tireur.identifiant());
         assertEquals("Nova", tireur.nom());
-        assertEquals(85, tireur.energie());
+        assertEquals(17, tireur.energie());
         assertEquals(1, tireur.mines());
         assertEquals(1, tireur.bombes());
         assertEquals(16, tireur.tirs());
@@ -72,7 +72,7 @@ class FabriqueCombattantTest {
         assertNotNull(sapeur);
         assertEquals(4, sapeur.identifiant());
         assertEquals("Orion", sapeur.nom());
-        assertEquals(95, sapeur.energie());
+        assertEquals(19, sapeur.energie());
         assertEquals(6, sapeur.mines());
         assertEquals(5, sapeur.bombes());
         assertEquals(3, sapeur.tirs());

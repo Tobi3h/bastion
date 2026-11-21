@@ -50,7 +50,6 @@ class MainTest {
         for (EtatCombattant combattant : combattants) {
             assertFalse(plateau.estMur(combattant.position()), combattant.nom() + " est sur un mur");
             assertTrue(cases.add(combattant.position()), "deux combattants sur la même case");
-            assertEquals(CONFIG.getEnergieInitiale(), combattant.energie());
         }
     }
 
@@ -108,5 +107,13 @@ class MainTest {
         match.jouerJusquALaFin();
 
         assertTrue(match.estTerminee());
+    }
+
+    @Test
+    void lesCombattantsSontRecrutesParLesFabriquesATourDeRole() {
+        List<String> types = Main.creerMatch(CONFIG.avecNombreJoueurs(5), 3).plateau().combattants().stream()
+                .map(EtatCombattant::type).toList();
+
+        assertEquals(List.of("Soldat", "Sapeur", "Tireur d'élite", "Colosse", "Soldat"), types);
     }
 }

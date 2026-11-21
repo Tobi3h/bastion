@@ -72,4 +72,13 @@ public interface EtatCombattant {
      * @return le nombre de tirs
      */
     int tirs();
+
+    /**
+     * Le type du combattant (Soldat, Sapeur...), choisi par la fabrique qui l'a recruté.
+     *
+     * @return le nom du type
+     */
+    default String type() {
+        return "Combattant";
+    }
 }

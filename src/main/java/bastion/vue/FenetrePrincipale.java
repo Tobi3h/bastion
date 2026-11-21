@@ -4,6 +4,7 @@ import bastion.controleur.ControleurPartie;
 import bastion.modele.plateau.Plateau;
 import bastion.vue.animation.SuiviPartie;
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.util.Objects;
@@ -11,6 +12,8 @@ import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
 
 /**
  * Fenêtre principale (US15, US27) : bandeau d'état, plateau animé, cartes des combattants, journal
@@ -20,6 +23,8 @@ import javax.swing.JPanel;
  * composants écoutent la partie (Observer) à travers un {@link SuiviPartie}.
  */
 public final class FenetrePrincipale extends JFrame {
+
+    private static final int LARGEUR_TABLEAU = 440;
 
     private static final long serialVersionUID = 1L;
 
@@ -56,6 +61,8 @@ public final class FenetrePrincipale extends JFrame {
         lateral.setOpaque(false);
         lateral.add(new TableauCombattants(suivi), BorderLayout.NORTH);
         lateral.add(new JournalEvenements(suivi), BorderLayout.CENTER);
+        // Adapter (US16) : le JTable de Swing lit le plateau à travers ModeleTableauCombattants
+        lateral.add(tableauAdapte(plateau), BorderLayout.SOUTH);
 
         JPanel centre = new JPanel(new BorderLayout(14, 0));
         centre.setOpaque(false);
@@ -88,5 +95,21 @@ public final class FenetrePrincipale extends JFrame {
     public void dispose() {
         suivi.deconnecter();
         super.dispose();
+    }
+
+    /** Le JTable de l'Adapter, à la hauteur de ses lignes et aux couleurs du thème. */
+    private static JScrollPane tableauAdapte(Plateau plateau) {
+        JScrollPane defilement = ModeleTableauCombattants.creerVueTable(plateau);
+        JTable table = (JTable) defilement.getViewport().getView();
+        table.setPreferredScrollableViewportSize(
+                new Dimension(LARGEUR_TABLEAU, table.getRowHeight() * table.getRowCount()));
+        table.setBackground(Theme.CARTE);
+        table.setForeground(Theme.TEXTE);
+        table.setGridColor(Theme.BORDURE);
+        table.getTableHeader().setBackground(Theme.FOND_PLATEAU);
+        table.getTableHeader().setForeground(Theme.TEXTE_DISCRET);
+        defilement.getViewport().setBackground(Theme.CARTE);
+        defilement.setBorder(BorderFactory.createLineBorder(Theme.BORDURE));
+        return defilement;
     }
 }
