@@ -1,6 +1,7 @@
 package bastion.ia;
 
 import bastion.modele.action.Action;
+import bastion.modele.action.ActiverBouclier;
 import bastion.modele.action.CatalogueActions;
 import bastion.modele.action.Passer;
 import bastion.modele.action.PoserEngin;
@@ -50,7 +51,9 @@ public final class StrategieTactique implements StrategieRobot {
         List<Action> coups = CatalogueActions.actionsPermises(plateau, moi);
         List<Action> actifs = new ArrayList<>();
         for (Action coup : coups) {
-            if (!(coup instanceof Passer) && !estPoseSurBombeVisible(plateau, coup)) {
+            // le bouclier coûte de l'énergie : on ne l'active pas au hasard
+            if (!(coup instanceof Passer) && !(coup instanceof ActiverBouclier)
+                    && !estPoseSurBombeVisible(plateau, coup)) {
                 actifs.add(coup);
             }
         }

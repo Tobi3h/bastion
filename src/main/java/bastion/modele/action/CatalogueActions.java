@@ -1,6 +1,7 @@
 package bastion.modele.action;
 
 import bastion.modele.combattant.EtatCombattant;
+import bastion.modele.grille.Direction;
 import bastion.modele.grille.Position;
 import bastion.modele.plateau.Plateau;
 import java.util.ArrayList;
@@ -12,7 +13,7 @@ import java.util.List;
  * <p>Les robots y choisissent leur coup, et l'interface pourra s'en servir pour proposer les
  * coups possibles à un joueur humain.
  *
- * <p>Chaque nouvelle action (US06 à US09) s'ajoute dans {@link #actionsPermises} : on y crée
+ * <p>Chaque action (US06 à US09) est déclarée dans {@link #actionsPermises} : on y crée
  * toutes ses variantes (chaque direction, chaque case cible…), et seules celles qui sont
  * permises sont gardées.
  */
@@ -30,7 +31,9 @@ public final class CatalogueActions {
      */
     public static List<Action> actionsPermises(Plateau plateau, EtatCombattant acteur) {
         List<Action> candidats = new ArrayList<>();
-        // US06 (déplacement) et US09 (bouclier) viendront ici une fois fusionnées.
+        for (Direction direction : Direction.values()) {
+            candidats.add(new Deplacer(direction));
+        }
         for (boolean horizontal : List.of(true, false)) {
             candidats.add(new Tirer(horizontal));
         }
@@ -41,6 +44,7 @@ public final class CatalogueActions {
                 }
             }
         }
+        candidats.add(new ActiverBouclier());
         candidats.add(new Passer());
         return candidats.stream().filter(action -> action.estPermise(plateau, acteur)).toList();
     }

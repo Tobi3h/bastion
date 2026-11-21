@@ -67,6 +67,13 @@ class PartieEvenementsTest {
         @Override public void consommerTir() { }
                 @Override public void consommerMine() { }
         @Override public void consommerBombe() { }
+        @Override public bastion.modele.combattant.ProfilCombattant profil() {
+            return new bastion.modele.combattant.ProfilCombattant("Test", 10, 0, 0, 0);
+        }
+        @Override public void soignerEnergie(int valeur) { energie += valeur; }
+        @Override public void deplacerVers(Position nouvellePosition) { }
+        @Override public void activerBouclier() { }
+        @Override public void desactiverBouclier() { }
     }
 
     /** Action toujours interdite. */

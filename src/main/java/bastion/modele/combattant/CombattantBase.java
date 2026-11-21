@@ -1,28 +1,51 @@
 package bastion.modele.combattant;
 
 import bastion.modele.grille.Position;
+import java.util.Objects;
 
 /**
- * Un combattant simple, avec son énergie et ses munitions.
- *
- * <p>Les types de combattants (US04) pourront être créés à partir de cette classe.
+ * Implémentation standard d'un combattant modifiable par le moteur de jeu.
  */
 public final class CombattantBase implements Combattant {
 
     private final int identifiant;
     private final String nom;
-    private final Position position;
+    private final ProfilCombattant profil;
+    private Position position;
     private int energie;
+    private boolean bouclierActif;
     private int mines;
     private int bombes;
     private int tirs;
 
     /**
-     * Crée un combattant.
+     * Crée un combattant à partir d'un profil de caractéristiques.
      *
      * @param identifiant identifiant unique
      * @param nom         nom affiché
-     * @param position    case de départ
+     * @param position    position initiale sur le plateau
+     * @param profil      profil chiffré du type de combattant
+     */
+    public CombattantBase(int identifiant, String nom, Position position, ProfilCombattant profil) {
+        if (nom == null || nom.isBlank()) {
+            throw new IllegalArgumentException("le nom ne peut pas être vide");
+        }
+        this.identifiant = identifiant;
+        this.nom = nom;
+        this.position = Objects.requireNonNull(position, "position");
+        this.profil = Objects.requireNonNull(profil, "profil");
+        this.energie = profil.energie();
+        this.mines = profil.mines();
+        this.bombes = profil.bombes();
+        this.tirs = profil.tirs();
+    }
+
+    /**
+     * Crée un combattant avec des caractéristiques libres.
+     *
+     * @param identifiant identifiant unique
+     * @param nom         nom affiché
+     * @param position    position initiale sur le plateau
      * @param energie     énergie initiale
      * @param mines       mines disponibles
      * @param bombes      bombes disponibles
@@ -30,13 +53,7 @@ public final class CombattantBase implements Combattant {
      */
     public CombattantBase(int identifiant, String nom, Position position, int energie,
                           int mines, int bombes, int tirs) {
-        this.identifiant = identifiant;
-        this.nom = nom;
-        this.position = position;
-        this.energie = energie;
-        this.mines = mines;
-        this.bombes = bombes;
-        this.tirs = tirs;
+        this(identifiant, nom, position, new ProfilCombattant("Personnalisé", energie, mines, bombes, tirs));
     }
 
     @Override
@@ -66,7 +83,7 @@ public final class CombattantBase implements Combattant {
 
     @Override
     public boolean aBouclier() {
-        return false; // US09 : bouclier
+        return bouclierActif;
     }
 
     @Override
@@ -85,11 +102,39 @@ public final class CombattantBase implements Combattant {
     }
 
     @Override
+    public ProfilCombattant profil() {
+        return profil;
+    }
+
+    @Override
     public void retirerEnergie(int valeur) {
         if (valeur < 0) {
             throw new IllegalArgumentException("énergie à retirer négative : " + valeur);
         }
         energie -= valeur;
+    }
+
+    @Override
+    public void soignerEnergie(int valeur) {
+        if (valeur < 0) {
+            throw new IllegalArgumentException("énergie à soigner négative : " + valeur);
+        }
+        energie += valeur;
+    }
+
+    @Override
+    public void deplacerVers(Position nouvellePosition) {
+        this.position = Objects.requireNonNull(nouvellePosition, "nouvellePosition");
+    }
+
+    @Override
+    public void activerBouclier() {
+        this.bouclierActif = true;
+    }
+
+    @Override
+    public void desactiverBouclier() {
+        this.bouclierActif = false;
     }
 
     @Override

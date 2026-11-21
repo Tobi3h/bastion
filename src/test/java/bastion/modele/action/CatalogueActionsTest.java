@@ -2,7 +2,6 @@ package bastion.modele.action;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import bastion.modele.combattant.CombattantBase;
@@ -69,7 +68,7 @@ class CatalogueActionsTest {
     }
 
     @Test
-    void sansMunitionsSeulPasserEstPropose() {
+    void sansMunitionsAucunTirNiEnginNEstPropose() {
         CombattantBase desarme = new CombattantBase(3, "Cyd", new Position(0, 0), 10, 0, 0, 0);
         CombattantBase autre = new CombattantBase(4, "Dan", new Position(4, 4), 10, 0, 0, 0);
         Partie partie = new Partie(new Grille(5, 5), List.of(desarme, autre), new OrdreFixe(), 10);
@@ -77,7 +76,21 @@ class CatalogueActionsTest {
 
         List<Action> coups = CatalogueActions.actionsPermises(new ProxyPlateauJoueur(partie, 3), desarme);
 
-        assertEquals(1, coups.size());
-        assertInstanceOf(Passer.class, coups.get(0));
+        assertTrue(coups.stream().noneMatch(c -> c instanceof Tirer || c instanceof PoserEngin));
+        assertTrue(coups.stream().anyMatch(c -> c instanceof Passer));
+    }
+
+    @Test
+    void lesQuatreDeplacementsSontProposesAuMilieuDUneGrilleVide() {
+        long pas = CatalogueActions.actionsPermises(vueDAda, ada).stream()
+                .filter(action -> action instanceof Deplacer).count();
+
+        assertEquals(4, pas);
+    }
+
+    @Test
+    void leBouclierEstPropose() {
+        assertTrue(CatalogueActions.actionsPermises(vueDAda, ada).stream()
+                .anyMatch(action -> action instanceof ActiverBouclier));
     }
 }

@@ -2,6 +2,7 @@ package bastion;
 
 import bastion.config.ChargeurConfiguration;
 import bastion.config.ConfigurationJeu;
+import bastion.console.PartieConsole;
 import bastion.controleur.ControleurAuto;
 import bastion.controleur.ControleurHumain;
 import bastion.controleur.ControleurPartie;
@@ -38,6 +39,8 @@ import javax.swing.SwingUtilities;
  * contrôleur et les vues. Le reste du code ne dépend que des interfaces.
  *
  * <p>Usage : {@code java -jar bastion.jar [graine]}. Avec la même graine, on rejoue la même partie.
+ *
+ * <p>Avec {@code --console}, la partie se joue dans le terminal (US23), sans Swing.
  */
 public final class Main {
 
@@ -126,9 +129,14 @@ public final class Main {
      * fenêtre par joueur. Avec {@code --humain} : une seule fenêtre, celle du joueur humain, qui
      * affronte les robots (US24).
      *
-     * @param args une graine facultative pour rejouer une partie, et l'option {@code --humain}
+     * @param args une graine facultative pour rejouer une partie, et les options {@code --humain}
+     *             ou {@code --console}
      */
     public static void main(String[] args) {
+        if (args.length > 0 && "--console".equalsIgnoreCase(args[0])) {
+            PartieConsole.creerPartieParDefaut().lancer();      // US23 : mode texte
+            return;
+        }
         boolean modeHumain = false;
         long graine = System.currentTimeMillis();
         for (String argument : args) {
