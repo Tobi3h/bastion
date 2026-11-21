@@ -23,10 +23,10 @@ import java.util.Random;
  * <ol>
  *     <li>un adversaire sans bouclier est dans la ligne de mire : tirer ;</li>
  *     <li>ma case est dangereuse : fuir, sinon activer le bouclier ;</li>
- *     <li>un adversaire est au contact : poser une bombe ;</li>
+ *     <li>un adversaire est au contact : poser une bombe cachée ;</li>
  *     <li>mon énergie est basse : aller vers une pastille ;</li>
  *     <li>sinon : avancer vers une position de tir sur l'adversaire le plus proche (en semant
- *     parfois une mine).</li>
+ *     parfois une mine cachée).</li>
  * </ol>
  */
 public final class StrategieChasseur implements StrategieRobot {
@@ -98,7 +98,7 @@ public final class StrategieChasseur implements StrategieRobot {
                     .filter(p -> !menaces.estPiege(p))
                     .filter(p -> pas.map(d -> !moi.position().avancer(d.direction()).equals(p)).orElse(true))
                     .findAny()
-                    .map(p -> new PoserEngin(p, false));
+                    .map(p -> new PoserEngin(p, false, false));     // mine cachée
             if (mine.isPresent()) {
                 return mine.get();
             }
@@ -147,6 +147,6 @@ public final class StrategieChasseur implements StrategieRobot {
         if (meilleures.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(new PoserEngin(meilleures.get(hasard.nextInt(meilleures.size())), true));
+        return Optional.of(new PoserEngin(meilleures.get(hasard.nextInt(meilleures.size())), true, false));
     }
 }

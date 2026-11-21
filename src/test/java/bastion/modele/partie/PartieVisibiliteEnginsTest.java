@@ -13,8 +13,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Règle du jeu : une mine est toujours cachée (seul son poseur la voit), une bombe est toujours
- * visible de tous. C'est ce que montre le proxy de chaque joueur.
+ * Règle du sujet : « les bombes et les mines peuvent avoir deux types de visibilité : visible par
+ * tous les combattants, ou visible seulement par le combattant qui l'a déposée ». Le proxy de chaque
+ * joueur applique cette règle.
  */
 class PartieVisibiliteEnginsTest {
 
@@ -33,19 +34,34 @@ class PartieVisibiliteEnginsTest {
     }
 
     @Test
-    void uneMineEstToujoursCachee() {
-        partie.jouer(new PoserEngin(new Position(1, 1), false));
+    void uneMineCacheeNEstVueQueParSonPoseur() {
+        partie.jouer(new PoserEngin(new Position(1, 1), false, false));
 
-        assertEquals(1, vueDuPoseur.engins().size(), "le poseur voit sa mine");
-        assertTrue(vueDeLAdversaire.engins().isEmpty(), "l'adversaire ne la voit pas");
+        assertEquals(1, vueDuPoseur.engins().size());
+        assertTrue(vueDeLAdversaire.engins().isEmpty());
     }
 
     @Test
-    void uneBombeEstToujoursVisibleDeTous() {
-        partie.jouer(new PoserEngin(new Position(1, 1), true));
+    void uneMineVisibleEstVueParTous() {
+        partie.jouer(new PoserEngin(new Position(1, 1), false, true));
+
+        assertEquals(1, vueDeLAdversaire.engins().size());
+    }
+
+    @Test
+    void uneBombeCacheeNEstVueQueParSonPoseur() {
+        partie.jouer(new PoserEngin(new Position(1, 1), true, false));
         partie.jouer(new Passer());
 
         assertEquals(1, vueDuPoseur.engins().size());
-        assertEquals(1, vueDeLAdversaire.engins().size(), "tout le monde voit la bombe venir");
+        assertTrue(vueDeLAdversaire.engins().isEmpty());
+    }
+
+    @Test
+    void uneBombeVisibleEstVueParTous() {
+        partie.jouer(new PoserEngin(new Position(1, 1), true, true));
+        partie.jouer(new Passer());
+
+        assertEquals(1, vueDeLAdversaire.engins().size());
     }
 }

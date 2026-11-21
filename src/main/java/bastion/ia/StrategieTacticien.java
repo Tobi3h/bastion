@@ -194,6 +194,9 @@ public final class StrategieTacticien implements StrategieRobot {
                 note -= 25;
             }
         }
+        if (pose.estVisiblePourTous()) {
+            note -= 3;                    // un engin visible se contourne : on préfère le cacher
+        }
         return note == 0 ? -10 : note;
     }
 }

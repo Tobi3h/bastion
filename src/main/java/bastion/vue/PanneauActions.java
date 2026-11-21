@@ -44,8 +44,11 @@ public final class PanneauActions extends JPanel {
     private final BoutonBastion tirVertical = new BoutonBastion("Tir vertical (V)", Theme.ACCENT);
     private final BoutonBastion mine = new BoutonBastion("Mine (M)", Theme.MINE);
     private final BoutonBastion bombe = new BoutonBastion("Bombe (B)", Theme.BOMBE);
+    private final BoutonBastion visibilite = new BoutonBastion("Engin : caché (C)", Theme.TEXTE_DISCRET);
     private final BoutonBastion attendre = new BoutonBastion("Attendre (Espace)", Theme.VERT);
     private final JLabel consigne = new JLabel(" ");
+    /** Vrai si le prochain engin posé sera caché (seul son poseur le verra). */
+    private boolean cache = true;
     private Mode mode = Mode.AUCUN;
 
     /**
@@ -71,6 +74,7 @@ public final class PanneauActions extends JPanel {
             add(b, c);
         }
         c.gridy = 1;
+        add(visibilite, c);
         add(attendre, c);
         c.gridy = 2;
         c.gridwidth = GridBagConstraints.REMAINDER;
@@ -80,6 +84,7 @@ public final class PanneauActions extends JPanel {
         tirVertical.addActionListener(e -> jouer(new Tirer(false)));
         mine.addActionListener(e -> choisirMode(Mode.MINE));
         bombe.addActionListener(e -> choisirMode(Mode.BOMBE));
+        visibilite.addActionListener(e -> basculerVisibilite());
         attendre.addActionListener(e -> jouer(new Passer()));
         panneau.surClic(this::cliquer);
         installerClavier();
@@ -94,6 +99,7 @@ public final class PanneauActions extends JPanel {
         touche(KeyEvent.VK_B, "bombe", () -> choisirMode(Mode.BOMBE));
         touche(KeyEvent.VK_SPACE, "attendre", () -> jouer(new Passer()));
         touche(KeyEvent.VK_ESCAPE, "annuler", () -> choisirMode(Mode.AUCUN));
+        touche(KeyEvent.VK_C, "visibilite", this::basculerVisibilite);
         touche(KeyEvent.VK_UP, "haut", () -> fleche(Direction.HAUT));
         touche(KeyEvent.VK_DOWN, "bas", () -> fleche(Direction.BAS));
         touche(KeyEvent.VK_LEFT, "gauche", () -> fleche(Direction.GAUCHE));
@@ -127,9 +133,14 @@ public final class PanneauActions extends JPanel {
         rafraichir();
     }
 
+    private void basculerVisibilite() {
+        cache = !cache;
+        rafraichir();
+    }
+
     private void cliquer(Position cible) {
         if (mode != Mode.AUCUN) {
-            jouer(new PoserEngin(cible, mode == Mode.BOMBE));
+            jouer(new PoserEngin(cible, mode == Mode.BOMBE, !cache));
             return;
         }
         // sans engin à poser, un clic sur une case voisine y déplace le combattant (US06)
@@ -155,7 +166,7 @@ public final class PanneauActions extends JPanel {
         Optional<EtatCombattant> moi = controleur.moi();
         if (moi.isPresent()) {
             for (Position p : moi.get().position().voisines8()) {
-                if (controleur.peutJouer(new PoserEngin(p, estBombe))) {
+                if (controleur.peutJouer(new PoserEngin(p, estBombe, !cache))) {
                     cases.add(p);
                 }
             }
@@ -175,6 +186,8 @@ public final class PanneauActions extends JPanel {
         mine.setEnabled(mineOk);
         bombe.setEnabled(bombeOk);
         attendre.setEnabled(tour);
+        visibilite.setEnabled(tour);
+        visibilite.setText(cache ? "Engin : caché (C)" : "Engin : visible (C)");
         panneau.fixerSurbrillance(switch (mode) {
             case MINE -> casesPossibles(false);
             case BOMBE -> casesPossibles(true);

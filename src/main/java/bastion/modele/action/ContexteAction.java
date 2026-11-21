@@ -27,8 +27,9 @@ public interface ContexteAction extends Plateau {
      * @param acteur          le combattant
      * @param cible           la case visée
      * @param estBombe        vrai pour une bombe, faux pour une mine
+     * @param visiblePourTous vrai si tous les combattants la voient, faux si seul le poseur la voit
      */
-    void poserEngin(EtatCombattant acteur, Position cible, boolean estBombe);
+    void poserEngin(EtatCombattant acteur, Position cible, boolean estBombe, boolean visiblePourTous);
 
     /**
      * Tire sur la ligne ou la colonne du combattant, des deux côtés, jusqu'à la portée.

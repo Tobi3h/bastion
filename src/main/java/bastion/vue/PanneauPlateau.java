@@ -251,13 +251,31 @@ public final class PanneauPlateau extends JPanel implements SuiviPartie.Observat
             losange.closePath();
             g2.fill(losange);
         }
-        if (!engin.visiblePourTous()) {
-            // Engin caché : seul son propriétaire le voit, on le montre en pointillés.
-            g2.setColor(Theme.avecAlpha(Color.WHITE, 0.8));
-            g2.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f,
-                    new float[] {3f, 3f}, 0f));
-            g2.draw(new Ellipse2D.Double(cx - rayon * 1.4, cy - rayon * 1.4, rayon * 2.8, rayon * 2.8));
+        // L'anneau a la couleur du poseur : continu si l'engin est visible de tous, en pointillés
+        // s'il est caché (on ne voit alors que les siens, grâce au proxy).
+        g2.setColor(Theme.couleurJoueur(engin.proprietaire()));
+        float[] pointilles = engin.visiblePourTous() ? null : new float[] {3f, 3f};
+        g2.setStroke(new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, pointilles, 0f));
+        g2.draw(new Ellipse2D.Double(cx - rayon * 1.4, cy - rayon * 1.4, rayon * 2.8, rayon * 2.8));
+        if (engin.visiblePourTous()) {
+            dessinerOeil(g2, cx + rayon * 1.25, cy - rayon * 1.25, rayon * 0.55);
         }
+    }
+
+    /** Un petit œil : l'engin est visible de tous les combattants. */
+    private static void dessinerOeil(Graphics2D g2, double cx, double cy, double taille) {
+        Path2D.Double oeil = new Path2D.Double();
+        oeil.moveTo(cx - taille, cy);
+        oeil.quadTo(cx, cy - taille * 0.9, cx + taille, cy);
+        oeil.quadTo(cx, cy + taille * 0.9, cx - taille, cy);
+        oeil.closePath();
+        g2.setColor(Color.WHITE);
+        g2.fill(oeil);
+        g2.setColor(Theme.FOND);
+        g2.setStroke(new BasicStroke(1f));
+        g2.draw(oeil);
+        double pupille = taille * 0.45;
+        g2.fill(new Ellipse2D.Double(cx - pupille, cy - pupille, 2 * pupille, 2 * pupille));
     }
 
     private void dessinerCombattant(Graphics2D g2, Repere r, EtatCombattant c, boolean aLaMain, EnCours glissement) {
