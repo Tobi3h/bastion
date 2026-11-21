@@ -160,4 +160,9 @@ public final class CombattantBase implements Combattant {
         }
         bombes--;
     }
+
+    @Override
+    public String type() {
+        return profil.nomType();
+    }
 }

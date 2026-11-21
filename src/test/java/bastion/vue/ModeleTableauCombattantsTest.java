@@ -41,7 +41,7 @@ class ModeleTableauCombattantsTest {
     @Test
     void testDimensionsEtEntetes() {
         assertEquals(2, adaptateur.getRowCount());
-        assertEquals(6, adaptateur.getColumnCount());
+        assertEquals(7, adaptateur.getColumnCount());
 
         assertEquals("Combattant", adaptateur.getColumnName(0));
         assertEquals("Énergie", adaptateur.getColumnName(1));
@@ -49,6 +49,7 @@ class ModeleTableauCombattantsTest {
         assertEquals("Bombes", adaptateur.getColumnName(3));
         assertEquals("Tirs", adaptateur.getColumnName(4));
         assertEquals("État", adaptateur.getColumnName(5));
+        assertEquals("Type", adaptateur.getColumnName(6));
 
         assertEquals(String.class, adaptateur.getColumnClass(0));
         assertEquals(Integer.class, adaptateur.getColumnClass(1));

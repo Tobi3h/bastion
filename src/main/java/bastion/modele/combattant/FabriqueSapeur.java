@@ -10,7 +10,7 @@ import bastion.modele.grille.Position;
  */
 public final class FabriqueSapeur extends FabriqueCombattant {
 
-    public static final ProfilCombattant PROFIL = new ProfilCombattant("Sapeur", 95, 6, 5, 3);
+    public static final ProfilCombattant PROFIL = new ProfilCombattant("Sapeur", 19, 6, 5, 3);
 
     @Override
     protected Combattant creerCombattant(int identifiant, String nom, Position position) {

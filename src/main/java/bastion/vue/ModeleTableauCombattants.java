@@ -22,7 +22,7 @@ public final class ModeleTableauCombattants extends AbstractTableModel implement
     private static final long serialVersionUID = 1L;
 
     private static final String[] NOMS_COLONNES = {
-        "Combattant", "Énergie", "Mines", "Bombes", "Tirs", "État"
+        "Combattant", "Énergie", "Mines", "Bombes", "Tirs", "État", "Type"
     };
 
     private final transient Plateau plateau;
@@ -62,7 +62,7 @@ public final class ModeleTableauCombattants extends AbstractTableModel implement
     @Override
     public Class<?> getColumnClass(int columnIndex) {
         return switch (columnIndex) {
-            case 0, 5 -> String.class;
+            case 0, 5, 6 -> String.class;
             case 1, 2, 3, 4 -> Integer.class;
             default -> Object.class;
         };
@@ -86,6 +86,7 @@ public final class ModeleTableauCombattants extends AbstractTableModel implement
             case 3 -> combattant.bombes();
             case 4 -> combattant.tirs();
             case 5 -> determinerEtat(combattant);
+            case 6 -> combattant.type();
             default -> null;
         };
     }
