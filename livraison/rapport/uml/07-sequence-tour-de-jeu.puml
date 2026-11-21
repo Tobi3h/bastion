@@ -10,10 +10,7 @@ participant "strategie : StrategieRobot" as Strategie
 participant "action : Action" as Action
 participant "diffuseur : DiffuseurEvenements" as Diffuseur
 
-Match -> Partie : estTerminee()
-activate Partie
-Partie --> Match : false
-deactivate Partie
+note over Match : jouerJusquALaFin() appelle etape()\ntant que la partie n'est pas terminée
 
 Match -> Partie : combattantCourant()
 activate Partie
@@ -39,9 +36,10 @@ Match -> Partie : jouer(action)
 activate Partie
 Partie -> Action : estPermise(partie, acteur)
 activate Action
-Action --> Partie : true
+Action --> Partie : true / false
 deactivate Action
 
+alt action permise
 Partie -> Action : executer(partie, acteur)
 activate Action
 Action -> Partie : tirer(acteur, horizontal) / deplacer(...)
@@ -50,6 +48,9 @@ activate Diffuseur
 Diffuseur --> Partie : écouteurs notifiés
 deactivate Diffuseur
 deactivate Action
+else action refusée
+Partie -> Diffuseur : notifier(ActionImpossible)
+end
 
 note right of Partie
   Fin du tour du combattant :
@@ -57,6 +58,6 @@ note right of Partie
   vérification de victoire et
   passage au combattant suivant.
 end note
-Partie --> Match : true
+Partie --> Match : true (permise) / false (refusée)
 deactivate Partie
 @enduml
