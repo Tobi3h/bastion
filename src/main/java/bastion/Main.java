@@ -153,15 +153,14 @@ public final class Main {
      *             ou {@code --console}
      */
     public static void main(String[] args) {
-        if (args.length > 0 && "--console".equalsIgnoreCase(args[0])) {
-            PartieConsole.creerPartieParDefaut().lancer();      // US23 : mode texte
-            return;
-        }
         boolean modeHumain = false;
+        boolean modeConsole = false;
         long graine = System.currentTimeMillis();
         for (String argument : args) {
             if ("--humain".equals(argument)) {
                 modeHumain = true;
+            } else if ("--console".equalsIgnoreCase(argument)) {
+                modeConsole = true;
             } else {
                 graine = Long.parseLong(argument);
             }
@@ -169,6 +168,11 @@ public final class Main {
         System.out.println(messageAccueil() + " Graine : " + graine);
         HumanPilot humain = modeHumain ? new HumanPilot() : null;
         Match match = creerMatch(ChargeurConfiguration.charger(), graine, humain);
+        if (modeConsole) {
+            // US23 : la même partie et les mêmes robots, affichés dans le terminal (aucun Swing)
+            new PartieConsole(match, humain, System.in, System.out).lancer();
+            return;
+        }
         SwingUtilities.invokeLater(() -> {
             Theme.installer();
             if (humain == null) {

@@ -1,8 +1,10 @@
 package bastion.console;
 
 import bastion.modele.combattant.EtatCombattant;
+import bastion.modele.engin.EtatEngin;
 import bastion.modele.grille.Position;
 import bastion.modele.plateau.Plateau;
+import java.util.Optional;
 
 /**
  * Générateur de rendu textuel (ASCII) pour afficher la grille et les combattants dans la console (US23).
@@ -47,6 +49,12 @@ public final class RenduGrilleTexte {
                     sb.append(combattantOpt.get().identifiant()).append(" ");
                 } else if (plateau.estMur(p)) {
                     sb.append("# ");
+                } else if (enginEn(plateau, p).isPresent()) {
+                    // m / b : mine ou bombe cachée ; M / B : visible de tous
+                    EtatEngin engin = enginEn(plateau, p).get();
+                    char lettre = engin.estBombe() ? 'b' : 'm';
+                    sb.append(engin.estVisiblePar(Integer.MIN_VALUE) ? Character.toUpperCase(lettre) : lettre)
+                            .append(" ");
                 } else if (plateau.aPastille(p)) {
                     sb.append("+ ");
                 } else {
@@ -75,5 +83,9 @@ public final class RenduGrilleTexte {
         }
 
         return sb.toString();
+    }
+
+    private static Optional<EtatEngin> enginEn(Plateau plateau, Position p) {
+        return plateau.engins().stream().filter(e -> e.position().equals(p)).findFirst();
     }
 }

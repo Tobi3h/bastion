@@ -1,11 +1,21 @@
 package bastion.console;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import bastion.Main;
+import bastion.config.ConfigurationJeu;
+import bastion.match.HumanPilot;
+import bastion.match.Match;
+import bastion.match.Pilote;
+import bastion.modele.action.ActiverBouclier;
+import bastion.modele.action.Deplacer;
+import bastion.modele.action.Passer;
+import bastion.modele.action.PoserEngin;
+import bastion.modele.action.Tirer;
 import bastion.modele.combattant.CombattantBase;
+import bastion.modele.grille.Direction;
 import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
 import bastion.modele.partie.OrdreFixe;
@@ -15,86 +25,112 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
+import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests unitaires validant le mode console et son affichage textuel (US23).
+ * Le mode console (US23) : la même partie et les mêmes robots que la fenêtre, une autre vue.
+ * Preuve que le modèle ne dépend pas de Swing.
  */
 class PartieConsoleTest {
 
-    private Grille grille;
-    private CombattantBase atlas;
-    private CombattantBase lyra;
-    private Partie partie;
+    private static ByteArrayInputStream entree(String script) {
+        return new ByteArrayInputStream(script.getBytes(StandardCharsets.UTF_8));
+    }
 
-    @BeforeEach
-    void preparer() {
-        grille = new Grille(5, 5);
-        grille.placerMur(new Position(1, 1));
-        grille.ajouterPastille(new Position(2, 2), 10);
+    // ----- partie entre robots -----
 
-        atlas = new CombattantBase(1, "Atlas", new Position(0, 0), 20, 2, 2, 5);
-        lyra = new CombattantBase(2, "Lyra", new Position(4, 4), 20, 2, 2, 5);
-        partie = new Partie(grille, List.of(atlas, lyra), new OrdreFixe(), 20);
+    @Test
+    void lesRobotsDuJeuSeBattentJusquALaFin() {
+        Match match = Main.creerMatch(ConfigurationJeu.creerParDefaut(), 7);
+        ByteArrayOutputStream sortie = new ByteArrayOutputStream();
+
+        new PartieConsole(match, null, entree("s\nt\nf\n"), new PrintStream(sortie, true, StandardCharsets.UTF_8))
+                .lancer();
+
+        String texte = sortie.toString(StandardCharsets.UTF_8);
+        assertTrue(match.estTerminee());
+        assertTrue(texte.contains("tire"), "les robots tirent");
+        assertTrue(texte.contains("Fin de partie"));
     }
 
     @Test
-    void testRenduGrilleTexteContientElementsCles() {
-        String rendu = RenduGrilleTexte.afficher(partie);
+    void qArreteLaPartie() {
+        Match match = Main.creerMatch(ConfigurationJeu.creerParDefaut(), 7);
+        ByteArrayOutputStream sortie = new ByteArrayOutputStream();
 
-        assertNotNull(rendu);
-        // Lettres des colonnes
-        assertTrue(rendu.contains("A B C D E"));
-        // Mur (#) et pastille (+)
-        assertTrue(rendu.contains("#"));
-        assertTrue(rendu.contains("+"));
-        // Identifiants des combattants
-        assertTrue(rendu.contains("1"));
-        assertTrue(rendu.contains("2"));
-        // Liste des combattants
-        assertTrue(rendu.contains("Atlas"));
-        assertTrue(rendu.contains("Lyra"));
-        assertTrue(rendu.contains("20 PE"));
+        new PartieConsole(match, null, entree("q\n"), new PrintStream(sortie, true, StandardCharsets.UTF_8)).lancer();
+
+        assertFalse(match.estTerminee());
+        assertTrue(sortie.toString(StandardCharsets.UTF_8).contains("Partie interrompue"));
+    }
+
+    // ----- joueur humain -----
+
+    private static Match matchAvecHumain(HumanPilot humain) {
+        Partie partie = new Partie(new Grille(5, 5), List.of(
+                new CombattantBase(1, "Atlas", new Position(0, 0), 20, 2, 2, 5),
+                new CombattantBase(2, "Lyra", new Position(4, 4), 20, 2, 2, 5)), new OrdreFixe(), 20);
+        Pilote robotQuiAttend = (vue, moi) -> Optional.of(new Passer());
+        Match match = new Match(partie, Map.of(1, humain, 2, robotQuiAttend));
+        partie.demarrer();
+        return match;
     }
 
     @Test
-    void testCommandesConsoleSuivanteTourEtFin() {
-        // Enchaîne : s (action), t (tour), puis f (jusqu'à la fin)
-        String scriptEntree = "s\nt\nf\n";
-        ByteArrayInputStream entree = new ByteArrayInputStream(scriptEntree.getBytes(StandardCharsets.UTF_8));
-        ByteArrayOutputStream sortieBytes = new ByteArrayOutputStream();
-        PrintStream sortie = new PrintStream(sortieBytes, true, StandardCharsets.UTF_8);
+    void lHumainJoueAuClavierEtLesRobotsEnchainent() {
+        HumanPilot humain = new HumanPilot();
+        Match match = matchAvecHumain(humain);
+        ByteArrayOutputStream sortie = new ByteArrayOutputStream();
 
-        PartieConsole console = new PartieConsole(partie, entree, sortie);
-        console.lancer();
+        new PartieConsole(match, humain, entree("droite\nq\n"), new PrintStream(sortie, true, StandardCharsets.UTF_8))
+                .lancer();
 
-        assertTrue(partie.estTerminee());
-        String journal = sortieBytes.toString(StandardCharsets.UTF_8);
-        assertTrue(journal.contains("La bataille commence !"));
-        assertTrue(journal.contains("se déplace"));
-        assertTrue(journal.contains("Fin de partie"));
+        assertEquals(new Position(0, 1), match.plateau().combattants().get(0).position());
+        assertTrue(sortie.toString(StandardCharsets.UTF_8).contains("Lyra attend"), "le robot a joué ensuite");
     }
 
     @Test
-    void testCommandeQuitter() {
-        String scriptEntree = "q\n";
-        ByteArrayInputStream entree = new ByteArrayInputStream(scriptEntree.getBytes(StandardCharsets.UTF_8));
-        ByteArrayOutputStream sortieBytes = new ByteArrayOutputStream();
-        PrintStream sortie = new PrintStream(sortieBytes, true, StandardCharsets.UTF_8);
+    void uneCommandeIncompriseOuInterditeEstRefusee() {
+        HumanPilot humain = new HumanPilot();
+        Match match = matchAvecHumain(humain);
+        ByteArrayOutputStream sortie = new ByteArrayOutputStream();
 
-        PartieConsole console = new PartieConsole(partie, entree, sortie);
-        console.lancer();
+        new PartieConsole(match, humain, entree("danser\nhaut\nq\n"), new PrintStream(sortie, true,
+                StandardCharsets.UTF_8)).lancer();
 
-        assertFalse(partie.estTerminee());
-        String journal = sortieBytes.toString(StandardCharsets.UTF_8);
-        assertTrue(journal.contains("Partie interrompue par l'utilisateur."));
+        String texte = sortie.toString(StandardCharsets.UTF_8);
+        assertTrue(texte.contains("Commande inconnue"));
+        assertTrue(texte.contains("Coup impossible"), "haut sort de la grille");
+        assertEquals(new Position(0, 0), match.plateau().combattants().get(0).position());
+    }
+
+    // ----- lecture des commandes -----
+
+    @Test
+    void lesCommandesDeviennentDesCoups() {
+        assertEquals(new Deplacer(Direction.HAUT).decrire(), PartieConsole.lireCoup("haut").orElseThrow().decrire());
+        assertTrue(((Tirer) PartieConsole.lireCoup("tir h").orElseThrow()).estHorizontal());
+        assertTrue(PartieConsole.lireCoup("bouclier").orElseThrow() instanceof ActiverBouclier);
+        assertTrue(PartieConsole.lireCoup("passer").orElseThrow() instanceof Passer);
     }
 
     @Test
-    void testLancementMainOptionConsole() {
-        // Teste l'argument --console de Main.java en simulant une entrée immédiate "q"
-        System.setIn(new ByteArrayInputStream("q\n".getBytes(StandardCharsets.UTF_8)));
-        Main.main(new String[]{"--console"});
+    void uneMineEstCacheeParDefautEtVisibleSiOnLeDemande() {
+        PoserEngin cachee = (PoserEngin) PartieConsole.lireCoup("mine C4").orElseThrow();
+        PoserEngin visible = (PoserEngin) PartieConsole.lireCoup("bombe c4 visible").orElseThrow();
+
+        assertEquals(new Position(3, 2), cachee.cible());
+        assertFalse(cachee.estVisiblePourTous());
+        assertTrue(visible.estBombe());
+        assertTrue(visible.estVisiblePourTous());
+    }
+
+    @Test
+    void uneCommandeMalEcriteNeDonneAucunCoup() {
+        assertTrue(PartieConsole.lireCoup("danser").isEmpty());
+        assertTrue(PartieConsole.lireCoup("tir").isEmpty());
+        assertTrue(PartieConsole.lireCoup("mine").isEmpty());
     }
 }
