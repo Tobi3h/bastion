@@ -10,7 +10,9 @@ import java.awt.Graphics2D;
 import java.awt.RadialGradientPaint;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Dessine les effets en cours (tirs, explosions, nombres flottants...). Uniquement du dessin :
@@ -86,20 +88,22 @@ final class RenduEffets {
         }
     }
 
+    /**
+     * Le tir : un rayon qui part du tireur et s'allonge jusqu'au bout de chaque côté (comme dans les
+     * règles, il part dans les deux sens), puis un éclat sur chaque combattant touché.
+     */
     private static void tir(Graphics2D g2, Repere r, Effet.Tir t, double p) {
         float alpha = (float) Math.max(0, 1 - p);
-        if (t.cibles().isEmpty()) {
+        if (t.trajectoire().isEmpty()) {           // collé à deux murs : rien ne part
             anneau(g2, r, t.origine(), Theme.ACCENT, 1.2, p);
             return;
         }
         double ox = r.centreX(t.origine());
         double oy = r.centreY(t.origine());
-        double avance = Math.min(1, p * 3);
-        for (Position cible : t.cibles()) {
-            double cx = r.centreX(cible);
-            double cy = r.centreY(cible);
-            double tx = ox + (cx - ox) * avance;
-            double ty = oy + (cy - oy) * avance;
+        double avance = Math.min(1, p * 3);        // le rayon s'allonge pendant le premier tiers
+        for (Position bout : extremites(t)) {
+            double tx = ox + (r.centreX(bout) - ox) * avance;
+            double ty = oy + (r.centreY(bout) - oy) * avance;
             g2.setStroke(new BasicStroke(r.cote() * 0.22f * alpha + 1f, BasicStroke.CAP_ROUND,
                     BasicStroke.JOIN_ROUND));
             g2.setColor(Theme.avecAlpha(Theme.ACCENT, 0.25 * alpha));
@@ -108,10 +112,30 @@ final class RenduEffets {
                     BasicStroke.JOIN_ROUND));
             g2.setColor(Theme.avecAlpha(Color.WHITE, 0.9 * alpha));
             g2.draw(new Line2D.Double(ox, oy, tx, ty));
-            if (avance >= 1) {
+        }
+        if (avance >= 1) {
+            for (Position cible : t.cibles()) {
                 anneau(g2, r, cible, Theme.DANGER, 1.0, Math.min(1, (p - 1.0 / 3) * 1.5));
             }
         }
+    }
+
+    /** Les bouts du tir : la case traversée la plus éloignée du tireur, de chaque côté. */
+    private static List<Position> extremites(Effet.Tir t) {
+        Position o = t.origine();
+        Map<Integer, Position> parCote = new HashMap<>();
+        for (Position p : t.trajectoire()) {
+            int cote = 3 * Integer.signum(p.ligne() - o.ligne()) + Integer.signum(p.colonne() - o.colonne());
+            Position actuel = parCote.get(cote);
+            if (actuel == null || distance(o, p) > distance(o, actuel)) {
+                parCote.put(cote, p);
+            }
+        }
+        return List.copyOf(parCote.values());
+    }
+
+    private static int distance(Position a, Position b) {
+        return Math.abs(a.ligne() - b.ligne()) + Math.abs(a.colonne() - b.colonne());
     }
 
     private static void variation(Graphics2D g2, Repere r, Effet.Variation v, double p) {
