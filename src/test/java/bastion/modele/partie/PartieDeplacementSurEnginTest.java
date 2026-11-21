@@ -23,7 +23,7 @@ class PartieDeplacementSurEnginTest {
         CombattantBase victime = new CombattantBase(2, "Bob", new Position(2, 2), 100, 2, 2, 5);
         Partie partie = new Partie(new Grille(5, 5), List.of(poseur, victime), new OrdreFixe(), 10, config);
         partie.demarrer();
-        partie.jouer(new PoserEngin(new Position(2, 3), false));   // mine cachée à droite de Bob
+        partie.jouer(new PoserEngin(new Position(2, 3), false, false));   // mine cachée à droite de Bob
         int avant = victime.energie();
 
         assertTrue(partie.jouer(new Deplacer(Direction.DROITE)));          // Bob marche dessus

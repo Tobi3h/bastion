@@ -68,7 +68,7 @@ class DetecteurEffetsTest {
 
     @Test
     void uneBombeQuiDisparaitExplose() {
-        PhotoEngin bombe = new PhotoEngin(new Position(3, 3), true, true);
+        PhotoEngin bombe = new PhotoEngin(new Position(3, 3), true, true, 1);
         Photo avant = photo(List.of(), List.of(bombe), Set.of());
         Photo apres = photo(List.of(), List.of(), Set.of());
         assertEquals(List.of(new Effet.Explosion(new Position(3, 3), true)), DetecteurEffets.comparer(avant, apres));
@@ -76,7 +76,7 @@ class DetecteurEffetsTest {
 
     @Test
     void unEnginQuiApparaitEstPose() {
-        PhotoEngin mine = new PhotoEngin(new Position(1, 1), false, false);
+        PhotoEngin mine = new PhotoEngin(new Position(1, 1), false, false, 1);
         Photo avant = photo(List.of(), List.of(), Set.of());
         Photo apres = photo(List.of(), List.of(mine), Set.of());
         assertEquals(List.of(new Effet.Pose(new Position(1, 1), false)), DetecteurEffets.comparer(avant, apres));

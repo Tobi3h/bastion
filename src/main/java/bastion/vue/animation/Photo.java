@@ -44,8 +44,9 @@ public record Photo(List<PhotoCombattant> combattants, List<PhotoEngin> engins, 
      * @param position        sa case
      * @param bombe           vrai pour une bombe, faux pour une mine
      * @param visiblePourTous vrai si tous les joueurs le voient
+     * @param proprietaire    l'identifiant du combattant qui l'a posé
      */
-    public record PhotoEngin(Position position, boolean bombe, boolean visiblePourTous) {
+    public record PhotoEngin(Position position, boolean bombe, boolean visiblePourTous, int proprietaire) {
     }
 
     /**
@@ -63,7 +64,8 @@ public record Photo(List<PhotoCombattant> combattants, List<PhotoEngin> engins, 
         List<PhotoEngin> engins = new ArrayList<>();
         for (EtatEngin e : plateau.engins()) {
             // Un engin visible par un identifiant qui n'existe pas est visible par tout le monde.
-            engins.add(new PhotoEngin(e.position(), e.estBombe(), e.estVisiblePar(Integer.MIN_VALUE)));
+            engins.add(new PhotoEngin(e.position(), e.estBombe(), e.estVisiblePar(Integer.MIN_VALUE),
+                    e.identifiantProprietaire()));
         }
         Set<Position> pastilles = new HashSet<>();
         for (int ligne = 0; ligne < plateau.nombreLignes(); ligne++) {
