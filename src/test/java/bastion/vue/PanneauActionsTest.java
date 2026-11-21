@@ -1,6 +1,7 @@
 package bastion.vue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import bastion.controleur.ControleurHumain;
 import bastion.controleur.ControleurPartie;
@@ -56,5 +57,12 @@ class PanneauActionsTest {
         appuyer("haut");
 
         assertEquals(new Position(1, 2), alice.position());
+    }
+
+    @Test
+    void laToucheSActiveLeBouclier() {
+        appuyer("bouclier");
+
+        assertTrue(alice.aBouclier());
     }
 }

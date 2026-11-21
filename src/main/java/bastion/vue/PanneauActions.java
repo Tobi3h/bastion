@@ -2,6 +2,7 @@ package bastion.vue;
 
 import bastion.controleur.ControleurHumain;
 import bastion.modele.action.Action;
+import bastion.modele.action.ActiverBouclier;
 import bastion.modele.action.Passer;
 import bastion.modele.action.Deplacer;
 import bastion.modele.action.PoserEngin;
@@ -45,6 +46,7 @@ public final class PanneauActions extends JPanel {
     private final BoutonBastion mine = new BoutonBastion("Mine (M)", Theme.MINE);
     private final BoutonBastion bombe = new BoutonBastion("Bombe (B)", Theme.BOMBE);
     private final BoutonBastion visibilite = new BoutonBastion("Engin : caché (C)", Theme.TEXTE_DISCRET);
+    private final BoutonBastion bouclier = new BoutonBastion("Bouclier (S)", Theme.BOUCLIER);
     private final BoutonBastion attendre = new BoutonBastion("Attendre (Espace)", Theme.VERT);
     private final JLabel consigne = new JLabel(" ");
     /** Vrai si le prochain engin posé sera caché (seul son poseur le verra). */
@@ -75,6 +77,7 @@ public final class PanneauActions extends JPanel {
         }
         c.gridy = 1;
         add(visibilite, c);
+        add(bouclier, c);
         add(attendre, c);
         c.gridy = 2;
         c.gridwidth = GridBagConstraints.REMAINDER;
@@ -85,6 +88,7 @@ public final class PanneauActions extends JPanel {
         mine.addActionListener(e -> choisirMode(Mode.MINE));
         bombe.addActionListener(e -> choisirMode(Mode.BOMBE));
         visibilite.addActionListener(e -> basculerVisibilite());
+        bouclier.addActionListener(e -> jouer(new ActiverBouclier()));
         attendre.addActionListener(e -> jouer(new Passer()));
         panneau.surClic(this::cliquer);
         installerClavier();
@@ -97,6 +101,7 @@ public final class PanneauActions extends JPanel {
         touche(KeyEvent.VK_V, "tirV", () -> jouer(new Tirer(false)));
         touche(KeyEvent.VK_M, "mine", () -> choisirMode(Mode.MINE));
         touche(KeyEvent.VK_B, "bombe", () -> choisirMode(Mode.BOMBE));
+        touche(KeyEvent.VK_S, "bouclier", () -> jouer(new ActiverBouclier()));
         touche(KeyEvent.VK_SPACE, "attendre", () -> jouer(new Passer()));
         touche(KeyEvent.VK_ESCAPE, "annuler", () -> choisirMode(Mode.AUCUN));
         touche(KeyEvent.VK_C, "visibilite", this::basculerVisibilite);
@@ -185,6 +190,7 @@ public final class PanneauActions extends JPanel {
         tirVertical.setEnabled(tour && controleur.peutJouer(new Tirer(false)));
         mine.setEnabled(mineOk);
         bombe.setEnabled(bombeOk);
+        bouclier.setEnabled(tour && controleur.peutJouer(new ActiverBouclier()));
         attendre.setEnabled(tour);
         visibilite.setEnabled(tour);
         visibilite.setText(cache ? "Engin : caché (C)" : "Engin : visible (C)");
