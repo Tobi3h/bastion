@@ -52,4 +52,32 @@ public final class LigneDeTir {
         }
         return touches;
     }
+
+    /**
+     * Les cases traversées par un tir, pour l'afficher : de chaque côté du tireur, jusqu'au mur,
+     * au bord de la grille ou à la portée.
+     *
+     * @param grille     le terrain, pour les murs
+     * @param origine    la case du tireur
+     * @param horizontal vrai pour un tir sur la ligne, faux pour un tir sur la colonne
+     * @param portee     la portée d : seules les cases à distance strictement inférieure sont traversées
+     * @return les cases traversées
+     */
+    public static List<Position> trajectoire(Grille grille, Position origine, boolean horizontal, int portee) {
+        List<Position> cases = new ArrayList<>();
+        Direction[] sens = horizontal
+                ? new Direction[] {Direction.GAUCHE, Direction.DROITE}
+                : new Direction[] {Direction.HAUT, Direction.BAS};
+        for (Direction direction : sens) {
+            Position courante = origine;
+            for (int distance = 1; distance < portee; distance++) {
+                courante = courante.avancer(direction);
+                if (grille.estMur(courante)) {
+                    break;
+                }
+                cases.add(courante);
+            }
+        }
+        return cases;
+    }
 }

@@ -2,6 +2,9 @@ package bastion.vue;
 
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontFormatException;
+import java.io.IOException;
+import java.io.InputStream;
 import javax.swing.UIManager;
 
 /**
@@ -9,6 +12,9 @@ import javax.swing.UIManager;
  * toutes les fenêtres aient le même style (US27).
  */
 public final class Theme {
+
+    /** La police de toute l'interface (une seule famille, en normal et en gras). */
+    private static final Font POLICE = chargerPolice();
 
     /** Fond des fenêtres. */
     public static final Color FOND = new Color(0x0E1320);
@@ -84,11 +90,30 @@ public final class Theme {
      * @return la police
      */
     public static Font police(int style, float taille) {
-        return new Font(Font.SANS_SERIF, style, 12).deriveFont(taille);
+        return POLICE.deriveFont(style, taille);
+    }
+
+    /**
+     * Charge la police Ubuntu embarquée dans le .jar (licence dans le même dossier), pour qu'elle
+     * soit la même sur toutes les machines ; sans elle, on retombe sur la police système.
+     */
+    private static Font chargerPolice() {
+        try (InputStream flux = Theme.class.getResourceAsStream("/bastion/polices/Ubuntu.ttf")) {
+            if (flux != null) {
+                return Font.createFont(Font.TRUETYPE_FONT, flux);
+            }
+        } catch (IOException | FontFormatException e) {
+            // police illisible : on garde la police système
+        }
+        return new Font(Font.SANS_SERIF, Font.PLAIN, 12);
     }
 
     /** Applique les couleurs du thème aux composants Swing standards (à appeler au lancement). */
     public static void installer() {
+        for (String cle : new String[] {"Label.font", "Button.font", "ToggleButton.font", "List.font",
+            "Table.font", "TableHeader.font", "TextArea.font", "TextField.font", "ComboBox.font", "ToolTip.font"}) {
+            UIManager.put(cle, police(Font.PLAIN, 13f));
+        }
         UIManager.put("Panel.background", FOND);
         UIManager.put("Label.foreground", TEXTE);
         UIManager.put("OptionPane.background", FOND);

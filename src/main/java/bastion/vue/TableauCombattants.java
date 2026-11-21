@@ -1,14 +1,14 @@
 package bastion.vue;
 
+import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.evenement.Evenement;
 import bastion.vue.animation.Effet;
-import bastion.vue.animation.Photo.PhotoCombattant;
 import bastion.vue.animation.SuiviPartie;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Graphics;
 import java.awt.RenderingHints;
 import java.util.List;
 import java.util.Objects;
@@ -37,7 +37,7 @@ public final class TableauCombattants extends JPanel implements SuiviPartie.Obse
         this.suivi = Objects.requireNonNull(suivi, "suivi");
         suivi.abonner(this);
         setOpaque(false);
-        int n = suivi.photo().combattants().size();
+        int n = suivi.plateau().combattants().size();
         setPreferredSize(new Dimension(LARGEUR, n * (HAUTEUR_CARTE + ECART)));
     }
 
@@ -54,7 +54,7 @@ public final class TableauCombattants extends JPanel implements SuiviPartie.Obse
             g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             int courant = suivi.plateau().combattantCourant().map(c -> c.identifiant()).orElse(Integer.MIN_VALUE);
             int y = 0;
-            for (PhotoCombattant c : suivi.photo().combattants()) {
+            for (EtatCombattant c : suivi.plateau().combattants()) {
                 dessinerCarte(g2, c, y, c.identifiant() == courant);
                 y += HAUTEUR_CARTE + ECART;
             }
@@ -63,9 +63,9 @@ public final class TableauCombattants extends JPanel implements SuiviPartie.Obse
         }
     }
 
-    private void dessinerCarte(Graphics2D g2, PhotoCombattant c, int y, boolean aLaMain) {
+    private void dessinerCarte(Graphics2D g2, EtatCombattant c, int y, boolean aLaMain) {
         int largeur = getWidth() - 2;
-        Color couleur = c.vivant() ? Theme.couleurJoueur(c.identifiant()) : Theme.TEXTE_DISCRET;
+        Color couleur = c.estVivant() ? Theme.couleurJoueur(c.identifiant()) : Theme.TEXTE_DISCRET;
         g2.setColor(Theme.CARTE);
         g2.fillRoundRect(1, y, largeur, HAUTEUR_CARTE, 16, 16);
         g2.setColor(aLaMain ? couleur : Theme.BORDURE);
@@ -75,16 +75,16 @@ public final class TableauCombattants extends JPanel implements SuiviPartie.Obse
         g2.fillRoundRect(10, y + 12, 6, HAUTEUR_CARTE - 24, 6, 6);
 
         g2.setFont(Theme.police(Font.BOLD, 15f));
-        g2.setColor(c.vivant() ? Theme.TEXTE : Theme.TEXTE_DISCRET);
+        g2.setColor(c.estVivant() ? Theme.TEXTE : Theme.TEXTE_DISCRET);
         g2.drawString(c.nom(), 26, y + 24);
         g2.setFont(Theme.police(Font.PLAIN, 12f));
         g2.setColor(Theme.TEXTE_DISCRET);
-        String droite = c.vivant() ? c.energie() + " / " + suivi.energieMax() : "éliminé";
+        String droite = c.estVivant() ? c.energie() + " / " + suivi.energieMax() : "éliminé";
         g2.drawString(droite, largeur - 8 - g2.getFontMetrics().stringWidth(droite), y + 24);
 
         int xBarre = 26;
         int largeurBarre = largeur - xBarre - 14;
-        double ratio = c.vivant() ? Math.max(0, Math.min(1, (double) c.energie() / suivi.energieMax())) : 0;
+        double ratio = c.estVivant() ? Math.max(0, Math.min(1, (double) c.energie() / suivi.energieMax())) : 0;
         g2.setColor(Theme.avecAlpha(Color.BLACK, 0.45));
         g2.fillRoundRect(xBarre, y + 33, largeurBarre, 9, 9, 9);
         g2.setColor(ratio > 0.5 ? Theme.VERT : ratio > 0.25 ? Theme.PASTILLE : Theme.DANGER);
@@ -93,7 +93,7 @@ public final class TableauCombattants extends JPanel implements SuiviPartie.Obse
         String munitions = "Mines " + c.mines() + "   Bombes " + c.bombes() + "   Tirs " + c.tirs();
         g2.setColor(Theme.TEXTE_DISCRET);
         g2.drawString(munitions, xBarre, y + 62);
-        if (c.vivant() && c.bouclier()) {
+        if (c.estVivant() && c.aBouclier()) {
             g2.setColor(Theme.BOUCLIER);
             g2.drawString("Bouclier", largeur - 8 - g2.getFontMetrics().stringWidth("Bouclier"), y + 62);
         }
