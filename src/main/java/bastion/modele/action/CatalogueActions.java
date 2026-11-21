@@ -39,9 +39,7 @@ public final class CatalogueActions {
         }
         for (Position cible : acteur.position().voisines8()) {
             for (boolean bombe : List.of(false, true)) {
-                for (boolean visiblePourTous : List.of(true, false)) {
-                    candidats.add(new PoserEngin(cible, bombe, visiblePourTous));
-                }
+                candidats.add(new PoserEngin(cible, bombe));
             }
         }
         candidats.add(new ActiverBouclier());

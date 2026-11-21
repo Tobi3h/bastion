@@ -46,7 +46,7 @@ class PartieEnginTest {
     @Test
     void poserUneMineConsommeUneMunitionEtCreeLEngin() {
         Partie partie = demarrer(adversaire(0, 0));
-        assertTrue(partie.jouer(new PoserEngin(new Position(4, 5), false, true)));
+        assertTrue(partie.jouer(new PoserEngin(new Position(4, 5), false)));
         assertEquals(1, poseur.mines());
         List<EtatEngin> engins = partie.engins();
         assertEquals(1, engins.size());
@@ -57,7 +57,7 @@ class PartieEnginTest {
     @Test
     void unEnginCacheNEstVisibleQueParSonPoseur() {
         Partie partie = demarrer(adversaire(0, 0));
-        partie.jouer(new PoserEngin(new Position(4, 5), false, false));
+        partie.jouer(new PoserEngin(new Position(4, 5), false));
         EtatEngin engin = partie.engins().get(0);
         assertTrue(engin.estVisiblePar(poseur.identifiant()));
         assertFalse(engin.estVisiblePar(2));
@@ -67,9 +67,9 @@ class PartieEnginTest {
     void onNePeutPoserQueSurUneCaseVoisineLibre() {
         grille.placerMur(new Position(3, 3));
         Partie partie = demarrer(adversaire(0, 0));
-        assertFalse(partie.jouer(new PoserEngin(new Position(4, 7), false, true)));
+        assertFalse(partie.jouer(new PoserEngin(new Position(4, 7), false)));
         partie.jouer(new Passer());
-        assertFalse(partie.jouer(new PoserEngin(new Position(3, 3), false, true)));
+        assertFalse(partie.jouer(new PoserEngin(new Position(3, 3), false)));
         assertEquals(2, poseur.mines());
     }
 
@@ -77,7 +77,7 @@ class PartieEnginTest {
     void onNePeutPasPoserSansMunition() {
         poseur = new CombattantBase(1, "poseur", new Position(4, 4), ENERGIE, 0, 0, 0);
         Partie partie = demarrer(adversaire(0, 0));
-        assertFalse(partie.jouer(new PoserEngin(new Position(4, 5), true, true)));
+        assertFalse(partie.jouer(new PoserEngin(new Position(4, 5), true)));
         assertTrue(partie.engins().isEmpty());
     }
 
@@ -85,7 +85,7 @@ class PartieEnginTest {
     void uneMineExploseQuandOnMarcheDessus() {
         CombattantBase victime = adversaire(4, 6);
         Partie partie = demarrer(victime);
-        partie.poserEngin(poseur, new Position(4, 6), false, true);
+        partie.poserEngin(poseur, new Position(4, 6), false);
         partie.declencherEnginSous(victime);
         assertEquals(ENERGIE - ConfigurationJeu.DEGATS_MINE_DEFAUT, victime.energie());
         assertTrue(partie.engins().isEmpty());
@@ -95,7 +95,7 @@ class PartieEnginTest {
     void uneBombeExploseApresSonDelaiSurLesHuitVoisines() {
         CombattantBase voisin = adversaire(4, 6);
         Partie partie = demarrer(voisin);
-        assertTrue(partie.jouer(new PoserEngin(new Position(4, 5), true, true)));
+        assertTrue(partie.jouer(new PoserEngin(new Position(4, 5), true)));
         // Délai par défaut : 3 tours. Il faut finir les tours 1, 2 et 3.
         for (int i = 0; i < 4; i++) {
             partie.jouer(new Passer());
@@ -111,7 +111,7 @@ class PartieEnginTest {
     void uneBombeLoinNeToucheAucunCombattant() {
         CombattantBase loin = adversaire(0, 0);
         Partie partie = demarrer(loin);
-        partie.jouer(new PoserEngin(new Position(5, 5), true, true));
+        partie.jouer(new PoserEngin(new Position(5, 5), true));
         for (int i = 0; i < 5; i++) {
             partie.jouer(new Passer());
         }

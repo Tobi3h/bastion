@@ -45,15 +45,15 @@ class ControleurHumainTest {
     @Test
     void unCoupInterditEstRefuse() {
         assertFalse(humain.peutJouer(new Tirer(true)), "plus de tirs");
-        assertFalse(humain.peutJouer(new PoserEngin(new Position(3, 3), false, true)), "case trop loin");
+        assertFalse(humain.peutJouer(new PoserEngin(new Position(3, 3), false)), "case trop loin");
         assertFalse(humain.jouer(new Tirer(true)));
         assertTrue(humain.estMonTour());
     }
 
     @Test
     void unCoupPermisPasseLaMainAuxRobotsPuisLaRend() {
-        assertTrue(humain.peutJouer(new PoserEngin(new Position(1, 1), false, false)));
-        assertTrue(humain.jouer(new PoserEngin(new Position(1, 1), false, false)));
+        assertTrue(humain.peutJouer(new PoserEngin(new Position(1, 1), false)));
+        assertTrue(humain.jouer(new PoserEngin(new Position(1, 1), false)));
         assertFalse(humain.estMonTour());
         assertEquals("Bob", partie.combattantCourant().orElseThrow().nom());
         assertFalse(humain.jouer(new Passer()), "ce n'est plus son tour");

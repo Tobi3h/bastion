@@ -50,7 +50,7 @@ class PasserTest {
         }
 
         @Override
-        public void poserEngin(EtatCombattant acteur, Position cible, boolean estBombe, boolean visiblePourTous) {
+        public void poserEngin(EtatCombattant acteur, Position cible, boolean estBombe) {
             appels.add("poserEngin");
         }
 

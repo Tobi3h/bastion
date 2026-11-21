@@ -54,7 +54,7 @@ class SuiviPartieTest {
         chezBob.connecter();
         partie.demarrer();
 
-        partie.jouer(new PoserEngin(new Position(1, 0), false, false));
+        partie.jouer(new PoserEngin(new Position(1, 0), false));
 
         assertTrue(effetsAlice.stream().anyMatch(e -> e instanceof Effet.Pose));
         assertTrue(effetsBob.stream().noneMatch(e -> e instanceof Effet.Pose));
