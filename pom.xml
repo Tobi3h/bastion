@@ -210,6 +210,10 @@
                                     <resources>
                                         <resource>
                                             <directory>${project.basedir}/src</directory>
+                                            <!-- traces laissées par Windows quand on copie des fichiers dans WSL -->
+                                            <excludes>
+                                                <exclude>**/*Zone.Identifier</exclude>
+                                            </excludes>
                                         </resource>
                                     </resources>
                                 </configuration>
