@@ -1,0 +1,56 @@
+@startuml
+title Pattern Factory Method — Types de combattants (US04)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+abstract class "FabriqueCombattant\n(bastion.modele.combattant)" as FabriqueCombattant {
+  + recruter(identifiant : int, nom : String, depart : Position) : Combattant
+  # {abstract} creerCombattant(identifiant : int, nom : String, depart : Position) : Combattant
+  + {abstract} profil() : ProfilCombattant
+}
+
+class FabriqueSoldat {
+  + {static} PROFIL : ProfilCombattant
+  # creerCombattant(...) : Combattant
+  + profil() : ProfilCombattant
+}
+
+class FabriqueSapeur {
+  + {static} PROFIL : ProfilCombattant
+  # creerCombattant(...) : Combattant
+  + profil() : ProfilCombattant
+}
+
+class FabriqueTireurElite {
+  + {static} PROFIL : ProfilCombattant
+  # creerCombattant(...) : Combattant
+  + profil() : ProfilCombattant
+}
+
+class FabriqueColosse {
+  + {static} PROFIL : ProfilCombattant
+  # creerCombattant(...) : Combattant
+  + profil() : ProfilCombattant
+}
+
+class "ProfilCombattant <<record>>" as ProfilCombattant {
+  + nomType() : String
+  + energie() : int
+  + mines() : int
+  + bombes() : int
+  + tirs() : int
+}
+
+interface Combattant
+class CombattantBase
+
+FabriqueCombattant <|-- FabriqueSoldat
+FabriqueCombattant <|-- FabriqueSapeur
+FabriqueCombattant <|-- FabriqueTireurElite
+FabriqueCombattant <|-- FabriqueColosse
+
+Combattant <|.. CombattantBase
+FabriqueCombattant ..> Combattant : recrute
+FabriqueCombattant --> ProfilCombattant : profil()
+CombattantBase --> ProfilCombattant : profil
+@enduml

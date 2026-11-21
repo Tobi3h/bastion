@@ -1,0 +1,53 @@
+@startuml
+title Pattern Observer — Événements de la partie (US11)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+interface "EcouteurPartie\n(bastion.modele.evenement)" as EcouteurPartie {
+  + evenementSurvenu(evenement : Evenement) : void
+}
+
+class "DiffuseurEvenements\n(bastion.modele.evenement)" as DiffuseurEvenements {
+  - ecouteurs : List<EcouteurPartie>
+  + ajouter(e : EcouteurPartie) : void
+  + retirer(e : EcouteurPartie) : void
+  + notifier(evenement : Evenement) : void
+  + nombreEcouteurs() : int
+}
+
+interface "Evenement\n(bastion.modele.evenement)" as Evenement {
+  + estVisiblePar(identifiantJoueur : int) : boolean
+}
+
+class "Partie\n(bastion.modele.partie)" as Partie {
+  - diffuseur : DiffuseurEvenements
+  + ajouterEcouteur(e : EcouteurPartie) : void
+  + retirerEcouteur(e : EcouteurPartie) : void
+}
+
+class TirEffectue <<record>>
+class Explosion <<record>>
+class CombattantDeplace <<record>>
+class EnginPose <<record>>
+class BouclierActive <<record>>
+
+class PanneauPlateau
+class JournalEvenements
+class ModeleTableauCombattants
+class SuiviPartie
+
+Partie *--> "1" DiffuseurEvenements : diffuseur
+DiffuseurEvenements o--> "*" EcouteurPartie : ecouteurs
+DiffuseurEvenements ..> Evenement : notifie
+
+Evenement <|.. TirEffectue
+Evenement <|.. Explosion
+Evenement <|.. CombattantDeplace
+Evenement <|.. EnginPose
+Evenement <|.. BouclierActive
+
+EcouteurPartie <|.. PanneauPlateau
+EcouteurPartie <|.. JournalEvenements
+EcouteurPartie <|.. ModeleTableauCombattants
+EcouteurPartie <|.. SuiviPartie
+@enduml
