@@ -183,6 +183,35 @@ public final class PanneauPlateau extends JPanel implements SuiviPartie.Observat
             }
         }
         RenduEffets.dessiner(g2, r, effets);
+        MessageFin.pour(plateau).ifPresent(message -> dessinerMessage(g2, r, message));
+    }
+
+    /** Le grand message de fin (ou « Éliminé ») au milieu du plateau. */
+    private void dessinerMessage(Graphics2D g2, Repere r, MessageFin message) {
+        int largeur = r.cote() * plateau.nombreColonnes();
+        int hauteur = r.cote() * plateau.nombreLignes();
+        g2.setColor(Theme.avecAlpha(Theme.FOND, message.finDePartie() ? 0.7 : 0.35));
+        g2.fillRect(r.x0(), r.y0(), largeur, hauteur);
+        Font titre = Theme.police(Font.BOLD, Math.max(22f, Math.min(44f, r.cote() * 0.8f)));
+        Font sousTitre = Theme.police(Font.PLAIN, Math.max(13f, Math.min(18f, r.cote() * 0.32f)));
+        FontMetrics ft = g2.getFontMetrics(titre);
+        FontMetrics fs = g2.getFontMetrics(sousTitre);
+        int largeurCarte = Math.max(ft.stringWidth(message.titre()), fs.stringWidth(message.sousTitre())) + 48;
+        int hauteurCarte = ft.getHeight() + fs.getHeight() + 28;
+        int x = r.x0() + (largeur - largeurCarte) / 2;
+        int y = r.y0() + (hauteur - hauteurCarte) / 2;
+        g2.setColor(Theme.avecAlpha(Theme.FOND, 0.92));
+        g2.fillRoundRect(x, y, largeurCarte, hauteurCarte, 22, 22);
+        g2.setColor(message.couleur());
+        g2.setStroke(new BasicStroke(2f));
+        g2.drawRoundRect(x, y, largeurCarte, hauteurCarte, 22, 22);
+        g2.setFont(titre);
+        g2.drawString(message.titre(), x + (largeurCarte - ft.stringWidth(message.titre())) / 2,
+                y + 12 + ft.getAscent());
+        g2.setFont(sousTitre);
+        g2.setColor(Theme.TEXTE_DISCRET);
+        g2.drawString(message.sousTitre(), x + (largeurCarte - fs.stringWidth(message.sousTitre())) / 2,
+                y + 16 + ft.getHeight() + fs.getAscent());
     }
 
     private void dessinerCadre(Graphics2D g2, Repere r) {
