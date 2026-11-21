@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import bastion.config.ConfigurationJeu;
+import bastion.match.HumanPilot;
 import bastion.match.Match;
 import bastion.modele.combattant.EtatCombattant;
+import bastion.modele.combattant.FabriqueColosse;
 import bastion.modele.grille.Position;
 import bastion.modele.plateau.Plateau;
 import java.util.HashSet;
@@ -149,5 +151,43 @@ class MainTest {
                 .map(EtatCombattant::nom).toList();
 
         assertEquals(12, new HashSet<>(noms).size(), noms.toString());
+    }
+
+    @Test
+    void leJoueurHumainChoisitSonTypeLesRobotsGardentLeurRotation() {
+        Plateau plateau = Main.creerMatch(CONFIG, 3, new HumanPilot(), new FabriqueColosse()).plateau();
+        List<String> types = plateau.combattants().stream().map(EtatCombattant::type).toList();
+
+        assertEquals(List.of("Colosse", "Sapeur", "Tireur d'élite", "Colosse"), types);
+    }
+
+    @Test
+    void lesTypesSeLisentParLeurNom() {
+        assertEquals("Sapeur", Main.fabriqueNommee("sapeur").orElseThrow().profil().nomType());
+        assertEquals("Tireur d'élite", Main.fabriqueNommee("tireur").orElseThrow().profil().nomType());
+        assertTrue(Main.fabriqueNommee("dragon").isEmpty());
+    }
+
+    @Test
+    void leMessageDAccueilDitSiUnHumainJoue() {
+        assertTrue(Main.messageAccueil(true).contains("contre les robots"));
+        assertTrue(Main.messageAccueil(false).contains("entre robots"));
+    }
+
+    @Test
+    void leJoueurHumainJoueSousLeNomQuIlAChoisi() {
+        Plateau plateau = Main.creerMatch(CONFIG, 3, new HumanPilot(), new FabriqueColosse(), "Tobi").plateau();
+
+        assertEquals("Tobi", plateau.combattants().get(0).nom());
+        assertEquals("Bravo", plateau.combattants().get(1).nom());
+    }
+
+    @Test
+    void unNomVideTropLongOuDejaPrisEstCorrige() {
+        assertEquals("Alpha", Main.nomDuJoueur("   "));
+        assertEquals("Alpha", Main.nomDuJoueur(null));
+        assertTrue(Main.nomDuJoueur("Un nom vraiment beaucoup trop long").length() <= 16);
+        assertEquals("Bravo (toi)", Main.nomDuJoueur("Bravo"));
+        assertEquals("Tobi", Main.nomDuJoueur("  Tobi "));
     }
 }

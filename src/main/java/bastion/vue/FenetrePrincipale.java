@@ -7,7 +7,10 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.Window;
+import java.util.List;
 import java.util.Objects;
+import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
@@ -34,6 +37,7 @@ public final class FenetrePrincipale extends JFrame {
     private final PanneauPlateau panneau;
     private final BoutonBastion boutonSuivant = BoutonBastion.principal("Suivant");
     private final JPanel bas = new JPanel(new GridLayout(0, 1));
+    private final JPanel commandes = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 6));
 
     /**
      * Construit la fenêtre (sans l'afficher).
@@ -53,7 +57,6 @@ public final class FenetrePrincipale extends JFrame {
         boutonSuivant.setEnabled(!plateau.estTerminee());
         suivi.abonner((evenement, effets) -> boutonSuivant.setEnabled(!plateau.estTerminee()));
 
-        JPanel commandes = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 6));
         commandes.setOpaque(false);
         commandes.add(boutonSuivant);
         bas.setOpaque(false);
@@ -80,6 +83,44 @@ public final class FenetrePrincipale extends JFrame {
 
         suivi.connecter();
         pack();
+    }
+
+    /**
+     * Ajoute un bouton à côté de « Suivant » (par exemple « Nouvelle partie »).
+     *
+     * @param bouton le bouton
+     */
+    public void ajouterCommande(AbstractButton bouton) {
+        commandes.add(bouton);
+        revalidate();
+        pack();
+    }
+
+    /**
+     * Ajoute le bouton « Vues des joueurs », qui ouvre ou ferme d'un coup les fenêtres des joueurs.
+     * Elles restent fermées au départ : l'utilisateur ne voit d'abord que la partie complète.
+     *
+     * @param fenetres les fenêtres des joueurs
+     * @return le bouton ajouté
+     */
+    public AbstractButton proposerVuesJoueurs(List<? extends Window> fenetres) {
+        List<Window> vues = List.copyOf(fenetres);
+        for (Window vue : vues) {
+            if (vue instanceof JFrame cadre) {          // la croix cache la vue : le bouton pourra la rouvrir
+                cadre.setDefaultCloseOperation(HIDE_ON_CLOSE);
+            }
+        }
+        BoutonBastion bouton = new BoutonBastion("Vues des joueurs", Theme.ACCENT);
+        bouton.addActionListener(e -> {
+            boolean ouvrir = vues.stream().noneMatch(Window::isVisible);
+            vues.forEach(v -> v.setVisible(ouvrir));
+            bouton.setText(ouvrir ? "Masquer les vues" : "Vues des joueurs");
+            toFront();
+        });
+        commandes.add(bouton);
+        revalidate();
+        pack();
+        return bouton;
     }
 
     /**

@@ -1,10 +1,13 @@
 package bastion.vue;
 
+import com.formdev.flatlaf.FlatDarkLaf;
+import com.formdev.flatlaf.FlatLaf;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontFormatException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Map;
 import javax.swing.UIManager;
 
 /**
@@ -15,6 +18,8 @@ public final class Theme {
 
     /** La police de toute l'interface (une seule famille, en normal et en gras). */
     private static final Font POLICE = chargerPolice();
+    /** La version grasse, dans son propre fichier : Java ne sait pas lire la graisse d'une police variable. */
+    private static final Font POLICE_GRASSE = chargerPolice("/bastion/polices/Ubuntu-Bold.ttf");
 
     /** Fond des fenêtres. */
     public static final Color FOND = new Color(0x0E1320);
@@ -107,7 +112,9 @@ public final class Theme {
      * @return la police
      */
     public static Font police(int style, float taille) {
-        return POLICE.deriveFont(style, taille);
+        // le gras vient d'un vrai fichier de police grasse : un gras simulé par Java est flou aux petites tailles
+        Font base = (style & Font.BOLD) != 0 ? POLICE_GRASSE : POLICE;
+        return base.deriveFont(style, taille);
     }
 
     /**
@@ -115,7 +122,11 @@ public final class Theme {
      * soit la même sur toutes les machines ; sans elle, on retombe sur la police système.
      */
     private static Font chargerPolice() {
-        try (InputStream flux = Theme.class.getResourceAsStream("/bastion/polices/Ubuntu.ttf")) {
+        return chargerPolice("/bastion/polices/Ubuntu.ttf");
+    }
+
+    private static Font chargerPolice(String chemin) {
+        try (InputStream flux = Theme.class.getResourceAsStream(chemin)) {
             if (flux != null) {
                 return Font.createFont(Font.TRUETYPE_FONT, flux);
             }
@@ -127,6 +138,23 @@ public final class Theme {
 
     /** Applique les couleurs du thème aux composants Swing standards (à appeler au lancement). */
     public static void installer() {
+        // FlatLaf (thème sombre moderne) avec nos couleurs : fond, texte et couleur d'accent
+        FlatLaf.setGlobalExtraDefaults(Map.of(
+                "@background", hexa(FOND), "@foreground", hexa(TEXTE), "@accentColor", hexa(PRINCIPAL)));
+        FlatDarkLaf.setup();
+        UIManager.put("Component.arc", 12);
+        UIManager.put("Button.arc", 12);
+        UIManager.put("TextComponent.arc", 10);
+        UIManager.put("ScrollBar.thumbArc", 999);
+        UIManager.put("ScrollBar.width", 10);
+        UIManager.put("Button.background", BOUTON);
+        UIManager.put("Button.borderColor", BOUTON_BORDURE);
+        UIManager.put("Button.hoverBackground", BOUTON_SURVOL);
+        UIManager.put("Button.default.background", PRINCIPAL);
+        UIManager.put("Button.default.foreground", Color.WHITE);
+        UIManager.put("TextField.background", BOUTON);
+        UIManager.put("Table.background", CARTE);
+        UIManager.put("TableHeader.background", FOND_PLATEAU);
         for (String cle : new String[] {"Label.font", "Button.font", "ToggleButton.font", "List.font",
             "Table.font", "TableHeader.font", "TextArea.font", "TextField.font", "ComboBox.font", "ToolTip.font"}) {
             UIManager.put(cle, police(Font.PLAIN, 13f));
@@ -159,5 +187,10 @@ public final class Theme {
             g2.fill(new java.awt.geom.RoundRectangle2D.Double(x, y, Math.max(hauteur, largeur * r), hauteur,
                     hauteur, hauteur));
         }
+    }
+
+    /** Une couleur au format « #RRGGBB » attendu par FlatLaf. */
+    private static String hexa(Color c) {
+        return String.format("#%06X", c.getRGB() & 0xFFFFFF);
     }
 }

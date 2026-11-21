@@ -88,4 +88,12 @@ public final class PoserEngin implements Action {
         }
         return true;
     }
+
+    @Override
+    public String raisonRefus(Plateau plateau, EtatCombattant acteur) {
+        if ((bombe ? acteur.bombes() : acteur.mines()) == 0) {
+            return acteur.nom() + " n'a plus de " + (bombe ? "bombes" : "mines");
+        }
+        return Action.super.raisonRefus(plateau, acteur);
+    }
 }

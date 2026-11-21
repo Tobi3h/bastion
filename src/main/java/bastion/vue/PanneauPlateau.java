@@ -372,6 +372,6 @@ public final class PanneauPlateau extends JPanel implements SuiviPartie.Observat
         double largeur = Math.round(r.cote() * 0.8);
         double hauteur = Math.max(3, Math.round(r.cote() / 14.0));
         Theme.dessinerJauge(g2, Math.round(cx - largeur / 2), Math.round(cy + r.cote() * 0.32), largeur, hauteur,
-                (double) c.energie() / suivi.energieMax());
+                (double) c.energie() / suivi.energieMax(c));
     }
 }

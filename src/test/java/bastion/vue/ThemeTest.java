@@ -47,4 +47,23 @@ class ThemeTest {
             }
         }
     }
+
+    @Test
+    void leGrasUtiliseLaVraiePoliceGrasseEtNonUnGrasSimule() {
+        assertEquals("Ubuntu Bold", Theme.police(Font.BOLD, 13f).getFontName());
+        assertEquals("Ubuntu", Theme.police(Font.PLAIN, 13f).getFamily());
+    }
+
+    @Test
+    void leThemeInstalleFlatLafEnSombre() throws Exception {
+        javax.swing.LookAndFeel avant = javax.swing.UIManager.getLookAndFeel();
+        try {
+            Theme.installer();
+
+            assertTrue(javax.swing.UIManager.getLookAndFeel() instanceof com.formdev.flatlaf.FlatDarkLaf,
+                    "FlatLaf sombre attendu : " + javax.swing.UIManager.getLookAndFeel().getName());
+        } finally {
+            javax.swing.UIManager.setLookAndFeel(avant);
+        }
+    }
 }

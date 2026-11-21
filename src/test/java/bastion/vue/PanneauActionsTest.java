@@ -65,4 +65,24 @@ class PanneauActionsTest {
 
         assertTrue(alice.aBouclier());
     }
+
+    private java.util.List<String> textesDesBoutons() {
+        java.util.List<String> textes = new java.util.ArrayList<>();
+        for (java.awt.Component c : pave.getComponents()) {
+            if (c instanceof javax.swing.AbstractButton b) {
+                textes.add(b.getText());
+            }
+        }
+        return textes;
+    }
+
+    @Test
+    void lesBoutonsAffichentLesMunitionsRestantesPuisQuIlNyEnAPlus() {
+        assertTrue(textesDesBoutons().contains("Tir horizontal (H) · 1"), textesDesBoutons().toString());
+
+        appuyer("tirH");                         // Alice tire sa seule munition
+
+        assertTrue(textesDesBoutons().contains("Plus de tirs"), textesDesBoutons().toString());
+        assertTrue(textesDesBoutons().contains("Mine (M) · 1"));
+    }
 }

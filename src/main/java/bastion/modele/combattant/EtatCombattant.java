@@ -81,4 +81,14 @@ public interface EtatCombattant {
     default String type() {
         return "Combattant";
     }
+
+    /**
+     * L'énergie du combattant au début de la partie (celle de son type) : la vue s'en sert pour
+     * afficher la part d'énergie qui lui reste.
+     *
+     * @return l'énergie de départ
+     */
+    default int energieInitiale() {
+        return energie();
+    }
 }

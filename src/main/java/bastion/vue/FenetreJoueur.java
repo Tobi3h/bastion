@@ -62,7 +62,7 @@ public final class FenetreJoueur extends JFrame {
         bas.setOpaque(false);
 
         getContentPane().setBackground(Theme.FOND);
-        add(new BandeauEtat(vueDuJoueur, suivi, "Vue de " + nomJoueur + " : les engins des autres sont cachés"),
+        add(new BandeauEtat(vueDuJoueur, suivi, "Vue de " + nomJoueur),
                 BorderLayout.NORTH);
         add(centre, BorderLayout.CENTER);
         add(bas, BorderLayout.SOUTH);
@@ -96,10 +96,23 @@ public final class FenetreJoueur extends JFrame {
      * @param composant le composant à ajouter
      */
     public void ajouterEnBas(JComponent composant) {
+        ajouterLigne(composant, BorderLayout.CENTER);
+    }
+
+    /**
+     * Ajoute un bouton sous les commandes du joueur (par exemple « Nouvelle partie »).
+     *
+     * @param bouton le bouton
+     */
+    public void ajouterCommande(javax.swing.AbstractButton bouton) {
+        ajouterLigne(bouton, BorderLayout.SOUTH);
+    }
+
+    private void ajouterLigne(JComponent composant, String position) {
         JPanel ligne = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 6));
         ligne.setOpaque(false);
         ligne.add(composant);
-        bas.add(ligne, BorderLayout.CENTER);
+        bas.add(ligne, position);
         revalidate();
         pack();
     }
