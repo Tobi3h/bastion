@@ -7,6 +7,10 @@ import bastion.controleur.ControleurAuto;
 import bastion.controleur.ControleurHumain;
 import bastion.controleur.ControleurPartie;
 import bastion.ia.StrategieAleatoire;
+import bastion.ia.StrategieChasseur;
+import bastion.ia.StrategieRobot;
+import bastion.ia.StrategieTacticien;
+import bastion.ia.StrategieTactique;
 import bastion.match.HumanPilot;
 import bastion.match.Match;
 import bastion.match.Pilote;
@@ -115,13 +119,29 @@ public final class Main {
         Map<Integer, Pilote> pilotes = new HashMap<>();
         for (CombattantBase combattant : combattants) {
             Random hasardDuRobot = new Random(hasard.nextLong());
-            Pilote pilote = new PiloteRobot(new StrategieAleatoire(), hasardDuRobot);
+            Pilote pilote = new PiloteRobot(strategiePour(combattant.identifiant(), config), hasardDuRobot);
             if (humain != null && combattant.identifiant() == IDENTIFIANT_HUMAIN) {
                 pilote = humain;
             }
             pilotes.put(combattant.identifiant(), pilote);
         }
         return new Match(partie, pilotes);
+    }
+
+    /**
+     * La stratégie de chaque robot (US20) : on fait s'affronter les quatre, pour les comparer.
+     *
+     * @param identifiant l'identifiant du combattant (1 à 4)
+     * @param config      les paramètres du jeu
+     * @return Alpha chasseur, Bravo tacticien, Charlie tactique, Delta aléatoire
+     */
+    static StrategieRobot strategiePour(int identifiant, ConfigurationJeu config) {
+        return switch (identifiant) {
+            case 1 -> new StrategieChasseur(config);
+            case 2 -> new StrategieTacticien(config);
+            case 3 -> new StrategieTactique();
+            default -> new StrategieAleatoire();
+        };
     }
 
     /**
