@@ -35,12 +35,12 @@ public final class StrategieTactique implements StrategieRobot {
             return tirVertical;
         }
 
-        // 2. Poser une bombe cachée à côté d'un ennemi proche
+        // 2. Poser une bombe à côté d'un ennemi proche
         List<Action> pieges = new ArrayList<>();
         for (Position voisine : moi.position().voisines8()) {
-            Action bombeCachee = new PoserEngin(voisine, true, false);
-            if (bombeCachee.estPermise(plateau, moi) && ennemiProcheDe(plateau, moi, voisine)) {
-                pieges.add(bombeCachee);
+            Action bombe = new PoserEngin(voisine, true);
+            if (bombe.estPermise(plateau, moi) && ennemiProcheDe(plateau, moi, voisine)) {
+                pieges.add(bombe);
             }
         }
         if (!pieges.isEmpty()) {

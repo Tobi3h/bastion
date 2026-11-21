@@ -419,14 +419,15 @@ public final class Partie implements ContexteAction {
     }
 
     @Override
-    public void poserEngin(EtatCombattant acteur, Position cible, boolean estBombe, boolean visiblePourTous) {
+    public void poserEngin(EtatCombattant acteur, Position cible, boolean estBombe) {
         Combattant poseur = modifiable(acteur);
         if (estBombe) {
             poseur.consommerBombe();
         } else {
             poseur.consommerMine();
         }
-        engins.add(new Engin(cible, poseur.identifiant(), estBombe, visiblePourTous,
+        // règle : une mine est cachée (seul le poseur la voit), une bombe est visible de tous
+        engins.add(new Engin(cible, poseur.identifiant(), estBombe, estBombe,
                 configuration.getDelaiBombe()));
     }
 

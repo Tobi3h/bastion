@@ -60,11 +60,11 @@ class CatalogueActionsTest {
     }
 
     @Test
-    void minesEtBombesVisiblesOuCacheesSontProposeesSurLes8CasesVoisines() {
+    void uneMineEtUneBombeSontProposeesSurChacuneDesHuitCasesVoisines() {
         long poses = CatalogueActions.actionsPermises(vueDAda, ada).stream()
                 .filter(action -> action instanceof PoserEngin).count();
 
-        assertEquals(8 * 2 * 2, poses); // 8 cases × (mine ou bombe) × (visible ou cachée)
+        assertEquals(8 * 2, poses); // 8 cases × (mine ou bombe) ; la visibilité découle du type
     }
 
     @Test

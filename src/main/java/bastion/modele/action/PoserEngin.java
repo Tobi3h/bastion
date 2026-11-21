@@ -15,19 +15,17 @@ public final class PoserEngin implements Action {
 
     private final Position cible;
     private final boolean bombe;
-    private final boolean visiblePourTous;
 
     /**
-     * Crée une pose d'engin.
+     * Crée une pose d'engin. La visibilité découle du type : une mine est toujours cachée (seul
+     * son poseur la voit), une bombe toujours visible de tous.
      *
-     * @param cible           la case visée, parmi les 8 voisines
-     * @param bombe           vrai pour une bombe, faux pour une mine
-     * @param visiblePourTous vrai si tous la voient, faux si seul le poseur la voit
+     * @param cible la case visée, parmi les 8 voisines
+     * @param bombe vrai pour une bombe, faux pour une mine
      */
-    public PoserEngin(Position cible, boolean bombe, boolean visiblePourTous) {
+    public PoserEngin(Position cible, boolean bombe) {
         this.cible = cible;
         this.bombe = bombe;
-        this.visiblePourTous = visiblePourTous;
     }
 
     @Override
@@ -43,14 +41,12 @@ public final class PoserEngin implements Action {
 
     @Override
     public void executer(ContexteAction contexte, EtatCombattant acteur) {
-        contexte.poserEngin(acteur, cible, bombe, visiblePourTous);
+        contexte.poserEngin(acteur, cible, bombe);
     }
 
     @Override
     public String decrire() {
-        return (bombe ? "pose une bombe" : "pose une mine")
-                + (visiblePourTous ? " visible" : " cachée")
-                + " en " + cible.libelle();
+        return (bombe ? "pose une bombe" : "pose une mine") + " en " + cible.libelle();
     }
 
     private static boolean aucunEnginEn(Plateau plateau, Position position) {

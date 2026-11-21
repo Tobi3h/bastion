@@ -3,6 +3,7 @@ package bastion.vue;
 import bastion.controleur.ControleurHumain;
 import bastion.modele.action.Action;
 import bastion.modele.action.Passer;
+import bastion.modele.action.Deplacer;
 import bastion.modele.action.PoserEngin;
 import bastion.modele.action.Tirer;
 import bastion.modele.combattant.EtatCombattant;
@@ -43,11 +44,9 @@ public final class PanneauActions extends JPanel {
     private final BoutonBastion tirVertical = new BoutonBastion("Tir vertical (V)", Theme.ACCENT);
     private final BoutonBastion mine = new BoutonBastion("Mine (M)", Theme.MINE);
     private final BoutonBastion bombe = new BoutonBastion("Bombe (B)", Theme.BOMBE);
-    private final BoutonBastion visibilite = new BoutonBastion("Engin : visible (C)", Theme.TEXTE_DISCRET);
     private final BoutonBastion attendre = new BoutonBastion("Attendre (Espace)", Theme.VERT);
     private final JLabel consigne = new JLabel(" ");
     private Mode mode = Mode.AUCUN;
-    private boolean cache;
 
     /**
      * Construit les commandes et les branche sur la fenêtre du joueur.
@@ -72,7 +71,6 @@ public final class PanneauActions extends JPanel {
             add(b, c);
         }
         c.gridy = 1;
-        add(visibilite, c);
         add(attendre, c);
         c.gridy = 2;
         c.gridwidth = GridBagConstraints.REMAINDER;
@@ -82,7 +80,6 @@ public final class PanneauActions extends JPanel {
         tirVertical.addActionListener(e -> jouer(new Tirer(false)));
         mine.addActionListener(e -> choisirMode(Mode.MINE));
         bombe.addActionListener(e -> choisirMode(Mode.BOMBE));
-        visibilite.addActionListener(e -> basculerVisibilite());
         attendre.addActionListener(e -> jouer(new Passer()));
         panneau.surClic(this::cliquer);
         installerClavier();
@@ -95,7 +92,6 @@ public final class PanneauActions extends JPanel {
         touche(KeyEvent.VK_V, "tirV", () -> jouer(new Tirer(false)));
         touche(KeyEvent.VK_M, "mine", () -> choisirMode(Mode.MINE));
         touche(KeyEvent.VK_B, "bombe", () -> choisirMode(Mode.BOMBE));
-        touche(KeyEvent.VK_C, "visibilite", this::basculerVisibilite);
         touche(KeyEvent.VK_SPACE, "attendre", () -> jouer(new Passer()));
         touche(KeyEvent.VK_ESCAPE, "annuler", () -> choisirMode(Mode.AUCUN));
         touche(KeyEvent.VK_UP, "haut", () -> fleche(Direction.HAUT));
@@ -131,23 +127,27 @@ public final class PanneauActions extends JPanel {
         rafraichir();
     }
 
-    private void basculerVisibilite() {
-        cache = !cache;
-        rafraichir();
-    }
-
     private void cliquer(Position cible) {
         if (mode != Mode.AUCUN) {
-            jouer(new PoserEngin(cible, mode == Mode.BOMBE, !cache));
+            jouer(new PoserEngin(cible, mode == Mode.BOMBE));
+            return;
+        }
+        // sans engin à poser, un clic sur une case voisine y déplace le combattant (US06)
+        Optional<EtatCombattant> moi = controleur.moi();
+        for (Direction d : Direction.values()) {
+            if (moi.isPresent() && moi.get().position().avancer(d).equals(cible)) {
+                jouer(new Deplacer(d));
+            }
         }
     }
 
     private void fleche(Direction direction) {
         Optional<EtatCombattant> moi = controleur.moi();
         if (mode != Mode.AUCUN && moi.isPresent()) {
-            cliquer(moi.get().position().avancer(direction));
+            cliquer(moi.get().position().avancer(direction));    // pose de l'engin dans cette direction
+        } else {
+            jouer(new Deplacer(direction));                       // sinon, déplacement (US06)
         }
-        // Sans engin à poser, les flèches serviront au déplacement quand US06 sera fusionnée.
     }
 
     private Set<Position> casesPossibles(boolean estBombe) {
@@ -155,7 +155,7 @@ public final class PanneauActions extends JPanel {
         Optional<EtatCombattant> moi = controleur.moi();
         if (moi.isPresent()) {
             for (Position p : moi.get().position().voisines8()) {
-                if (controleur.peutJouer(new PoserEngin(p, estBombe, !cache))) {
+                if (controleur.peutJouer(new PoserEngin(p, estBombe))) {
                     cases.add(p);
                 }
             }
@@ -175,8 +175,6 @@ public final class PanneauActions extends JPanel {
         mine.setEnabled(mineOk);
         bombe.setEnabled(bombeOk);
         attendre.setEnabled(tour);
-        visibilite.setEnabled(tour);
-        visibilite.setText(cache ? "Engin : caché (C)" : "Engin : visible (C)");
         panneau.fixerSurbrillance(switch (mode) {
             case MINE -> casesPossibles(false);
             case BOMBE -> casesPossibles(true);
@@ -195,7 +193,7 @@ public final class PanneauActions extends JPanel {
         return switch (mode) {
             case MINE -> "Mine : clique sur une case en surbrillance, ou utilise les flèches (Échap annule).";
             case BOMBE -> "Bombe : clique sur une case en surbrillance, ou utilise les flèches (Échap annule).";
-            case AUCUN -> "À toi de jouer !";
+            case AUCUN -> "À toi de jouer ! Flèches (ou clic sur une case voisine) pour te déplacer.";
         };
     }
 }
