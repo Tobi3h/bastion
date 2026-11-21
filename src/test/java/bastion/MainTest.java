@@ -87,7 +87,7 @@ class MainTest {
 
     @Test
     void leNombreDeJoueursVientDeLaConfigurationEtChacunALaSienneDeCase() {
-        for (int nombre : new int[] {2, 6, ConfigurationJeu.JOUEURS_MAX}) {
+        for (int nombre : new int[] {2, 6, 8, 12}) {
             Plateau plateau = Main.creerMatch(CONFIG.avecNombreJoueurs(nombre), 3).plateau();
             List<EtatCombattant> combattants = plateau.combattants();
 
@@ -102,7 +102,7 @@ class MainTest {
 
     @Test
     void unePartieAHuitJoueursVaJusquAuBout() {
-        Match match = Main.creerMatch(CONFIG.avecNombreJoueurs(ConfigurationJeu.JOUEURS_MAX), 11);
+        Match match = Main.creerMatch(CONFIG.avecNombreJoueurs(8), 11);
 
         match.jouerJusquALaFin();
 
@@ -115,5 +115,39 @@ class MainTest {
                 .map(EtatCombattant::type).toList();
 
         assertEquals(List.of("Soldat", "Sapeur", "Tireur d'élite", "Colosse", "Soldat"), types);
+    }
+
+    /** Une configuration par défaut avec une autre taille de grille. */
+    private static ConfigurationJeu grille(int largeur, int hauteur) {
+        ConfigurationJeu d = CONFIG;
+        return new ConfigurationJeu(largeur, hauteur, d.getNombreToursMax(), d.getCoutDeplacement(),
+                d.getCoutBouclier(), d.getDegatsTir(), d.getPorteeTir(), d.getDegatsBombe(), d.getDelaiBombe(),
+                d.getDegatsMine(), d.getEnergieInitiale(), d.getMinesInitiales(), d.getBombesInitiales(),
+                d.getTirsInitiaux());
+    }
+
+    @Test
+    void uneGrillePetitePourLeNombreDeJoueursNeFaitPasPlanterLeJeu() {
+        int[][] cas = {{8, 8, 8}, {8, 6, 6}, {4, 3, 3}, {2, 2, 2}, {8, 4, 4}};
+        for (int[] c : cas) {
+            for (long graine = 0; graine < 20; graine++) {
+                Plateau plateau = Main.creerMatch(grille(c[1], c[2]).avecNombreJoueurs(c[0]), graine).plateau();
+
+                assertEquals(c[0], plateau.combattants().size(), c[0] + " joueurs sur " + c[1] + "x" + c[2]);
+                Set<Position> cases = new HashSet<>();
+                for (EtatCombattant combattant : plateau.combattants()) {
+                    assertFalse(plateau.estMur(combattant.position()));
+                    assertTrue(cases.add(combattant.position()));
+                }
+            }
+        }
+    }
+
+    @Test
+    void auDelaDeHuitJoueursChacunGardeUnNomDifferent() {
+        List<String> noms = Main.creerMatch(CONFIG.avecNombreJoueurs(12), 5).plateau().combattants().stream()
+                .map(EtatCombattant::nom).toList();
+
+        assertEquals(12, new HashSet<>(noms).size(), noms.toString());
     }
 }

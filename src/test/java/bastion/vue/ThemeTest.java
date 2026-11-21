@@ -24,4 +24,27 @@ class ThemeTest {
         assertEquals("Ubuntu", titre.getFamily());
         assertTrue(titre.isBold());
     }
+
+    @Test
+    void chaqueJoueurAUneCouleurDifferenteQuelQueSoitLeurNombre() {
+        java.util.Set<Integer> couleurs = new java.util.HashSet<>();
+        for (int id = 1; id <= 30; id++) {
+            couleurs.add(Theme.couleurJoueur(id).getRGB());
+        }
+
+        assertEquals(30, couleurs.size());
+    }
+
+    @Test
+    void lesDouzePremiersJoueursOntDesCouleursBienDistinctes() {
+        for (int a = 1; a <= 12; a++) {
+            for (int b = a + 1; b <= 12; b++) {
+                java.awt.Color x = Theme.couleurJoueur(a);
+                java.awt.Color y = Theme.couleurJoueur(b);
+                double ecart = Math.abs(x.getRed() - y.getRed()) + Math.abs(x.getGreen() - y.getGreen())
+                        + Math.abs(x.getBlue() - y.getBlue());
+                assertTrue(ecart > 90, "joueurs " + a + " et " + b + " trop proches : " + ecart);
+            }
+        }
+    }
 }

@@ -55,7 +55,7 @@ public final class FenetreJoueur extends JFrame {
         if (detaillee) {
             JPanel lateral = new JPanel(new BorderLayout(0, 10));
             lateral.setOpaque(false);
-            lateral.add(new TableauCombattants(suivi), BorderLayout.NORTH);
+            lateral.add(TableauCombattants.defilant(suivi), BorderLayout.NORTH);
             lateral.add(new JournalEvenements(suivi), BorderLayout.CENTER);
             centre.add(lateral, BorderLayout.EAST);
         }

@@ -25,6 +25,8 @@ import javax.swing.JTable;
 public final class FenetrePrincipale extends JFrame {
 
     private static final int LARGEUR_TABLEAU = 440;
+    /** Lignes du JTable visibles sans faire défiler. */
+    private static final int LIGNES_VISIBLES = 6;
 
     private static final long serialVersionUID = 1L;
 
@@ -59,7 +61,7 @@ public final class FenetrePrincipale extends JFrame {
 
         JPanel lateral = new JPanel(new BorderLayout(0, 10));
         lateral.setOpaque(false);
-        lateral.add(new TableauCombattants(suivi), BorderLayout.NORTH);
+        lateral.add(TableauCombattants.defilant(suivi), BorderLayout.NORTH);
         lateral.add(new JournalEvenements(suivi), BorderLayout.CENTER);
         // Adapter (US16) : le JTable de Swing lit le plateau à travers ModeleTableauCombattants
         lateral.add(tableauAdapte(plateau), BorderLayout.SOUTH);
@@ -102,7 +104,7 @@ public final class FenetrePrincipale extends JFrame {
         JScrollPane defilement = ModeleTableauCombattants.creerVueTable(plateau);
         JTable table = (JTable) defilement.getViewport().getView();
         table.setPreferredScrollableViewportSize(
-                new Dimension(LARGEUR_TABLEAU, table.getRowHeight() * table.getRowCount()));
+                new Dimension(LARGEUR_TABLEAU, table.getRowHeight() * Math.min(table.getRowCount(), LIGNES_VISIBLES)));
         table.setBackground(Theme.CARTE);
         table.setForeground(Theme.TEXTE);
         table.setGridColor(Theme.BORDURE);
