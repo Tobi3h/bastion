@@ -1,5 +1,6 @@
 @startuml
-title Pattern Command — Actions des combattants (US06, US07, US08, US09)
+' User stories liées (pour se retrouver dans le code, non dessiné) : US06, US07, US08, US09
+title Pattern Command — Actions des combattants
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 

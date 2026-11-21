@@ -1,5 +1,6 @@
 @startuml
-title Pattern Observer en relais — Événements de la partie (US11)
+' User stories liées (pour se retrouver dans le code, non dessiné) : US11
+title Pattern Observer en relais — Événements de la partie
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 

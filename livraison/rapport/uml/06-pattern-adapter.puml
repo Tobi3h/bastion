@@ -1,5 +1,6 @@
 @startuml
-title Pattern Adapter — Tableau Swing des combattants (US16)
+' User stories liées (pour se retrouver dans le code, non dessiné) : US16
+title Pattern Adapter — Tableau Swing des combattants
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 

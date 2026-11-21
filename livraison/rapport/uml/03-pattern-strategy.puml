@@ -1,9 +1,10 @@
 @startuml
+' User stories liées (pour se retrouver dans le code, non dessiné) : US14, US20, US21, US05, US19, US12
 title Pattern Strategy — Décision IA, ordre de jeu et génération de grille
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 
-package "1. Stratégies d'IA (US14, US20, US21)" {
+package "Stratégies d'IA" {
   class PiloteRobot {
     - strategie : StrategieRobot
     + decider(plateau : Plateau, moi : EtatCombattant) : Optional<Action>
@@ -23,7 +24,7 @@ package "1. Stratégies d'IA (US14, US20, US21)" {
   StrategieRobot <|.. StrategieTacticien
 }
 
-package "2. Ordre des combattants (US05, US19)" {
+package "Ordre des combattants" {
   class Partie
   interface StrategieOrdre {
     + ordonner(combattants : List<C>) : List<C>
@@ -36,9 +37,9 @@ package "2. Ordre des combattants (US05, US19)" {
   StrategieOrdre <|.. OrdreAleatoire
 }
 
-package "3. Génération de grille (US12)" {
+package "Génération de grille" {
   interface GridGenerator {
-    + generer(grille : Grille, nbCombattants : int, hasard : Random) : List<Position>
+    + generer(grille : Grille, nbJoueurs : int, hasard : Random) : List<Position>
   }
   class GenerateurAleatoire
 
