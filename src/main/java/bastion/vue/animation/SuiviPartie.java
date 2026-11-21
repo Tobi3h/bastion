@@ -1,50 +1,79 @@
 package bastion.vue.animation;
 
+import bastion.modele.combattant.EtatCombattant;
+import bastion.modele.evenement.CombattantDeplace;
+import bastion.modele.evenement.CombattantElimine;
+import bastion.modele.evenement.CombattantTouche;
 import bastion.modele.evenement.EcouteurPartie;
+import bastion.modele.evenement.EnginPose;
 import bastion.modele.evenement.Evenement;
+import bastion.modele.evenement.Explosion;
+import bastion.modele.evenement.PastilleRamassee;
+import bastion.modele.evenement.TirEffectue;
 import bastion.modele.plateau.Plateau;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 /**
- * Pont entre le modèle et les composants graphiques d'une fenêtre.
+ * Le relais entre la partie et les composants de la vue (plateau, cartes, journal, bandeau).
  *
- * <p>Il s'abonne une seule fois au plateau (Observer). À chaque événement, il photographie le plateau,
- * compare avec la photo précédente et prévient les composants (dessin, tableau, journal) avec
- * l'événement et la liste des effets à jouer. Ainsi, tous les composants d'une fenêtre voient la même
- * chose, et jamais plus que ce que leur plateau montre (important pour la vue d'un joueur).
+ * <p>Il s'abonne une seule fois au plateau (Observer). À chaque événement, il le traduit en
+ * effets animés ({@link #effetsDe(Evenement)}) puis prévient les composants. Il est branché sur
+ * la partie complète (arbitre) ou sur le proxy d'un joueur : dans ce cas, les événements cachés
+ * n'arrivent jamais jusqu'ici.
  */
 public final class SuiviPartie implements EcouteurPartie {
 
-    /** Composant qui veut être prévenu des changements. */
+    /** Ce que reçoit un composant de la vue à chaque événement. */
     @FunctionalInterface
     public interface Observateur {
         /**
-         * Appelé après chaque événement de la partie.
+         * Un événement vient d'arriver.
          *
-         * @param evenement l'événement reçu
-         * @param effets    les effets visuels déduits (peut être vide)
+         * @param evenement l'événement
+         * @param effets    les effets à animer pour le montrer (souvent un seul, parfois aucun)
          */
         void changement(Evenement evenement, List<Effet> effets);
     }
 
     private final Plateau plateau;
     private final List<Observateur> observateurs = new ArrayList<>();
-    private Photo derniere;
     private int energieMax = 1;
     private boolean connecte;
 
     /**
      * Crée un suivi (il faut ensuite appeler {@link #connecter()}).
      *
-     * @param plateau le plateau à suivre
-     * @throws NullPointerException si le plateau est nul
+     * @param plateau le plateau à suivre (la partie ou le proxy d'un joueur)
      */
     public SuiviPartie(Plateau plateau) {
         this.plateau = Objects.requireNonNull(plateau, "Le plateau ne peut pas être nul");
-        this.derniere = Photo.de(plateau);
-        this.energieMax = derniere.energieMaximale();
+        retenirEnergieMax();
+    }
+
+    /**
+     * Traduit un événement en effets animés : c'est toute la « logique » de l'animation.
+     *
+     * @param e l'événement
+     * @return les effets qui le montrent, ou une liste vide
+     */
+    public static List<Effet> effetsDe(Evenement e) {
+        return switch (e) {
+            case CombattantDeplace d -> List.of(new Effet.Deplacement(d.combattant().identifiant(),
+                    d.combattant().nom(), d.depart(), d.arrivee()));
+            case TirEffectue t -> List.of(new Effet.Tir(t.tireur().nom(), t.tireur().position(),
+                    t.touches().stream().map(EtatCombattant::position).toList()));
+            case CombattantTouche t -> List.of(new Effet.Variation(t.combattant().nom(),
+                    t.combattant().position(), -t.degats()));
+            case EnginPose p -> List.of(new Effet.Pose(p.engin().position(), p.engin().estBombe()));
+            case Explosion x -> List.of(new Effet.Explosion(x.engin().position(), x.engin().estBombe()));
+            case PastilleRamassee p -> List.of(new Effet.Ramassage(p.position()),
+                    new Effet.Variation(p.combattant().nom(), p.position(), p.energie()));
+            case CombattantElimine el -> List.of(new Effet.Elimination(el.combattant().nom(),
+                    el.combattant().position()));
+            default -> List.of();
+        };
     }
 
     /**
@@ -57,18 +86,9 @@ public final class SuiviPartie implements EcouteurPartie {
     }
 
     /**
-     * La dernière photo prise.
+     * La plus grande énergie vue jusqu'ici, pour la longueur des barres de vie.
      *
-     * @return la photo la plus récente
-     */
-    public Photo photo() {
-        return derniere;
-    }
-
-    /**
-     * Plus grande énergie vue jusqu'ici (sert à graduer les barres d'énergie).
-     *
-     * @return l'énergie maximale, au moins 1
+     * @return l'énergie maximale
      */
     public int energieMax() {
         return energieMax;
@@ -78,7 +98,6 @@ public final class SuiviPartie implements EcouteurPartie {
      * Ajoute un composant à prévenir.
      *
      * @param observateur le composant
-     * @throws NullPointerException si l'observateur est nul
      */
     public void abonner(Observateur observateur) {
         observateurs.add(Objects.requireNonNull(observateur, "observateur"));
@@ -87,8 +106,7 @@ public final class SuiviPartie implements EcouteurPartie {
     /** S'abonne au plateau (sans effet si c'est déjà fait). */
     public void connecter() {
         if (!connecte) {
-            derniere = Photo.de(plateau);
-            energieMax = Math.max(energieMax, derniere.energieMaximale());
+            retenirEnergieMax();
             plateau.ajouterEcouteur(this);
             connecte = true;
         }
@@ -104,12 +122,16 @@ public final class SuiviPartie implements EcouteurPartie {
 
     @Override
     public void evenementSurvenu(Evenement evenement) {
-        Photo nouvelle = Photo.de(plateau);
-        List<Effet> effets = DetecteurEffets.comparer(derniere, nouvelle);
-        derniere = nouvelle;
-        energieMax = Math.max(energieMax, nouvelle.energieMaximale());
+        retenirEnergieMax();
+        List<Effet> effets = effetsDe(evenement);
         for (Observateur o : List.copyOf(observateurs)) {
             o.changement(evenement, effets);
+        }
+    }
+
+    private void retenirEnergieMax() {
+        for (EtatCombattant c : plateau.combattants()) {
+            energieMax = Math.max(energieMax, c.energie());
         }
     }
 }

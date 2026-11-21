@@ -1,13 +1,13 @@
 package bastion.vue;
 
 import bastion.modele.combattant.EtatCombattant;
+import bastion.modele.engin.EtatEngin;
 import bastion.modele.evenement.Evenement;
 import bastion.modele.grille.Position;
 import bastion.modele.plateau.Plateau;
 import bastion.vue.animation.Effet;
 import bastion.vue.animation.MoteurAnimation;
 import bastion.vue.animation.MoteurAnimation.EnCours;
-import bastion.vue.animation.Photo.PhotoEngin;
 import bastion.vue.animation.SuiviPartie;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -16,7 +16,6 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -167,7 +166,7 @@ public final class PanneauPlateau extends JPanel implements SuiviPartie.Observat
                 dessinerCase(g2, r, new Position(l, c));
             }
         }
-        for (PhotoEngin engin : suivi.photo().engins()) {
+        for (EtatEngin engin : plateau.engins()) {
             dessinerEngin(g2, r, engin);
         }
         Map<Integer, EnCours> glissements = new HashMap<>();
@@ -199,17 +198,21 @@ public final class PanneauPlateau extends JPanel implements SuiviPartie.Observat
         int x = r.x(p.colonne());
         int y = r.y(p.ligne());
         int cote = r.cote();
+        int arrondi = Math.max(4, cote / 5);
+        g2.setColor(Theme.FOND_PLATEAU);                  // le joint entre les cases
+        g2.fillRect(x, y, cote, cote);
         if (plateau.estMur(p)) {
+            // un bloc aux coins arrondis : arête claire en haut, ombre en bas
+            g2.setColor(Theme.avecAlpha(Color.BLACK, 0.35));
+            g2.fillRoundRect(x + 1, y + 3, cote - 2, cote - 3, arrondi, arrondi);
             g2.setColor(Theme.MUR);
-            g2.fillRect(x, y, cote, cote);
+            g2.fillRoundRect(x + 1, y + 1, cote - 2, cote - 4, arrondi, arrondi);
             g2.setColor(Theme.MUR_CLAIR);
-            g2.fillRect(x, y, cote, Math.max(3, cote / 10));
-            g2.setColor(Theme.avecAlpha(Color.BLACK, 0.3));
-            g2.fillRect(x, y + cote - Math.max(3, cote / 12), cote, Math.max(3, cote / 12));
+            g2.fillRoundRect(x + 1, y + 1, cote - 2, Math.max(4, cote / 6), arrondi, arrondi);
             return;
         }
         g2.setColor((p.ligne() + p.colonne()) % 2 == 0 ? Theme.CASE_A : Theme.CASE_B);
-        g2.fillRect(x, y, cote, cote);
+        g2.fillRoundRect(x + 1, y + 1, cote - 2, cote - 2, arrondi, arrondi);
         if (surbrillance.contains(p)) {
             g2.setColor(Theme.avecAlpha(Theme.ACCENT, 0.28));
             g2.fillRect(x, y, cote, cote);
@@ -217,7 +220,7 @@ public final class PanneauPlateau extends JPanel implements SuiviPartie.Observat
             g2.setStroke(new BasicStroke(2f));
             g2.drawRect(x + 1, y + 1, cote - 2, cote - 2);
         }
-        if (suivi.photo().pastilles().contains(p)) {
+        if (plateau.aPastille(p)) {
             double d = Math.max(5, cote * 0.22);
             double cx = r.centreX(p);
             double cy = r.centreY(p);
@@ -228,16 +231,18 @@ public final class PanneauPlateau extends JPanel implements SuiviPartie.Observat
         }
     }
 
-    private void dessinerEngin(Graphics2D g2, Repere r, PhotoEngin engin) {
+    private void dessinerEngin(Graphics2D g2, Repere r, EtatEngin engin) {
+        // visible par un combattant qui n'existe pas = visible par tout le monde
+        boolean visiblePourTous = engin.estVisiblePar(Integer.MIN_VALUE);
         double cx = r.centreX(engin.position());
         double cy = r.centreY(engin.position());
         double rayon = r.cote() * 0.28;
-        Color couleur = engin.bombe() ? Theme.BOMBE : Theme.MINE;
-        double opacite = engin.visiblePourTous() ? 1.0 : 0.6;
+        Color couleur = engin.estBombe() ? Theme.BOMBE : Theme.MINE;
+        double opacite = visiblePourTous ? 1.0 : 0.6;
         g2.setColor(Theme.avecAlpha(couleur, 0.2 * opacite));
         g2.fill(new Ellipse2D.Double(cx - rayon * 1.5, cy - rayon * 1.5, rayon * 3, rayon * 3));
         g2.setColor(Theme.avecAlpha(couleur, opacite));
-        if (engin.bombe()) {
+        if (engin.estBombe()) {
             g2.fill(new Ellipse2D.Double(cx - rayon, cy - rayon, 2 * rayon, 2 * rayon));
             g2.setColor(Theme.avecAlpha(Color.WHITE, opacite));
             g2.setStroke(new BasicStroke(2f));
@@ -253,11 +258,11 @@ public final class PanneauPlateau extends JPanel implements SuiviPartie.Observat
         }
         // L'anneau a la couleur du poseur : continu si l'engin est visible de tous, en pointillés
         // s'il est caché (on ne voit alors que les siens, grâce au proxy).
-        g2.setColor(Theme.couleurJoueur(engin.proprietaire()));
-        float[] pointilles = engin.visiblePourTous() ? null : new float[] {3f, 3f};
+        g2.setColor(Theme.couleurJoueur(engin.identifiantProprietaire()));
+        float[] pointilles = visiblePourTous ? null : new float[] {3f, 3f};
         g2.setStroke(new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, pointilles, 0f));
         g2.draw(new Ellipse2D.Double(cx - rayon * 1.4, cy - rayon * 1.4, rayon * 2.8, rayon * 2.8));
-        if (engin.visiblePourTous()) {
+        if (visiblePourTous) {
             dessinerOeil(g2, cx + rayon * 1.25, cy - rayon * 1.25, rayon * 0.55);
         }
     }
@@ -286,47 +291,46 @@ public final class PanneauPlateau extends JPanel implements SuiviPartie.Observat
             cx = r.centreX(d.de()) + (r.centreX(d.vers()) - r.centreX(d.de())) * t;
             cy = r.centreY(d.de()) + (r.centreY(d.vers()) - r.centreY(d.de())) * t;
         }
-        double diametre = r.cote() * 0.68;
+        int cote = r.cote();
+        double rayon = cote * 0.28;
         Color couleur = Theme.couleurJoueur(c.identifiant());
-        if (aLaMain) {
-            g2.setColor(Theme.avecAlpha(couleur, 0.22));
-            double halo = diametre * 1.55;
-            g2.fill(new Ellipse2D.Double(cx - halo / 2, cy - halo / 2, halo, halo));
+        if (aLaMain) {                                     // case du joueur courant en surbrillance
+            g2.setColor(Theme.avecAlpha(Theme.ACCENT, 0.25));
+            g2.fillRoundRect((int) (cx - cote / 2.0) + 2, (int) (cy - cote / 2.0) + 2, cote - 4, cote - 4,
+                    cote / 5, cote / 5);
+            g2.setColor(Theme.ACCENT);
+            g2.setStroke(new BasicStroke(2f));
+            g2.drawRoundRect((int) (cx - cote / 2.0) + 2, (int) (cy - cote / 2.0) + 2, cote - 4, cote - 4,
+                    cote / 5, cote / 5);
         }
-        g2.setColor(Theme.avecAlpha(Color.BLACK, 0.4));
-        g2.fill(new Ellipse2D.Double(cx - diametre / 2 + 2, cy - diametre / 2 + 3, diametre, diametre));
-        g2.setPaint(new RadialGradientPaint((float) (cx - diametre * 0.15), (float) (cy - diametre * 0.2),
-                (float) (diametre * 0.75), new float[] {0f, 1f}, new Color[] {couleur.brighter(), couleur.darker()}));
-        g2.fill(new Ellipse2D.Double(cx - diametre / 2, cy - diametre / 2, diametre, diametre));
         if (c.aBouclier()) {
             g2.setColor(Theme.BOUCLIER);
             g2.setStroke(new BasicStroke(3f));
-            double b = diametre + 8;
-            g2.draw(new Ellipse2D.Double(cx - b / 2, cy - b / 2, b, b));
+            g2.draw(new Ellipse2D.Double(cx - rayon - 5, cy - rayon - 5, 2 * rayon + 10, 2 * rayon + 10));
         }
-        if (aLaMain) {
-            g2.setColor(Color.WHITE);
-            g2.setStroke(new BasicStroke(2.5f));
-            g2.draw(new Ellipse2D.Double(cx - diametre / 2, cy - diametre / 2, diametre, diametre));
-        }
-        g2.setFont(Theme.police(Font.BOLD, (float) (diametre * 0.5)));
+        // un disque sombre, un anneau épais à la couleur du joueur et son initiale
+        g2.setColor(Theme.CARTE);
+        g2.fill(new Ellipse2D.Double(cx - rayon, cy - rayon, 2 * rayon, 2 * rayon));
+        g2.setColor(couleur);
+        g2.setStroke(new BasicStroke(3f));
+        g2.draw(new Ellipse2D.Double(cx - rayon, cy - rayon, 2 * rayon, 2 * rayon));
+        g2.setFont(Theme.police(Font.BOLD, (float) (rayon * 1.1)));
         FontMetrics fm = g2.getFontMetrics();
         String lettre = c.nom().isEmpty() ? "?" : c.nom().substring(0, 1).toUpperCase();
-        g2.setColor(Theme.FOND);
         g2.drawString(lettre, (float) (cx - fm.stringWidth(lettre) / 2.0), (float) (cy + fm.getAscent() * 0.35));
         dessinerBarreEnergie(g2, r, c, cx, cy);
     }
 
+    /** La barre de vie sous le combattant : verte, orange puis rouge selon l'énergie qui reste. */
     private void dessinerBarreEnergie(Graphics2D g2, Repere r, EtatCombattant c, double cx, double cy) {
-        double largeur = r.cote() * 0.7;
-        double hauteur = Math.max(3, r.cote() * 0.07);
-        double x = cx - largeur / 2;
-        double y = cy + r.cote() * 0.36;
+        int largeur = (int) Math.round(r.cote() * 0.8);
+        int hauteur = Math.max(4, r.cote() / 9);
+        int x = (int) Math.round(cx - largeur / 2.0);
+        int y = (int) Math.round(cy + r.cote() * 0.32);
         double ratio = Math.max(0, Math.min(1, (double) c.energie() / suivi.energieMax()));
-        g2.setColor(Theme.avecAlpha(Color.BLACK, 0.6));
-        g2.fillRoundRect((int) x - 1, (int) y - 1, (int) largeur + 2, (int) hauteur + 2, 4, 4);
-        Color remplissage = ratio > 0.5 ? Theme.VERT : ratio > 0.25 ? Theme.PASTILLE : Theme.DANGER;
-        g2.setColor(remplissage);
-        g2.fillRoundRect((int) x, (int) y, (int) (largeur * ratio), (int) hauteur, 3, 3);
+        g2.setColor(Theme.avecAlpha(Color.BLACK, 0.65));
+        g2.fillRoundRect(x - 1, y - 1, largeur + 2, hauteur + 2, hauteur, hauteur);
+        g2.setColor(ratio > 0.5 ? Theme.VERT : ratio > 0.25 ? Theme.PASTILLE : Theme.DANGER);
+        g2.fillRect(x, y, Math.max(2, (int) Math.round(largeur * ratio)), hauteur);
     }
 }

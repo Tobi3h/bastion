@@ -13,12 +13,16 @@ import bastion.modele.evenement.BouclierExpire;
 import bastion.modele.evenement.CombattantAPasse;
 import bastion.modele.evenement.CombattantDeplace;
 import bastion.modele.evenement.CombattantElimine;
+import bastion.modele.evenement.CombattantTouche;
 import bastion.modele.evenement.DiffuseurEvenements;
 import bastion.modele.evenement.EcouteurPartie;
+import bastion.modele.evenement.EnginPose;
 import bastion.modele.evenement.Evenement;
+import bastion.modele.evenement.Explosion;
 import bastion.modele.evenement.PartieCommencee;
 import bastion.modele.evenement.PartieTerminee;
 import bastion.modele.evenement.PastilleRamassee;
+import bastion.modele.evenement.TirEffectue;
 import bastion.modele.evenement.TourCommence;
 import bastion.modele.evenement.TourDuCombattant;
 import bastion.modele.grille.Direction;
@@ -410,12 +414,21 @@ public final class Partie implements ContexteAction {
         tireur.consommerTir();
         List<Combattant> touches = LigneDeTir.cibles(grille, combattants, tireur.position(), horizontal,
                 configuration.getPorteeTir());
+        notifier(new TirEffectue(tireur, horizontal,
+                LigneDeTir.trajectoire(grille, tireur.position(), horizontal, configuration.getPorteeTir()),
+                List.copyOf(touches)));
         for (Combattant cible : touches) {
             // Le bouclier (US09) protège des tirs
             if (!cible.aBouclier()) {
-                cible.retirerEnergie(configuration.getDegatsTir());
+                toucher(cible, configuration.getDegatsTir());
             }
         }
+    }
+
+    /** Retire des dégâts à un combattant et l'annonce (US11). */
+    private void toucher(Combattant cible, int degats) {
+        cible.retirerEnergie(degats);
+        notifier(new CombattantTouche(cible, degats));
     }
 
     @Override
@@ -426,8 +439,9 @@ public final class Partie implements ContexteAction {
         } else {
             poseur.consommerMine();
         }
-        engins.add(new Engin(cible, poseur.identifiant(), estBombe, visiblePourTous,
-                configuration.getDelaiBombe()));
+        Engin engin = new Engin(cible, poseur.identifiant(), estBombe, visiblePourTous, configuration.getDelaiBombe());
+        engins.add(engin);
+        notifier(new EnginPose(poseur, engin));
     }
 
     @Override
@@ -478,10 +492,18 @@ public final class Partie implements ContexteAction {
             zone.addAll(engin.position().voisines8());
             degats = configuration.getDegatsBombe();
         }
+        zone.removeIf(grille::estMur);
+        List<EtatCombattant> dansLaZone = new ArrayList<>();
+        for (Combattant c : combattants) {
+            if (estEnJeu(c) && zone.contains(c.position())) {
+                dansLaZone.add(c);
+            }
+        }
+        notifier(new Explosion(engin, Set.copyOf(zone), dansLaZone));
         for (Combattant c : combattants) {
             boolean protege = engin.estBombe() && c.aBouclier();
-            if (estEnJeu(c) && zone.contains(c.position()) && !protege) {
-                c.retirerEnergie(degats);
+            if (dansLaZone.contains(c) && !protege) {
+                toucher(c, degats);
             }
         }
     }
