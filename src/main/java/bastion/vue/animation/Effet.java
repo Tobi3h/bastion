@@ -44,13 +44,15 @@ public sealed interface Effet {
     }
 
     /**
-     * Un tir. S'il n'y a aucune cible touchée, on ne montre qu'un éclair au départ.
+     * Un tir : le rayon part du tireur, des deux côtés, sur toute sa portée.
      *
-     * @param nom     nom du tireur
-     * @param origine case du tireur
-     * @param cibles  cases des combattants touchés
+     * @param nom         le nom du tireur
+     * @param origine     sa case
+     * @param trajectoire les cases traversées par le tir (jusqu'au mur ou à la portée)
+     * @param cibles      les cases des combattants touchés
      */
-    record Tir(String nom, Position origine, List<Position> cibles) implements Effet {
+        record Tir(String nom, Position origine, List<Position> trajectoire, List<Position> cibles)
+            implements Effet {
         @Override
         public long dureeMs() {
             return 420;

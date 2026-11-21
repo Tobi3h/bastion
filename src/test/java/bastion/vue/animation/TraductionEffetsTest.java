@@ -25,10 +25,12 @@ class TraductionEffetsTest {
     private final CombattantBase bob = new CombattantBase(2, "Bob", new Position(0, 2), 10, 2, 2, 3);
 
     @Test
-    void unTirDevientUnEffetTirVersSesCibles() {
-        List<Effet> effets = SuiviPartie.effetsDe(new TirEffectue(alice, true, List.of(), List.of(bob)));
+    void unTirDevientUnEffetTirAvecToutesSesCasesEtSesCibles() {
+        List<Position> trajectoire = List.of(new Position(0, 1), new Position(0, 2), new Position(0, 3));
+        List<Effet> effets = SuiviPartie.effetsDe(new TirEffectue(alice, true, trajectoire, List.of(bob)));
 
-        assertEquals(List.of(new Effet.Tir("Alice", new Position(0, 0), List.of(new Position(0, 2)))), effets);
+        assertEquals(List.of(new Effet.Tir("Alice", new Position(0, 0), trajectoire, List.of(new Position(0, 2)))),
+                effets);
     }
 
     @Test

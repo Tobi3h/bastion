@@ -62,7 +62,7 @@ public final class SuiviPartie implements EcouteurPartie {
         return switch (e) {
             case CombattantDeplace d -> List.of(new Effet.Deplacement(d.combattant().identifiant(),
                     d.combattant().nom(), d.depart(), d.arrivee()));
-            case TirEffectue t -> List.of(new Effet.Tir(t.tireur().nom(), t.tireur().position(),
+            case TirEffectue t -> List.of(new Effet.Tir(t.tireur().nom(), t.tireur().position(), t.trajectoire(),
                     t.touches().stream().map(EtatCombattant::position).toList()));
             case CombattantTouche t -> List.of(new Effet.Variation(t.combattant().nom(),
                     t.combattant().position(), -t.degats()));
