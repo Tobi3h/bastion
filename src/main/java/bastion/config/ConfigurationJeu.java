@@ -19,6 +19,12 @@ public class ConfigurationJeu {
     public static final int MINES_INITIALES_DEFAUT = 2;
     public static final int BOMBES_INITIALES_DEFAUT = 2;
     public static final int TIRS_INITIAUX_DEFAUT = 5;
+    /** Nombre de joueurs par défaut. */
+    public static final int NOMBRE_JOUEURS_DEFAUT = 4;
+    /** Nombre minimal de joueurs (le sujet : « entre 2 et n joueurs »). */
+    public static final int JOUEURS_MIN = 2;
+    /** Nombre maximal de joueurs (au-delà, la grille par défaut est trop petite). */
+    public static final int JOUEURS_MAX = 8;
 
     private final int largeurGrille;
     private final int hauteurGrille;
@@ -34,6 +40,8 @@ public class ConfigurationJeu {
     private final int minesInitiales;
     private final int bombesInitiales;
     private final int tirsInitiaux;
+    /** Fixé à la création (voir {@link #avecNombreJoueurs(int)}), jamais modifié ensuite. */
+    private int nombreJoueurs = NOMBRE_JOUEURS_DEFAUT;
 
     /**
      * Initialise une configuration avec les armes et les tours par défaut.
@@ -96,6 +104,34 @@ public class ConfigurationJeu {
         this.minesInitiales = minesInitiales;
         this.bombesInitiales = bombesInitiales;
         this.tirsInitiaux = tirsInitiaux;
+    }
+
+    /**
+     * La même configuration avec un autre nombre de joueurs.
+     *
+     * @param nombre le nombre de joueurs, entre {@link #JOUEURS_MIN} et {@link #JOUEURS_MAX}
+     * @return une nouvelle configuration
+     * @throws IllegalArgumentException si le nombre est hors limites
+     */
+    public ConfigurationJeu avecNombreJoueurs(int nombre) {
+        if (nombre < JOUEURS_MIN || nombre > JOUEURS_MAX) {
+            throw new IllegalArgumentException("nombre de joueurs entre " + JOUEURS_MIN + " et " + JOUEURS_MAX
+                    + " attendu : " + nombre);
+        }
+        ConfigurationJeu copie = new ConfigurationJeu(largeurGrille, hauteurGrille, nombreToursMax, coutDeplacement,
+                coutBouclier, degatsTir, porteeTir, degatsBombe, delaiBombe, degatsMine, energieInitiale,
+                minesInitiales, bombesInitiales, tirsInitiaux);
+        copie.nombreJoueurs = nombre;
+        return copie;
+    }
+
+    /**
+     * Le nombre de joueurs de la partie.
+     *
+     * @return entre {@link #JOUEURS_MIN} et {@link #JOUEURS_MAX}
+     */
+    public int getNombreJoueurs() {
+        return nombreJoueurs;
     }
 
     /**

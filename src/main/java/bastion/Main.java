@@ -50,12 +50,11 @@ public final class Main {
 
     /** Nom affiché de l'application. */
     public static final String NOM_APPLICATION = "Bastion";
-    /** Nombre de combattants de la partie. */
-    public static final int NOMBRE_COMBATTANTS = 4;
     /** Identifiant du combattant que le joueur humain contrôle avec l'option {@code --humain}. */
     public static final int IDENTIFIANT_HUMAIN = 1;
 
-    private static final String[] NOMS = {"Alpha", "Bravo", "Charlie", "Delta"};
+    /** Un nom par joueur possible (le nombre de joueurs se règle dans bastion.properties). */
+    private static final String[] NOMS = {"Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel"};
     private static final int TOURS_MAX = 100;
     // Munitions de départ (US04 les fera dépendre du type de combattant)
     private static final int MINES = 2;
@@ -106,10 +105,10 @@ public final class Main {
         Random hasard = new Random(graine);
         Grille grille = new Grille(config.getHauteurGrille(), config.getLargeurGrille());
         List<Position> departs = new GenerateurAleatoire(MURS, PASTILLES, ENERGIE_PASTILLE, DISTANCE_DEPARTS)
-                .generer(grille, NOMBRE_COMBATTANTS, hasard);
+                .generer(grille, config.getNombreJoueurs(), hasard);
 
         List<CombattantBase> combattants = new ArrayList<>();
-        for (int i = 0; i < NOMBRE_COMBATTANTS; i++) {
+        for (int i = 0; i < config.getNombreJoueurs(); i++) {
             combattants.add(new CombattantBase(i + 1, NOMS[i], departs.get(i), config.getEnergieInitiale(),
                     MINES, BOMBES, TIRS));
         }
@@ -133,13 +132,13 @@ public final class Main {
      *
      * @param identifiant l'identifiant du combattant (1 à 4)
      * @param config      les paramètres du jeu
-     * @return Alpha chasseur, Bravo tacticien, Charlie tactique, Delta aléatoire
+     * @return chasseur, tacticien, tactique puis aléatoire, à tour de rôle (Alpha, Bravo, Charlie, Delta, Echo...)
      */
     static StrategieRobot strategiePour(int identifiant, ConfigurationJeu config) {
-        return switch (identifiant) {
-            case 1 -> new StrategieChasseur(config);
-            case 2 -> new StrategieTacticien(config);
-            case 3 -> new StrategieTactique();
+        return switch ((identifiant - 1) % 4) {       // à tour de rôle, quel que soit le nombre de joueurs
+            case 0 -> new StrategieChasseur(config);
+            case 1 -> new StrategieTacticien(config);
+            case 2 -> new StrategieTactique();
             default -> new StrategieAleatoire();
         };
     }
