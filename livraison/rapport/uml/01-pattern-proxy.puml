@@ -1,5 +1,6 @@
 @startuml
-title Pattern Proxy — Vue partielle du plateau par joueur (US13)
+' User stories liées (pour se retrouver dans le code, non dessiné) : US13
+title Pattern Proxy — Vue partielle du plateau par joueur
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 

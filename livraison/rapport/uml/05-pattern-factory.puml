@@ -1,5 +1,6 @@
 @startuml
-title Pattern Factory Method — Types de combattants (US04)
+' User stories liées (pour se retrouver dans le code, non dessiné) : US04
+title Pattern Factory Method — Types de combattants
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 
