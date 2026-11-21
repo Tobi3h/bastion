@@ -1,0 +1,48 @@
+@startuml
+title Pattern Adapter — Tableau Swing des combattants (US16)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+abstract class "AbstractTableModel\n(javax.swing.table)" as AbstractTableModel {
+  + getRowCount() : int
+  + getColumnCount() : int
+  + getColumnName(col : int) : String
+  + getValueAt(row : int, col : int) : Object
+  + fireTableDataChanged() : void
+}
+
+interface "EcouteurPartie\n(bastion.modele.evenement)" as EcouteurPartie {
+  + evenementSurvenu(evenement : Evenement) : void
+}
+
+class "ModeleTableauCombattants\n(bastion.vue)" as ModeleTableauCombattants {
+  - plateau : Plateau
+  + ModeleTableauCombattants(plateau : Plateau)
+  + detacher() : void
+  + getRowCount() : int
+  + getColumnCount() : int
+  + getColumnName(col : int) : String
+  + getColumnClass(col : int) : Class<?>
+  + getValueAt(row : int, col : int) : Object
+  + evenementSurvenu(evenement : Evenement) : void
+  + {static} creerVueTable(plateau : Plateau) : JScrollPane
+}
+
+interface "Plateau\n(bastion.modele.plateau)" as Plateau {
+  + combattants() : List<EtatCombattant>
+  + ajouterEcouteur(e : EcouteurPartie) : void
+}
+
+class "JTable\n(javax.swing)" as JTable
+
+AbstractTableModel <|-- ModeleTableauCombattants
+EcouteurPartie <|.. ModeleTableauCombattants
+ModeleTableauCombattants o--> "1" Plateau : adaptee
+JTable --> AbstractTableModel : affiche
+
+note bottom of ModeleTableauCombattants
+  Adapte l'interface métier Plateau (liste d'EtatCombattant)
+  au modèle attendu par Swing (AbstractTableModel) et
+  se rafraîchit automatiquement à chaque Evenement.
+end note
+@enduml

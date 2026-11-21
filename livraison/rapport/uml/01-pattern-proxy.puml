@@ -1,0 +1,56 @@
+@startuml
+title Pattern Proxy — Vue partielle du plateau par joueur (US13)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+interface "Plateau\n(bastion.modele.plateau)" as Plateau {
+  + nombreLignes() : int
+  + nombreColonnes() : int
+  + estMur(p : Position) : boolean
+  + aPastille(p : Position) : boolean
+  + combattants() : List<EtatCombattant>
+  + combattantEn(p : Position) : Optional<EtatCombattant>
+  + engins() : List<EtatEngin>
+  + numeroTour() : int
+  + combattantCourant() : Optional<EtatCombattant>
+  + estTerminee() : boolean
+  + vainqueur() : Optional<EtatCombattant>
+  + ajouterEcouteur(e : EcouteurPartie) : void
+  + retirerEcouteur(e : EcouteurPartie) : void
+}
+
+class "Partie\n(bastion.modele.partie)" as Partie {
+  + demarrer() : void
+  + jouer(action : Action) : boolean
+  + engins() : List<EtatEngin>
+  + ajouterEcouteur(e : EcouteurPartie) : void
+  + retirerEcouteur(e : EcouteurPartie) : void
+}
+
+class "ProxyPlateauJoueur\n(bastion.modele.partie)" as ProxyPlateauJoueur {
+  - source : Plateau
+  - identifiantJoueur : int
+  + ProxyPlateauJoueur(source : Plateau, identifiantJoueur : int)
+  + identifiantJoueur() : int
+  + engins() : List<EtatEngin>
+  + ajouterEcouteur(e : EcouteurPartie) : void
+  + retirerEcouteur(e : EcouteurPartie) : void
+}
+
+class "Pilote / FenetreJoueur" as Client
+
+Plateau <|.. Partie
+Plateau <|.. ProxyPlateauJoueur
+ProxyPlateauJoueur o--> "1" Plateau : source (délégation)
+Client --> Plateau : consulte
+
+note right of ProxyPlateauJoueur
+  Filtre les informations cachées :
+  - engins() ne renvoie que les engins
+    visibles pour tous ou posés par
+    identifiantJoueur.
+  - ajouterEcouteur() enveloppe l'écouteur
+    pour ne transmettre que les événements
+    où estVisiblePar(identifiantJoueur) == true.
+end note
+@enduml

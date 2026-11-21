@@ -1,0 +1,62 @@
+@startuml
+title Diagramme de séquence — Déroulement d'un tour de jeu (etape)
+skinparam shadowing false
+
+participant "match : Match" as Match
+participant "partie : Partie" as Partie
+participant "proxy : ProxyPlateauJoueur" as Proxy
+participant "pilote : PiloteRobot" as Pilote
+participant "strategie : StrategieRobot" as Strategie
+participant "action : Action" as Action
+participant "diffuseur : DiffuseurEvenements" as Diffuseur
+
+Match -> Partie : estTerminee()
+activate Partie
+Partie --> Match : false
+deactivate Partie
+
+Match -> Partie : combattantCourant()
+activate Partie
+Partie --> Match : Optional.of(acteur)
+deactivate Partie
+
+Match -> Pilote : decider(proxy, acteur)
+activate Pilote
+Pilote -> Strategie : choisirAction(proxy, acteur, hasard)
+activate Strategie
+Strategie -> Proxy : combattants(), engins(), aPastille(...)
+activate Proxy
+Proxy -> Partie : délégation + filtrage visibilité
+Partie --> Proxy : données filtrées
+Proxy --> Strategie : état visible par acteur
+deactivate Proxy
+Strategie --> Pilote : action (ex. Tirer / Deplacer)
+deactivate Strategie
+Pilote --> Match : Optional.of(action)
+deactivate Pilote
+
+Match -> Partie : jouer(action)
+activate Partie
+Partie -> Action : estPermise(partie, acteur)
+activate Action
+Action --> Partie : true
+deactivate Action
+
+Partie -> Action : executer(partie, acteur)
+activate Action
+Action -> Partie : tirer(acteur, horizontal) / deplacer(...)
+Partie -> Diffuseur : notifier(evenement)
+activate Diffuseur
+Diffuseur --> Partie : écouteurs notifiés
+deactivate Diffuseur
+deactivate Action
+
+note right of Partie
+  Fin du tour du combattant :
+  décrément des bombes posées,
+  vérification de victoire et
+  passage au combattant suivant.
+end note
+Partie --> Match : true
+deactivate Partie
+@enduml

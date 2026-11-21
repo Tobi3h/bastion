@@ -1,0 +1,47 @@
+@startuml
+title Pattern Strategy — Décision IA, ordre de jeu et génération de grille
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+package "1. Stratégies d'IA (US14, US20, US21)" {
+  class PiloteRobot {
+    - strategie : StrategieRobot
+    + decider(plateau : Plateau, moi : EtatCombattant) : Optional<Action>
+  }
+  interface StrategieRobot {
+    + choisirAction(plateau : Plateau, moi : EtatCombattant, hasard : Random) : Action
+  }
+  class StrategieAleatoire
+  class StrategieTactique
+  class StrategieChasseur
+  class StrategieTacticien
+
+  PiloteRobot o--> "1" StrategieRobot
+  StrategieRobot <|.. StrategieAleatoire
+  StrategieRobot <|.. StrategieTactique
+  StrategieRobot <|.. StrategieChasseur
+  StrategieRobot <|.. StrategieTacticien
+}
+
+package "2. Ordre des combattants (US05, US19)" {
+  class Partie
+  interface StrategieOrdre {
+    + ordonner(combattants : List<C>) : List<C>
+  }
+  class OrdreFixe
+  class OrdreAleatoire
+
+  Partie o--> "1" StrategieOrdre
+  StrategieOrdre <|.. OrdreFixe
+  StrategieOrdre <|.. OrdreAleatoire
+}
+
+package "3. Génération de grille (US12)" {
+  interface GridGenerator {
+    + generer(grille : Grille, nbCombattants : int, hasard : Random) : List<Position>
+  }
+  class GenerateurAleatoire
+
+  GridGenerator <|.. GenerateurAleatoire
+}
+@enduml

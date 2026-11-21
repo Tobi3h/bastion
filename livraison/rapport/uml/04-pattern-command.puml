@@ -1,0 +1,53 @@
+@startuml
+title Pattern Command — Actions des combattants (US06, US07, US08, US09)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+interface "Action\n(bastion.modele.action)" as Action {
+  + estPermise(plateau : Plateau, acteur : EtatCombattant) : boolean
+  + executer(contexte : ContexteAction, acteur : EtatCombattant) : void
+  + decrire() : String
+}
+
+interface "ContexteAction\n(bastion.modele.action)" as ContexteAction {
+  + passer(acteur : EtatCombattant) : void
+  + deplacer(acteur : EtatCombattant, dir : Direction) : void
+  + tirer(acteur : EtatCombattant, horizontal : boolean) : void
+  + poserEngin(acteur : EtatCombattant, cible : Position, estBombe : boolean, visible : boolean) : void
+  + activerBouclier(acteur : EtatCombattant) : void
+}
+
+class "Partie\n(bastion.modele.partie)" as Partie {
+  + jouer(action : Action) : boolean
+}
+
+class "CatalogueActions\n(bastion.modele.action)" as CatalogueActions {
+  + {static} actionsPermises(plateau : Plateau, acteur : EtatCombattant) : List<Action>
+}
+
+class Deplacer {
+  - direction : Direction
+}
+class Tirer {
+  - horizontal : boolean
+}
+class PoserEngin {
+  - cible : Position
+  - estBombe : boolean
+  - estVisiblePourTous : boolean
+}
+class ActiverBouclier
+class Passer
+
+ContexteAction <|.. Partie
+Partie ..> Action : exécute via jouer(action)
+CatalogueActions ..> Action : instancie et filtre
+
+Action <|.. Deplacer
+Action <|.. Tirer
+Action <|.. PoserEngin
+Action <|.. ActiverBouclier
+Action <|.. Passer
+
+Action ..> ContexteAction : délègue l'effet
+@enduml
