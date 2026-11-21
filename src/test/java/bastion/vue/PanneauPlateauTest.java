@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import bastion.modele.combattant.CombattantBase;
+import bastion.modele.engin.Engin;
 import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
 import bastion.modele.partie.OrdreFixe;
@@ -70,8 +71,8 @@ class PanneauPlateauTest {
         int bx = MARGE + 3 * COTE + COTE / 2;
         int by = MARGE + 3 * COTE + COTE / 2;
 
-        assertEquals(Theme.VERT.getRGB(), image.getRGB(cx + 15, cy + 19), "Alice, 20/20 : barre pleine et verte");
-        assertEquals(Theme.DANGER.getRGB(), image.getRGB(bx - 18, by + 19), "Bob, 4/20 : barre courte et rouge");
+        assertEquals(Theme.VERT.getRGB(), image.getRGB(cx + 15, cy + 17), "Alice, 20/20 : barre pleine et verte");
+        assertEquals(Theme.DANGER.getRGB(), image.getRGB(bx - 17, by + 17), "Bob, 4/20 : barre courte et rouge");
     }
 
     @Test
@@ -99,5 +100,38 @@ class PanneauPlateauTest {
         panneau.deconnecter();
         partie.demarrer();
         assertTrue(partie.numeroTour() >= 1);
+    }
+
+    @Test
+    void laBarreDeVieEstFineEtArrondieAuxDeuxBouts() {
+        Partie partie = new Partie(new Grille(5, 5), List.of(
+                new CombattantBase(1, "Alice", new Position(1, 1), 20, 1, 1, 1),
+                new CombattantBase(2, "Bob", new Position(3, 3), 20, 1, 1, 1)), new OrdreFixe(), 10);
+        partie.demarrer();
+        BufferedImage image = peindre(partie);
+        int cx = MARGE + COTE + COTE / 2;
+        int cy = MARGE + COTE + COTE / 2;
+
+        int lignesVertes = 0;          // sous l'anneau du combattant (qui est vert lui aussi pour Alice)
+        for (int y = cy + (int) Math.round(COTE * 0.32) - 1; y < cy + COTE / 2; y++) {
+            if (image.getRGB(cx, y) == Theme.VERT.getRGB()) {
+                lignesVertes++;
+            }
+        }
+        assertTrue(lignesVertes > 0 && lignesVertes <= 4, "barre fine : " + lignesVertes + " lignes");
+        int gauche = cx - (int) Math.round(COTE * 0.4);
+        int droite = cx + (int) Math.round(COTE * 0.4) - 1;
+        int haut = cy + (int) Math.round(COTE * 0.32);
+        assertNotEquals(Theme.VERT.getRGB(), image.getRGB(gauche, haut), "bout gauche arrondi");
+        assertNotEquals(Theme.VERT.getRGB(), image.getRGB(droite, haut), "bout droit arrondi");
+    }
+
+    @Test
+    void uneBombeAfficheSonCompteARebours() {
+        Engin bombe = new Engin(new Position(0, 0), 1, true, true, 3);
+        Engin mine = new Engin(new Position(0, 1), 1, false, true, 0);
+
+        assertEquals("3", PanneauPlateau.compteARebours(bombe));
+        assertEquals("", PanneauPlateau.compteARebours(mine));
     }
 }

@@ -32,7 +32,7 @@ public final class FenetrePrincipale extends JFrame {
 
     private final transient SuiviPartie suivi;
     private final PanneauPlateau panneau;
-    private final BoutonBastion boutonSuivant = new BoutonBastion("Suivant", Theme.ACCENT);
+    private final BoutonBastion boutonSuivant = BoutonBastion.principal("Suivant");
     private final JPanel bas = new JPanel(new GridLayout(0, 1));
 
     /**

@@ -276,6 +276,13 @@ public final class PanneauPlateau extends JPanel implements SuiviPartie.Observat
             g2.setColor(Theme.avecAlpha(Color.WHITE, opacite));
             g2.setStroke(new BasicStroke(2f));
             g2.drawLine((int) cx, (int) (cy - rayon), (int) (cx + rayon * 0.5), (int) (cy - rayon * 1.4));
+            // le compte à rebours, au centre de la bombe
+            String reste = compteARebours(engin);
+            g2.setFont(Theme.police(Font.BOLD, (float) Math.max(10, rayon * 1.25)));
+            FontMetrics fm = g2.getFontMetrics();
+            g2.setColor(Theme.avecAlpha(Theme.FOND, opacite));
+            g2.drawString(reste, (float) (cx - fm.stringWidth(reste) / 2.0),
+                    (float) (cy + (fm.getAscent() - fm.getDescent()) / 2.0));
         } else {
             Path2D.Double losange = new Path2D.Double();
             losange.moveTo(cx, cy - rayon * 1.1);
@@ -294,6 +301,16 @@ public final class PanneauPlateau extends JPanel implements SuiviPartie.Observat
         if (visiblePourTous) {
             dessinerOeil(g2, cx + rayon * 1.25, cy - rayon * 1.25, rayon * 0.55);
         }
+    }
+
+    /**
+     * Le texte affiché sur un engin : les tours avant l'explosion d'une bombe, rien pour une mine.
+     *
+     * @param engin l'engin
+     * @return par exemple « 3 », ou une chaîne vide
+     */
+    static String compteARebours(EtatEngin engin) {
+        return engin.estBombe() ? String.valueOf(engin.toursRestants()) : "";
     }
 
     /** Un petit œil : l'engin est visible de tous les combattants. */
@@ -352,14 +369,9 @@ public final class PanneauPlateau extends JPanel implements SuiviPartie.Observat
 
     /** La barre de vie sous le combattant : verte, orange puis rouge selon l'énergie qui reste. */
     private void dessinerBarreEnergie(Graphics2D g2, Repere r, EtatCombattant c, double cx, double cy) {
-        int largeur = (int) Math.round(r.cote() * 0.8);
-        int hauteur = Math.max(4, r.cote() / 9);
-        int x = (int) Math.round(cx - largeur / 2.0);
-        int y = (int) Math.round(cy + r.cote() * 0.32);
-        double ratio = Math.max(0, Math.min(1, (double) c.energie() / suivi.energieMax()));
-        g2.setColor(Theme.avecAlpha(Color.BLACK, 0.65));
-        g2.fillRoundRect(x - 1, y - 1, largeur + 2, hauteur + 2, hauteur, hauteur);
-        g2.setColor(ratio > 0.5 ? Theme.VERT : ratio > 0.25 ? Theme.PASTILLE : Theme.DANGER);
-        g2.fillRect(x, y, Math.max(2, (int) Math.round(largeur * ratio)), hauteur);
+        double largeur = Math.round(r.cote() * 0.8);
+        double hauteur = Math.max(3, Math.round(r.cote() / 14.0));
+        Theme.dessinerJauge(g2, Math.round(cx - largeur / 2), Math.round(cy + r.cote() * 0.32), largeur, hauteur,
+                (double) c.energie() / suivi.energieMax());
     }
 }

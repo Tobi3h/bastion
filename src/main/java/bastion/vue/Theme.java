@@ -50,6 +50,14 @@ public final class Theme {
     public static final Color BOMBE = new Color(0xFF8A3D);
     /** Bouclier. */
     public static final Color BOUCLIER = new Color(0x4CC9F0);
+    /** Fond du bouton principal (« Suivant »). */
+    public static final Color PRINCIPAL = new Color(0x5B8CFF);
+    /** Fond des autres boutons. */
+    public static final Color BOUTON = new Color(0x1B2130);
+    /** Fond d'un bouton survolé. */
+    public static final Color BOUTON_SURVOL = new Color(0x232A3D);
+    /** Bordure des boutons. */
+    public static final Color BOUTON_BORDURE = new Color(0x2A3248);
 
     private static final Color[] JOUEURS = {
         new Color(0x4CC9F0), new Color(0x80ED99), new Color(0xFFB703),
@@ -129,5 +137,27 @@ public final class Theme {
         UIManager.put("OptionPane.messageForeground", TEXTE);
         UIManager.put("ToolTip.background", CARTE);
         UIManager.put("ToolTip.foreground", TEXTE);
+    }
+
+    /**
+     * Dessine une jauge d'énergie en forme de pilule (bouts arrondis), verte, orange puis rouge.
+     *
+     * @param g2      où dessiner
+     * @param x       bord gauche
+     * @param y       bord haut
+     * @param largeur largeur totale
+     * @param hauteur épaisseur
+     * @param ratio   part remplie, de 0 à 1
+     */
+    public static void dessinerJauge(java.awt.Graphics2D g2, double x, double y, double largeur, double hauteur,
+                                     double ratio) {
+        double r = Math.max(0, Math.min(1, ratio));
+        g2.setColor(avecAlpha(Color.BLACK, 0.5));
+        g2.fill(new java.awt.geom.RoundRectangle2D.Double(x, y, largeur, hauteur, hauteur, hauteur));
+        if (r > 0) {
+            g2.setColor(r > 0.5 ? VERT : r > 0.25 ? PASTILLE : DANGER);
+            g2.fill(new java.awt.geom.RoundRectangle2D.Double(x, y, Math.max(hauteur, largeur * r), hauteur,
+                    hauteur, hauteur));
+        }
     }
 }
