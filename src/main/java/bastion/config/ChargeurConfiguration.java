@@ -67,9 +67,18 @@ public final class ChargeurConfiguration {
                                 ConfigurationJeu.BOMBES_INITIALES_DEFAUT, 0);
         int tirs = lireEntier(props, "combattant.tirs_initiaux", ConfigurationJeu.TIRS_INITIAUX_DEFAUT, 0);
 
+        int joueurs = lireEntier(props, "joueurs.nombre", ConfigurationJeu.NOMBRE_JOUEURS_DEFAUT,
+                                 ConfigurationJeu.JOUEURS_MIN);
+        if (joueurs > ConfigurationJeu.JOUEURS_MAX) {
+            System.err.println("[AVERTISSEMENT] Configuration : au plus " + ConfigurationJeu.JOUEURS_MAX
+                    + " joueurs ('joueurs.nombre' = " + joueurs + "). Utilisation de la valeur par défaut ("
+                    + ConfigurationJeu.NOMBRE_JOUEURS_DEFAUT + ").");
+            joueurs = ConfigurationJeu.NOMBRE_JOUEURS_DEFAUT;
+        }
+
         return new ConfigurationJeu(largeur, hauteur, toursMax, coutDepl, coutBouclier,
                                     degatsTir, porteeTir, degatsBombe, delaiBombe,
-                                    degatsMine, energie, mines, bombes, tirs);
+                                    degatsMine, energie, mines, bombes, tirs).avecNombreJoueurs(joueurs);
     }
 
     private static int lireEntier(Properties props, String cle, int valeurSecours, int minimum) {

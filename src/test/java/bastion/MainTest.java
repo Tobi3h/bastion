@@ -45,7 +45,7 @@ class MainTest {
         Plateau plateau = Main.creerMatch(CONFIG, 1).plateau();
         List<EtatCombattant> combattants = plateau.combattants();
 
-        assertEquals(Main.NOMBRE_COMBATTANTS, combattants.size());
+        assertEquals(CONFIG.getNombreJoueurs(), combattants.size());
         Set<Position> cases = new HashSet<>();
         for (EtatCombattant combattant : combattants) {
             assertFalse(plateau.estMur(combattant.position()), combattant.nom() + " est sur un mur");
@@ -80,6 +80,30 @@ class MainTest {
     @Test
     void lesRobotsJouentLaPartieJusquAuBout() {
         Match match = Main.creerMatch(CONFIG, 7);
+
+        match.jouerJusquALaFin();
+
+        assertTrue(match.estTerminee());
+    }
+
+    @Test
+    void leNombreDeJoueursVientDeLaConfigurationEtChacunALaSienneDeCase() {
+        for (int nombre : new int[] {2, 6, ConfigurationJeu.JOUEURS_MAX}) {
+            Plateau plateau = Main.creerMatch(CONFIG.avecNombreJoueurs(nombre), 3).plateau();
+            List<EtatCombattant> combattants = plateau.combattants();
+
+            assertEquals(nombre, combattants.size());
+            Set<Position> cases = new HashSet<>();
+            for (EtatCombattant c : combattants) {
+                assertFalse(plateau.estMur(c.position()), c.nom() + " est sur un mur");
+                assertTrue(cases.add(c.position()), "deux combattants sur la même case");
+            }
+        }
+    }
+
+    @Test
+    void unePartieAHuitJoueursVaJusquAuBout() {
+        Match match = Main.creerMatch(CONFIG.avecNombreJoueurs(ConfigurationJeu.JOUEURS_MAX), 11);
 
         match.jouerJusquALaFin();
 
