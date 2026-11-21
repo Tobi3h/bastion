@@ -35,4 +35,14 @@ public interface EtatEngin {
      * @return vrai si ce combattant voit l'engin
      */
     boolean estVisiblePar(int identifiantCombattant);
+
+    /**
+     * Nombre de tours avant l'explosion d'une bombe (sans objet pour une mine). Les robots s'en
+     * servent pour juger le danger d'une bombe.
+     *
+     * @return les tours restants
+     */
+    default int toursRestants() {
+        return 0;
+    }
 }

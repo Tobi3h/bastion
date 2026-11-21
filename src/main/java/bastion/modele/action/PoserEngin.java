@@ -28,6 +28,24 @@ public final class PoserEngin implements Action {
         this.bombe = bombe;
     }
 
+    /**
+     * La case visée.
+     *
+     * @return la case
+     */
+    public Position cible() {
+        return cible;
+    }
+
+    /**
+     * Le type d'engin.
+     *
+     * @return vrai pour une bombe, faux pour une mine
+     */
+    public boolean estBombe() {
+        return bombe;
+    }
+
     @Override
     public boolean estPermise(Plateau plateau, EtatCombattant acteur) {
         boolean resteMunition = bombe ? acteur.bombes() > 0 : acteur.mines() > 0;
