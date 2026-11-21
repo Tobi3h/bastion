@@ -1,6 +1,7 @@
 package bastion.vue;
 
 import bastion.modele.evenement.ActionImpossible;
+import bastion.modele.evenement.MunitionsEpuisees;
 import bastion.modele.evenement.CombattantAPasse;
 import bastion.modele.evenement.Evenement;
 import bastion.modele.evenement.PartieCommencee;
@@ -70,6 +71,7 @@ public final class JournalEvenements extends JPanel implements SuiviPartie.Obser
             case TourCommence e -> "— Tour " + e.numero() + " —";
             case CombattantAPasse e -> e.combattant().nom() + " attend";
             case ActionImpossible e -> e.raison();
+            case MunitionsEpuisees e -> e.combattant().nom() + " n'a plus de " + e.arme();
             case PartieTerminee e -> e.vainqueur().map(v -> "Fin : " + v.nom() + " gagne").orElse("Fin : égalité");
             default -> "";
         };

@@ -71,4 +71,18 @@ class SuiviPartieTest {
         partie.demarrer();
         assertEquals(0, appels[0]);
     }
+
+    @Test
+    void leMaximumDEnergieDUnCombattantRetientLesPastillesAuDessusDeSonDepart() {
+        CombattantBase bravo = new CombattantBase(2, "Bravo", new Position(0, 0), 19, 1, 1, 1);
+        Partie partie = new Partie(new Grille(5, 5), List.of(bravo,
+                new CombattantBase(3, "Charlie", new Position(4, 4), 17, 1, 1, 1)), new OrdreFixe(), 10);
+        SuiviPartie suivi = new SuiviPartie(partie);
+        assertEquals(19, suivi.energieMax(bravo), "au départ : son énergie de type");
+
+        bravo.soignerEnergie(4);                  // une pastille : 23
+        assertEquals(23, suivi.energieMax(bravo));
+        bravo.retirerEnergie(5);                  // touché : 18 / 23
+        assertEquals(23, suivi.energieMax(bravo), "le maximum atteint ne redescend pas");
+    }
 }

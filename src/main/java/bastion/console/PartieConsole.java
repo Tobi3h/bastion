@@ -20,6 +20,7 @@ import bastion.modele.evenement.EcouteurPartie;
 import bastion.modele.evenement.EnginPose;
 import bastion.modele.evenement.Evenement;
 import bastion.modele.evenement.Explosion;
+import bastion.modele.evenement.MunitionsEpuisees;
 import bastion.modele.evenement.PartieTerminee;
 import bastion.modele.evenement.PastilleRamassee;
 import bastion.modele.evenement.TirEffectue;
@@ -209,7 +210,8 @@ public final class PartieConsole implements EcouteurPartie {
             case BouclierExpire b -> "Le bouclier de " + b.combattant().nom() + " expire";
             case CombattantAPasse p -> p.combattant().nom() + " attend";
             case CombattantElimine el -> el.combattant().nom() + " est éliminé !";
-            case ActionImpossible a -> a.combattant().nom() + " : action impossible";
+            case ActionImpossible a -> a.raison();
+            case MunitionsEpuisees m -> m.combattant().nom() + " n'a plus de " + m.arme();
             case PartieTerminee f -> "Fin de partie au tour " + f.nombreTours() + " : "
                     + f.vainqueur().map(v -> "victoire de " + v.nom() + " !").orElse("match nul.");
             default -> null;

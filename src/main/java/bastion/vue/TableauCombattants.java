@@ -105,12 +105,13 @@ public final class TableauCombattants extends JPanel implements SuiviPartie.Obse
         g2.drawString(c.nom(), 26, y + 24);
         g2.setFont(Theme.police(Font.PLAIN, 12f));
         g2.setColor(Theme.TEXTE_DISCRET);
-        String droite = c.estVivant() ? c.energie() + " / " + suivi.energieMax() : "éliminé";
+        int maximum = suivi.energieMax(c);
+        String droite = c.estVivant() ? c.energie() + " / " + maximum : "éliminé";
         g2.drawString(droite, largeur - 8 - g2.getFontMetrics().stringWidth(droite), y + 24);
 
         int xBarre = 26;
         int largeurBarre = largeur - xBarre - 14;
-        double ratio = c.estVivant() ? Math.max(0, Math.min(1, (double) c.energie() / suivi.energieMax())) : 0;
+        double ratio = c.estVivant() ? Math.max(0, Math.min(1, (double) c.energie() / maximum)) : 0;
         Theme.dessinerJauge(g2, xBarre, y + 35, largeurBarre, 5, ratio);
 
         String munitions = "Mines " + c.mines() + "   Bombes " + c.bombes() + "   Tirs " + c.tirs();

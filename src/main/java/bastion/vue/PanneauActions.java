@@ -179,6 +179,18 @@ public final class PanneauActions extends JPanel {
         return cases;
     }
 
+    /**
+     * Le texte d'un bouton d'arme : les munitions qui restent, ou « Plus de … » quand l'arme est vide.
+     *
+     * @param action le nom de l'action et sa touche, par exemple « Mine (M) »
+     * @param reste  les munitions restantes
+     * @param arme   « tirs », « mines » ou « bombes »
+     * @return par exemple « Mine (M) · 2 » ou « Plus de mines »
+     */
+    static String libelle(String action, int reste, String arme) {
+        return reste > 0 ? action + " · " + reste : "Plus de " + arme;
+    }
+
     private void rafraichir() {
         boolean tour = controleur.estMonTour();
         if (!tour) {
@@ -191,6 +203,12 @@ public final class PanneauActions extends JPanel {
         mine.setEnabled(mineOk);
         bombe.setEnabled(bombeOk);
         bouclier.setEnabled(tour && controleur.peutJouer(new ActiverBouclier()));
+        controleur.moi().ifPresent(moi -> {
+            tirHorizontal.setText(libelle("Tir horizontal (H)", moi.tirs(), "tirs"));
+            tirVertical.setText(libelle("Tir vertical (V)", moi.tirs(), "tirs"));
+            mine.setText(libelle("Mine (M)", moi.mines(), "mines"));
+            bombe.setText(libelle("Bombe (B)", moi.bombes(), "bombes"));
+        });
         attendre.setEnabled(tour);
         visibilite.setEnabled(tour);
         visibilite.setText(cache ? "Engin : caché (C)" : "Engin : visible (C)");

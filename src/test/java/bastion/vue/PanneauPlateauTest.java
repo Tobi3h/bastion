@@ -61,9 +61,10 @@ class PanneauPlateauTest {
 
     @Test
     void chaqueCombattantAUneBarreDeVieVerteSiEnFormeEtRougeSiBlesse() {
+        CombattantBase bob = new CombattantBase(2, "Bob", new Position(3, 3), 20, 1, 1, 1);
+        bob.retirerEnergie(16);                       // 4 / 20 : il lui reste 20 %
         Partie partie = new Partie(new Grille(5, 5), List.of(
-                new CombattantBase(1, "Alice", new Position(1, 1), 20, 1, 1, 1),
-                new CombattantBase(2, "Bob", new Position(3, 3), 4, 1, 1, 1)), new OrdreFixe(), 10);
+                new CombattantBase(1, "Alice", new Position(1, 1), 20, 1, 1, 1), bob), new OrdreFixe(), 10);
         partie.demarrer();
         BufferedImage image = peindre(partie);
         int cx = MARGE + COTE + COTE / 2;
@@ -133,5 +134,19 @@ class PanneauPlateauTest {
 
         assertEquals("3", PanneauPlateau.compteARebours(bombe));
         assertEquals("", PanneauPlateau.compteARebours(mine));
+    }
+
+    @Test
+    void chaqueBarreSeMesureParRapportALEnergieDeDepartDeSonCombattant() {
+        // Alice (22) et Bob (30) sont tous deux en pleine forme : deux barres pleines
+        Partie partie = new Partie(new Grille(5, 5), List.of(
+                new CombattantBase(1, "Alice", new Position(1, 1), 22, 1, 1, 1),
+                new CombattantBase(2, "Bob", new Position(3, 3), 30, 1, 1, 1)), new OrdreFixe(), 10);
+        partie.demarrer();
+        BufferedImage image = peindre(partie);
+        int cx = MARGE + COTE + COTE / 2;
+        int cy = MARGE + COTE + COTE / 2;
+
+        assertEquals(Theme.VERT.getRGB(), image.getRGB(cx + 16, cy + 17), "Alice, 22/22 : barre pleine");
     }
 }

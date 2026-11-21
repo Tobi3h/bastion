@@ -49,7 +49,49 @@ class FenetrePrincipaleTest {
         Plateau plateau = Main.creerMatch(ConfigurationJeu.creerParDefaut().avecNombreJoueurs(12), 3).plateau();
         FenetrePrincipale fenetre = new FenetrePrincipale(plateau, new ControleurPartie(plateau, () -> { }));
         try {
-            assertTrue(fenetre.getHeight() <= 1000, "hauteur : " + fenetre.getHeight());
+            // on mesure le contenu, pas le cadre : la barre de titre du système varie d'un écran à l'autre
+            int hauteur = fenetre.getContentPane().getPreferredSize().height;
+            assertTrue(hauteur <= 1000, "hauteur du contenu : " + hauteur);   // écran 1080 px moins barres système
+        } finally {
+            fenetre.dispose();
+        }
+    }
+
+    @Test
+    void leBoutonOuvrePuisFermeLesVuesDesJoueurs() {
+        Plateau plateau = Main.creerMatch(ConfigurationJeu.creerParDefaut(), 3).plateau();
+        FenetrePrincipale fenetre = new FenetrePrincipale(plateau, new ControleurPartie(plateau, () -> { }));
+        javax.swing.JFrame alpha = new javax.swing.JFrame("Alpha");
+        javax.swing.JFrame bravo = new javax.swing.JFrame("Bravo");
+        try {
+            javax.swing.AbstractButton bouton = fenetre.proposerVuesJoueurs(List.of(alpha, bravo));
+
+            bouton.doClick(0);
+            assertTrue(alpha.isVisible() && bravo.isVisible(), "un clic ouvre les vues");
+            bouton.doClick(0);
+            assertTrue(!alpha.isVisible() && !bravo.isVisible(), "un second clic les referme");
+            assertEquals(javax.swing.WindowConstants.HIDE_ON_CLOSE, alpha.getDefaultCloseOperation(),
+                    "la croix cache la vue au lieu de la détruire : le bouton peut la rouvrir");
+        } finally {
+            alpha.dispose();
+            bravo.dispose();
+            fenetre.dispose();
+        }
+    }
+
+    @Test
+    void unBoutonDeCommandeAjouteEstAffiche() {
+        Plateau plateau = Main.creerMatch(ConfigurationJeu.creerParDefaut(), 3).plateau();
+        FenetrePrincipale fenetre = new FenetrePrincipale(plateau, new ControleurPartie(plateau, () -> { }));
+        try {
+            int[] clics = {0};
+            BoutonBastion nouvelle = new BoutonBastion("Nouvelle partie", Theme.VERT);
+            nouvelle.addActionListener(e -> clics[0]++);
+            fenetre.ajouterCommande(nouvelle);
+
+            assertTrue(nouvelle.isDisplayable(), "le bouton est dans la fenêtre");
+            nouvelle.doClick(0);
+            assertEquals(1, clics[0]);
         } finally {
             fenetre.dispose();
         }

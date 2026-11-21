@@ -35,4 +35,15 @@ public interface Action {
      * @return la description
      */
     String decrire();
+
+    /**
+     * Pourquoi l'action n'est pas permise, en une phrase lisible par le joueur.
+     *
+     * @param plateau l'état de la partie
+     * @param acteur  le combattant qui voulait agir
+     * @return la raison du refus
+     */
+    default String raisonRefus(Plateau plateau, EtatCombattant acteur) {
+        return "action impossible : " + decrire();
+    }
 }

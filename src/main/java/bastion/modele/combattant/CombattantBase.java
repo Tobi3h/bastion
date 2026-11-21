@@ -165,4 +165,9 @@ public final class CombattantBase implements Combattant {
     public String type() {
         return profil.nomType();
     }
+
+    @Override
+    public int energieInitiale() {
+        return profil.energie();
+    }
 }

@@ -45,4 +45,12 @@ public final class Tirer implements Action {
     public String decrire() {
         return horizontal ? "tire horizontalement" : "tire verticalement";
     }
+
+    @Override
+    public String raisonRefus(Plateau plateau, EtatCombattant acteur) {
+        if (acteur.tirs() == 0) {
+            return acteur.nom() + " n'a plus de " + "tirs";
+        }
+        return Action.super.raisonRefus(plateau, acteur);
+    }
 }

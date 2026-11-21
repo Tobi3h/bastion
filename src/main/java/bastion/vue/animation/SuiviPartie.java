@@ -12,7 +12,9 @@ import bastion.modele.evenement.PastilleRamassee;
 import bastion.modele.evenement.TirEffectue;
 import bastion.modele.plateau.Plateau;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -38,8 +40,9 @@ public final class SuiviPartie implements EcouteurPartie {
     }
 
     private final Plateau plateau;
+    /** Pour chaque combattant, la plus haute énergie connue (départ, ou plus après une pastille). */
+    private final Map<Integer, Integer> energiesMax = new HashMap<>();
     private final List<Observateur> observateurs = new ArrayList<>();
-    private int energieMax = 1;
     private boolean connecte;
 
     /**
@@ -49,7 +52,6 @@ public final class SuiviPartie implements EcouteurPartie {
      */
     public SuiviPartie(Plateau plateau) {
         this.plateau = Objects.requireNonNull(plateau, "Le plateau ne peut pas être nul");
-        retenirEnergieMax();
     }
 
     /**
@@ -77,6 +79,18 @@ public final class SuiviPartie implements EcouteurPartie {
     }
 
     /**
+     * La plus haute énergie de ce combattant : son énergie de départ, ou davantage s'il a ramassé
+     * des pastilles. Sa barre de vie montre la part de ce maximum qui lui reste.
+     *
+     * @param combattant le combattant
+     * @return le maximum, au moins 1
+     */
+    public int energieMax(EtatCombattant combattant) {
+        int connu = Math.max(combattant.energieInitiale(), combattant.energie());
+        return energiesMax.merge(combattant.identifiant(), Math.max(1, connu), Math::max);
+    }
+
+    /**
      * Le plateau suivi.
      *
      * @return le plateau
@@ -85,14 +99,6 @@ public final class SuiviPartie implements EcouteurPartie {
         return plateau;
     }
 
-    /**
-     * La plus grande énergie vue jusqu'ici, pour la longueur des barres de vie.
-     *
-     * @return l'énergie maximale
-     */
-    public int energieMax() {
-        return energieMax;
-    }
 
     /**
      * Ajoute un composant à prévenir.
@@ -106,7 +112,6 @@ public final class SuiviPartie implements EcouteurPartie {
     /** S'abonne au plateau (sans effet si c'est déjà fait). */
     public void connecter() {
         if (!connecte) {
-            retenirEnergieMax();
             plateau.ajouterEcouteur(this);
             connecte = true;
         }
@@ -122,16 +127,10 @@ public final class SuiviPartie implements EcouteurPartie {
 
     @Override
     public void evenementSurvenu(Evenement evenement) {
-        retenirEnergieMax();
         List<Effet> effets = effetsDe(evenement);
         for (Observateur o : List.copyOf(observateurs)) {
             o.changement(evenement, effets);
         }
     }
 
-    private void retenirEnergieMax() {
-        for (EtatCombattant c : plateau.combattants()) {
-            energieMax = Math.max(energieMax, c.energie());
-        }
-    }
 }

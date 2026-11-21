@@ -108,4 +108,14 @@ class CombattantBaseTest {
         assertEquals(0, combattant.bombes());
         assertThrows(IllegalStateException.class, combattant::consommerBombe);
     }
+
+    @Test
+    void lEnergieInitialeNeChangePasQuandLeCombattantEstTouche() {
+        CombattantBase soldat = new CombattantBase(1, "Soldat", new Position(0, 0), 22, 1, 1, 1);
+
+        soldat.retirerEnergie(10);
+
+        assertEquals(22, soldat.energieInitiale());
+        assertEquals(12, soldat.energie());
+    }
 }

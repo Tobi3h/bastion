@@ -15,8 +15,6 @@ public final class BoutonBastion extends JButton {
 
     private static final long serialVersionUID = 1L;
     private static final int ARRONDI = 12;
-    /** Place à gauche du texte pour la pastille de couleur. */
-    private static final int MARGE_PASTILLE = 32;
 
     private final Color couleur;
     /** Vrai pour le bouton principal (fond bleu), faux pour les autres (fond sombre et pastille). */
@@ -52,17 +50,13 @@ public final class BoutonBastion extends JButton {
         setFocusable(false);
         setOpaque(false);
         setFont(Theme.police(java.awt.Font.BOLD, 13f));
-        if (!principal) {
-            setHorizontalAlignment(LEFT);
-            setBorder(javax.swing.BorderFactory.createEmptyBorder(0, MARGE_PASTILLE, 0, 14));
-        }
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
     @Override
     public Dimension getPreferredSize() {
         Dimension d = super.getPreferredSize();
-        return new Dimension(d.width + (principal ? 28 : 6), Math.max(d.height + 10, 36));
+        return new Dimension(d.width + 28, Math.max(d.height + 10, 36));
     }
 
     @Override
@@ -83,11 +77,6 @@ public final class BoutonBastion extends JButton {
             if (!principal || !isEnabled()) {
                 g2.setColor(Theme.BOUTON_BORDURE);
                 g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, ARRONDI, ARRONDI);
-            }
-            if (!principal) {           // la pastille de couleur rappelle le rôle du bouton
-                g2.setColor(isEnabled() ? couleur : Theme.avecAlpha(couleur, 0.3));
-                int d = 9;
-                g2.fillOval(14, (getHeight() - d) / 2, d, d);
             }
             setForeground(!isEnabled() ? Theme.TEXTE_DISCRET : principal ? Color.WHITE : Theme.TEXTE);
         } finally {

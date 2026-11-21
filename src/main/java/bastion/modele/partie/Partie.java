@@ -19,6 +19,7 @@ import bastion.modele.evenement.EcouteurPartie;
 import bastion.modele.evenement.EnginPose;
 import bastion.modele.evenement.Evenement;
 import bastion.modele.evenement.Explosion;
+import bastion.modele.evenement.MunitionsEpuisees;
 import bastion.modele.evenement.PartieCommencee;
 import bastion.modele.evenement.PartieTerminee;
 import bastion.modele.evenement.PastilleRamassee;
@@ -154,9 +155,11 @@ public final class Partie implements ContexteAction {
 
         boolean permise = action.estPermise(this, acteur);
         if (permise) {
+            int[] avant = {acteur.tirs(), acteur.mines(), acteur.bombes()};
             action.executer(this, acteur);
+            annoncerArmesVides(acteur, avant);
         } else {
-            notifier(new ActionImpossible(acteur, "action impossible : " + action.decrire()));
+            notifier(new ActionImpossible(acteur, action.raisonRefus(this, acteur)));
         }
         annoncerEliminations();
         if (!verifierDernierSurvivant()) {
@@ -471,6 +474,17 @@ public final class Partie implements ContexteAction {
     // ===================================================================== engins
 
     /** Avance le compte à rebours de chaque bombe, et fait exploser celles qui arrivent à 0. */
+    /** Annonce chaque arme dont l'action vient d'utiliser la dernière munition. */
+    private void annoncerArmesVides(EtatCombattant acteur, int[] avant) {
+        int[] apres = {acteur.tirs(), acteur.mines(), acteur.bombes()};
+        String[] armes = {"tirs", "mines", "bombes"};
+        for (int i = 0; i < armes.length; i++) {
+            if (avant[i] > 0 && apres[i] == 0) {
+                notifier(new MunitionsEpuisees(acteur, armes[i]));
+            }
+        }
+    }
+
     private void decompterBombes() {
         for (Engin engin : List.copyOf(engins)) {
             if (engin.estBombe() && engin.decompter()) {
