@@ -93,4 +93,24 @@ class ChargeurConfigurationTest {
         assertEquals(ConfigurationJeu.LARGEUR_DEFAUT, config.getLargeurGrille());
         assertEquals(ConfigurationJeu.HAUTEUR_DEFAUT, config.getHauteurGrille());
     }
+
+    private static ConfigurationJeu lireTexte(String texte) {
+        return ChargeurConfiguration.charger(new ByteArrayInputStream(texte.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    void leNombreDeJoueursSeLitDansLeFichier() {
+        assertEquals(6, lireTexte("joueurs.nombre=6\n").getNombreJoueurs());
+    }
+
+    @Test
+    void sansLaCleIlYAQuatreJoueurs() {
+        assertEquals(ConfigurationJeu.NOMBRE_JOUEURS_DEFAUT, lireTexte("").getNombreJoueurs());
+    }
+
+    @Test
+    void unNombreDeJoueursHorsLimitesEstRemplaceParLaValeurParDefaut() {
+        assertEquals(ConfigurationJeu.NOMBRE_JOUEURS_DEFAUT, lireTexte("joueurs.nombre=1\n").getNombreJoueurs());
+        assertEquals(ConfigurationJeu.NOMBRE_JOUEURS_DEFAUT, lireTexte("joueurs.nombre=9\n").getNombreJoueurs());
+    }
 }
