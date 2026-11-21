@@ -54,6 +54,9 @@ public final class Theme {
     private static final Color[] JOUEURS = {
         new Color(0x4CC9F0), new Color(0x80ED99), new Color(0xFFB703),
         new Color(0xFF5D8F), new Color(0xB388FF), new Color(0x2EC4B6),
+        // joueurs 6 à 12 : teintes choisies pour rester distinctes des premières sur le fond sombre
+        new Color(0xF8F9FA), new Color(0x3A6FF7), new Color(0xD9ED4C), new Color(0xC1121F),
+        new Color(0xA47148), new Color(0x9D4EDD), new Color(0x00B4D8),
     };
 
     private Theme() {
@@ -67,7 +70,13 @@ public final class Theme {
      * @return sa couleur
      */
     public static Color couleurJoueur(int identifiant) {
-        return JOUEURS[Math.floorMod(identifiant, JOUEURS.length)];
+        if (identifiant >= 0 && identifiant < JOUEURS.length) {
+            return JOUEURS[identifiant];
+        }
+        // au-delà de la palette : une teinte nouvelle par joueur ; on avance sur le cercle des couleurs d'un
+        // pas égal au nombre d'or, ce qui écarte au mieux les teintes successives
+        float teinte = (float) ((identifiant * 0.618_033_988_75) % 1.0);
+        return Color.getHSBColor(teinte, 0.55f, 0.95f);
     }
 
     /**

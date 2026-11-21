@@ -4,9 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Tests unitaires validant le chargement des réglages (US03).
@@ -111,6 +116,44 @@ class ChargeurConfigurationTest {
     @Test
     void unNombreDeJoueursHorsLimitesEstRemplaceParLaValeurParDefaut() {
         assertEquals(ConfigurationJeu.NOMBRE_JOUEURS_DEFAUT, lireTexte("joueurs.nombre=1\n").getNombreJoueurs());
-        assertEquals(ConfigurationJeu.NOMBRE_JOUEURS_DEFAUT, lireTexte("joueurs.nombre=9\n").getNombreJoueurs());
+        assertEquals(ConfigurationJeu.NOMBRE_JOUEURS_DEFAUT, lireTexte("joueurs.nombre=0\n").getNombreJoueurs());
+    }
+
+    // ----- fichier posé à côté de l'application (sans recompiler) -----
+
+    @Test
+    void unFichierExterneLEmporteSurCeluiDuJar(@TempDir Path dossier) throws IOException {
+        Files.writeString(dossier.resolve("bastion.properties"), "joueurs.nombre=6\ngrille.largeur=14\n");
+
+        ConfigurationJeu config = ChargeurConfiguration.chargerDepuis(List.of(dossier));
+
+        assertEquals(6, config.getNombreJoueurs());
+        assertEquals(14, config.getLargeurGrille());
+    }
+
+    @Test
+    void lePremierDossierQuiContientLeFichierEstUtilise(@TempDir Path vide, @TempDir Path rempli) throws IOException {
+        Files.writeString(rempli.resolve("bastion.properties"), "joueurs.nombre=3\n");
+
+        assertEquals(3, ChargeurConfiguration.chargerDepuis(List.of(vide, rempli)).getNombreJoueurs());
+    }
+
+    @Test
+    void sansFichierExterneOnLitCeluiDuJar(@TempDir Path vide) {
+        assertEquals(ChargeurConfiguration.chargerDepuis(List.of()).getLargeurGrille(),
+                ChargeurConfiguration.chargerDepuis(List.of(vide)).getLargeurGrille());
+    }
+
+    @Test
+    void ilNePeutPasYAvoirPlusDeJoueursQueLaMoitieDesCases() {
+        assertEquals(4, lireTexte("joueurs.nombre=8\ngrille.largeur=3\ngrille.hauteur=3\n").getNombreJoueurs());
+        assertEquals(2, lireTexte("joueurs.nombre=6\ngrille.largeur=2\ngrille.hauteur=2\n").getNombreJoueurs());
+        assertEquals(8, lireTexte("joueurs.nombre=8\ngrille.largeur=4\ngrille.hauteur=4\n").getNombreJoueurs());
+    }
+
+    @Test
+    void leSujetDitDeDeuxANJoueursSeuleLaGrilleLimite() {
+        assertEquals(12, lireTexte("joueurs.nombre=12\n").getNombreJoueurs());
+        assertEquals(30, lireTexte("joueurs.nombre=30\ngrille.largeur=12\ngrille.hauteur=10\n").getNombreJoueurs());
     }
 }

@@ -58,12 +58,16 @@ public final class Main {
     /** Identifiant du combattant que le joueur humain contrôle avec l'option {@code --humain}. */
     public static final int IDENTIFIANT_HUMAIN = 1;
 
-    /** Un nom par joueur possible (le nombre de joueurs se règle dans bastion.properties). */
-    private static final String[] NOMS = {"Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel"};
+    /** Les noms des combattants (alphabet radio : chaque initiale est différente). */
+    private static final String[] NOMS = {"Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel",
+        "India", "Juliett", "Kilo", "Lima", "Mike", "November", "Oscar", "Papa", "Quebec", "Romeo", "Sierra",
+        "Tango", "Uniform", "Victor", "Whiskey", "X-ray", "Yankee", "Zulu"};
     private static final int TOURS_MAX = 100;
     // Remplissage de la grille (US12)
-    private static final int MURS = 12;
-    private static final int PASTILLES = 6;
+    /** Part des cases occupées par des murs (12 % : 12 murs sur la grille 10 x 10). */
+    private static final int POURCENT_MURS = 12;
+    /** Part des cases qui reçoivent une pastille (6 %). */
+    private static final int POURCENT_PASTILLES = 6;
     private static final int ENERGIE_PASTILLE = 5;
     private static final int DISTANCE_DEPARTS = 4;
     private static final int DELAI_AUTO_MS = 500;
@@ -104,14 +108,26 @@ public final class Main {
      */
     public static Match creerMatch(ConfigurationJeu config, long graine, HumanPilot humain) {
         Random hasard = new Random(graine);
-        Grille grille = new Grille(config.getHauteurGrille(), config.getLargeurGrille());
-        List<Position> departs = new GenerateurAleatoire(MURS, PASTILLES, ENERGIE_PASTILLE, DISTANCE_DEPARTS)
-                .generer(grille, config.getNombreJoueurs(), hasard);
+        Grille grille = null;
+        List<Position> departs = null;
+        // sur une petite grille, on rapproche les départs jusqu'à ce que tous les joueurs tiennent
+        for (int distance = DISTANCE_DEPARTS; departs == null; distance--) {
+            grille = new Grille(config.getHauteurGrille(), config.getLargeurGrille());
+            try {
+                departs = generateur(config, distance).generer(grille, config.getNombreJoueurs(), hasard);
+            } catch (IllegalStateException grilleTropPetite) {
+                if (distance == 1) {
+                    throw new IllegalArgumentException("grille trop petite pour " + config.getNombreJoueurs()
+                            + " joueurs", grilleTropPetite);
+                }
+            }
+        }
 
         // Factory Method (US04) : chaque combattant est recruté par la fabrique de son type
         List<Combattant> combattants = new ArrayList<>();
         for (int i = 0; i < config.getNombreJoueurs(); i++) {
-            combattants.add(fabriquePour(i + 1).recruter(i + 1, NOMS[i], departs.get(i)));
+            String nom = i < NOMS.length ? NOMS[i] : "Joueur " + (i + 1);
+            combattants.add(fabriquePour(i + 1).recruter(i + 1, nom, departs.get(i)));
         }
         Partie partie = new Partie(grille, combattants, new OrdreFixe(), TOURS_MAX, config);
         partie.demarrer();
@@ -126,6 +142,13 @@ public final class Main {
             pilotes.put(combattant.identifiant(), pilote);
         }
         return new Match(partie, pilotes);
+    }
+
+    /** Le remplissage de la grille, proportionné à sa taille. */
+    private static GenerateurAleatoire generateur(ConfigurationJeu config, int distanceDeparts) {
+        int cases = config.getLargeurGrille() * config.getHauteurGrille();
+        return new GenerateurAleatoire(cases * POURCENT_MURS / 100, cases * POURCENT_PASTILLES / 100,
+                ENERGIE_PASTILLE, distanceDeparts);
     }
 
     /**

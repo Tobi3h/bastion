@@ -12,7 +12,10 @@ import java.awt.Graphics;
 import java.awt.RenderingHints;
 import java.util.List;
 import java.util.Objects;
+import javax.swing.BorderFactory;
+import javax.swing.JComponent;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 
 /**
  * Une carte par combattant : nom, barre d'énergie, munitions, bouclier. Le combattant qui a la main
@@ -23,6 +26,8 @@ public final class TableauCombattants extends JPanel implements SuiviPartie.Obse
     private static final long serialVersionUID = 1L;
     private static final int LARGEUR = 270;
     private static final int HAUTEUR_CARTE = 74;
+    /** Nombre de cartes visibles sans faire défiler. */
+    private static final int CARTES_VISIBLES = 6;
     private static final int ECART = 8;
 
     private final transient SuiviPartie suivi;
@@ -39,6 +44,27 @@ public final class TableauCombattants extends JPanel implements SuiviPartie.Obse
         setOpaque(false);
         int n = suivi.plateau().combattants().size();
         setPreferredSize(new Dimension(LARGEUR, n * (HAUTEUR_CARTE + ECART)));
+    }
+
+    /**
+     * Les cartes dans une zone qui défile : au-delà de quelques joueurs, la fenêtre garde une
+     * hauteur raisonnable.
+     *
+     * @param suivi le suivi de la partie
+     * @return le composant à placer dans la fenêtre
+     */
+    public static JComponent defilant(SuiviPartie suivi) {
+        TableauCombattants cartes = new TableauCombattants(suivi);
+        JScrollPane defilement = new JScrollPane(cartes, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        defilement.setBorder(BorderFactory.createEmptyBorder());
+        defilement.setOpaque(false);
+        defilement.getViewport().setOpaque(false);
+        defilement.getVerticalScrollBar().setUnitIncrement(HAUTEUR_CARTE / 3);
+        int visibles = Math.min(CARTES_VISIBLES, suivi.plateau().combattants().size());
+        defilement.setPreferredSize(new Dimension(LARGEUR + defilement.getVerticalScrollBar().getPreferredSize().width,
+                visibles * (HAUTEUR_CARTE + ECART)));
+        return defilement;
     }
 
     @Override

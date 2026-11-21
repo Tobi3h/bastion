@@ -2,14 +2,23 @@ package bastion.config;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
 
 /**
  * US03 : Lit le fichier bastion.properties et produit une instance de ConfigurationJeu.
+ *
+ * <p>On peut changer les réglages sans recompiler : un fichier {@code bastion.properties} posé dans
+ * le dossier courant, ou à côté de {@code bastion.jar}, est lu à la place de celui du jar.
  */
 public final class ChargeurConfiguration {
 
-    private static final String FICHIER_PROPERTIES = "/bastion.properties";
+    private static final String NOM_FICHIER = "bastion.properties";
+    private static final String FICHIER_PROPERTIES = "/" + NOM_FICHIER;
 
     private ChargeurConfiguration() {
         // Classe utilitaire : pas d'instanciation
@@ -21,6 +30,47 @@ public final class ChargeurConfiguration {
      * @return configuration prête pour le moteur de jeu
      */
     public static ConfigurationJeu charger() {
+        return chargerDepuis(dossiersExternes());
+    }
+
+    /**
+     * Lit le premier {@code bastion.properties} trouvé dans ces dossiers, sinon celui du jar.
+     *
+     * @param dossiers les dossiers à examiner, dans l'ordre
+     * @return configuration prête pour le moteur de jeu
+     */
+    static ConfigurationJeu chargerDepuis(List<Path> dossiers) {
+        for (Path dossier : dossiers) {
+            Path fichier = dossier.resolve(NOM_FICHIER);
+            if (Files.isRegularFile(fichier)) {
+                try (InputStream flux = Files.newInputStream(fichier)) {
+                    System.err.println("[Configuration] réglages lus dans " + fichier.toAbsolutePath());
+                    return charger(flux);
+                } catch (IOException e) {
+                    System.err.println("[AVERTISSEMENT] Impossible de lire " + fichier + " : " + e.getMessage());
+                }
+            }
+        }
+        return chargerDepuisLeJar();
+    }
+
+    /** Le dossier courant, puis le dossier qui contient le jar (ou les classes compilées). */
+    private static List<Path> dossiersExternes() {
+        List<Path> dossiers = new ArrayList<>();
+        dossiers.add(Path.of("").toAbsolutePath());
+        try {
+            Path emplacement = Path.of(ChargeurConfiguration.class.getProtectionDomain().getCodeSource()
+                    .getLocation().toURI());
+            if (Files.isRegularFile(emplacement)) {          // lancé depuis bastion.jar
+                dossiers.add(emplacement.toAbsolutePath().getParent());
+            }
+        } catch (URISyntaxException | SecurityException | NullPointerException e) {
+            // emplacement inconnu : on se contente du dossier courant
+        }
+        return dossiers;
+    }
+
+    private static ConfigurationJeu chargerDepuisLeJar() {
         try (InputStream flux = ChargeurConfiguration.class.getResourceAsStream(FICHIER_PROPERTIES)) {
             return charger(flux);
         } catch (IOException e) {
@@ -69,11 +119,12 @@ public final class ChargeurConfiguration {
 
         int joueurs = lireEntier(props, "joueurs.nombre", ConfigurationJeu.NOMBRE_JOUEURS_DEFAUT,
                                  ConfigurationJeu.JOUEURS_MIN);
-        if (joueurs > ConfigurationJeu.JOUEURS_MAX) {
-            System.err.println("[AVERTISSEMENT] Configuration : au plus " + ConfigurationJeu.JOUEURS_MAX
-                    + " joueurs ('joueurs.nombre' = " + joueurs + "). Utilisation de la valeur par défaut ("
-                    + ConfigurationJeu.NOMBRE_JOUEURS_DEFAUT + ").");
-            joueurs = ConfigurationJeu.NOMBRE_JOUEURS_DEFAUT;
+        int maxPourLaGrille = Math.max(ConfigurationJeu.JOUEURS_MIN, largeur * hauteur / 2);
+        if (joueurs > maxPourLaGrille) {
+            System.err.println("[AVERTISSEMENT] Configuration : une grille " + largeur + " x " + hauteur
+                    + " accueille au plus " + maxPourLaGrille + " joueurs ('joueurs.nombre' = " + joueurs
+                    + "). Utilisation de " + maxPourLaGrille + " joueurs.");
+            joueurs = maxPourLaGrille;
         }
 
         return new ConfigurationJeu(largeur, hauteur, toursMax, coutDepl, coutBouclier,

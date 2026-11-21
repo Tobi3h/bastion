@@ -178,7 +178,7 @@
                         </executions>
                     </plugin>
 
-                    <!-- livraison/doc (la Javadoc), livraison/src (code commenté) et livraison/dist (le .jar) -->
+                    <!-- livraison/doc (la Javadoc), livraison/src (code commenté) et livraison/dist (le .jar et bastion.properties) -->
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-resources-plugin</artifactId>
@@ -231,6 +231,13 @@
                                             <directory>${project.build.directory}</directory>
                                             <includes>
                                                 <include>bastion.jar</include>
+                                            </includes>
+                                        </resource>
+                                        <!-- le fichier de réglages, modifiable sans recompiler -->
+                                        <resource>
+                                            <directory>${project.basedir}/src/main/resources</directory>
+                                            <includes>
+                                                <include>bastion.properties</include>
                                             </includes>
                                         </resource>
                                     </resources>

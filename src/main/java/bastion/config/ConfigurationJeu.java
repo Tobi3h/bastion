@@ -23,8 +23,6 @@ public class ConfigurationJeu {
     public static final int NOMBRE_JOUEURS_DEFAUT = 4;
     /** Nombre minimal de joueurs (le sujet : « entre 2 et n joueurs »). */
     public static final int JOUEURS_MIN = 2;
-    /** Nombre maximal de joueurs (au-delà, la grille par défaut est trop petite). */
-    public static final int JOUEURS_MAX = 8;
 
     private final int largeurGrille;
     private final int hauteurGrille;
@@ -109,14 +107,13 @@ public class ConfigurationJeu {
     /**
      * La même configuration avec un autre nombre de joueurs.
      *
-     * @param nombre le nombre de joueurs, entre {@link #JOUEURS_MIN} et {@link #JOUEURS_MAX}
+     * @param nombre le nombre de joueurs, au moins {@link #JOUEURS_MIN} (le sujet : « entre 2 et n »)
      * @return une nouvelle configuration
-     * @throws IllegalArgumentException si le nombre est hors limites
+     * @throws IllegalArgumentException s'il y a moins de deux joueurs
      */
     public ConfigurationJeu avecNombreJoueurs(int nombre) {
-        if (nombre < JOUEURS_MIN || nombre > JOUEURS_MAX) {
-            throw new IllegalArgumentException("nombre de joueurs entre " + JOUEURS_MIN + " et " + JOUEURS_MAX
-                    + " attendu : " + nombre);
+        if (nombre < JOUEURS_MIN) {
+            throw new IllegalArgumentException("au moins " + JOUEURS_MIN + " joueurs attendus : " + nombre);
         }
         ConfigurationJeu copie = new ConfigurationJeu(largeurGrille, hauteurGrille, nombreToursMax, coutDeplacement,
                 coutBouclier, degatsTir, porteeTir, degatsBombe, delaiBombe, degatsMine, energieInitiale,
@@ -128,7 +125,7 @@ public class ConfigurationJeu {
     /**
      * Le nombre de joueurs de la partie.
      *
-     * @return entre {@link #JOUEURS_MIN} et {@link #JOUEURS_MAX}
+     * @return au moins {@link #JOUEURS_MIN}
      */
     public int getNombreJoueurs() {
         return nombreJoueurs;

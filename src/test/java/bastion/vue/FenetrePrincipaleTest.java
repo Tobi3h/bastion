@@ -43,4 +43,15 @@ class FenetrePrincipaleTest {
             fenetre.dispose();
         }
     }
+
+    @Test
+    void avecDouzeJoueursLaFenetreTientDansUnEcran() {
+        Plateau plateau = Main.creerMatch(ConfigurationJeu.creerParDefaut().avecNombreJoueurs(12), 3).plateau();
+        FenetrePrincipale fenetre = new FenetrePrincipale(plateau, new ControleurPartie(plateau, () -> { }));
+        try {
+            assertTrue(fenetre.getHeight() <= 1000, "hauteur : " + fenetre.getHeight());
+        } finally {
+            fenetre.dispose();
+        }
+    }
 }
