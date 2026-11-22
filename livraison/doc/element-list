@@ -1,0 +1,17 @@
+bastion
+bastion.config
+bastion.console
+bastion.controleur
+bastion.ia
+bastion.match
+bastion.modele
+bastion.modele.action
+bastion.modele.combattant
+bastion.modele.engin
+bastion.modele.evenement
+bastion.modele.generation
+bastion.modele.grille
+bastion.modele.partie
+bastion.modele.plateau
+bastion.vue
+bastion.vue.animation
