@@ -112,7 +112,7 @@ Le code est découpé en paquets. Le \textbf{modèle} (\texttt{bastion.modele}) 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[height=9.0cm,keepaspectratio]{diagrammes/architecture.png}
+    \includegraphics[height=7.2cm,keepaspectratio]{diagrammes/architecture.png}
     \caption{Les paquets et leurs dépendances (relevées dans les imports du code)}
 \end{figure}
 
@@ -153,13 +153,8 @@ Le modèle sépare systématiquement la \textbf{lecture} de la \textbf{modificat
 \subsection{Pattern Command : les Actions (\texttt{Action})}
 \textbf{Problématique :} à chaque tour, un robot, un joueur humain ou la console choisit une action parmi des actions très différentes, qui doivent toutes être vérifiées puis appliquées de la même façon.
 
-\textbf{Solution mise en œuvre :} chaque action est un objet qui implémente l'interface \texttt{Action} (\texttt{Deplacer}, \texttt{Tirer}, \texttt{PoserEngin}, \texttt{ActiverBouclier}, \texttt{Passer}). Elle sait dire si elle est permise (\texttt{estPermise(plateau, acteur)}, qui ne fait que lire le plateau), s'exécuter (\texttt{executer(contexte, acteur)}, qui passe par le \texttt{ContexteAction}) et expliquer un refus (\texttt{raisonRefus}, par exemple « Alice n'a plus de tirs »). \texttt{Partie.jouer(action)} vérifie la règle puis l'applique ; \texttt{CatalogueActions} énumère les coups permis d'un combattant pour les robots. Ajouter une action ne demande pas de modifier la \texttt{Partie}.
+\textbf{Solution mise en œuvre :} chaque action est un objet qui implémente l'interface \texttt{Action} (\texttt{Deplacer}, \texttt{Tirer}, \texttt{PoserEngin}, \texttt{ActiverBouclier}, \texttt{Passer}). Elle sait dire si elle est permise (\texttt{estPermise(plateau, acteur)}, qui ne fait que lire le plateau), s'exécuter (\texttt{executer(contexte, acteur)}, qui passe par le \texttt{ContexteAction}) et expliquer un refus (\texttt{raisonRefus}, par exemple « Alice n'a plus de tirs »). \texttt{Partie.jouer(action)} vérifie la règle puis l'applique ; \texttt{CatalogueActions} énumère les coups permis d'un combattant pour les robots. Ajouter une action ne demande pas de modifier la \texttt{Partie}. Diagramme en annexe (figure~\ref{fig-command}).
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth,keepaspectratio]{diagrammes/pattern-command.png}
-    \caption{Pattern Command : les actions des combattants}
-\end{figure}
 
 \subsection{Pattern Observer : un Modèle Écoutable, en Deux Étages}
 \textbf{Problématique :} la fenêtre de l'arbitre, les fenêtres des joueurs, le tableau des combattants et la console doivent réagir à chaque changement, sans que le modèle ne dépende de Swing.
@@ -181,13 +176,8 @@ Chaque étage est l'Observer classique (un sujet, une liste d'observateurs, une 
 \subsection{Pattern Factory Method : les Types de Combattants (\texttt{FabriqueCombattant})}
 \textbf{Problématique :} le sujet propose plusieurs types de combattants, « certains avec beaucoup d'énergie mais peu d'armes ».
 
-\textbf{Solution mise en œuvre :} nous combinons \textbf{Factory Method} et \textbf{Template Method}. La méthode publique \texttt{recruter} de la classe abstraite \texttt{FabriqueCombattant} vérifie le nom et la position, puis appelle \texttt{creerCombattant}, redéfinie dans chaque sous-classe, et contrôle que le combattant produit a bien l'identifiant demandé. Le type est décrit par un \texttt{ProfilCombattant} (énergie et munitions). \texttt{Main} recrute les robots à tour de rôle avec les quatre fabriques ; le joueur humain choisit la sienne au lancement. Ajouter un type revient à écrire une nouvelle sous-classe.
+\textbf{Solution mise en œuvre :} nous combinons \textbf{Factory Method} et \textbf{Template Method}. La méthode publique \texttt{recruter} de la classe abstraite \texttt{FabriqueCombattant} vérifie le nom et la position, puis appelle \texttt{creerCombattant}, redéfinie dans chaque sous-classe, et contrôle que le combattant produit a bien l'identifiant demandé. Le type est décrit par un \texttt{ProfilCombattant} (énergie et munitions). \texttt{Main} recrute les robots à tour de rôle avec les quatre fabriques ; le joueur humain choisit la sienne au lancement. Ajouter un type revient à écrire une nouvelle sous-classe. Diagramme en annexe (figure~\ref{fig-fabrique}).
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth,keepaspectratio]{diagrammes/pattern-fabrique.png}
-    \caption{Pattern Factory Method : une fabrique par type de combattant}
-\end{figure}
 
 Les quatre types portent des noms de rôles militaires, choisis pour que le joueur devine leur style de jeu :
 \begin{itemize}[noitemsep]
@@ -218,21 +208,10 @@ Le patron \textbf{Strategy} est exploité à trois niveaux :
     \item \textbf{Remplissage de la grille (\texttt{GridGenerator})} : murs, pastilles et positions de départ (\texttt{GenerateurAleatoire}, section~\ref{generation}).
     \item \textbf{Comportement des robots (\texttt{StrategieRobot})} : quatre stratégies comparables dans un tournoi (section~\ref{robots}).
 \end{enumerate}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[height=9.8cm,keepaspectratio]{diagrammes/pattern-strategy.png}
-    \caption{Les trois familles de stratégies}
-\end{figure}
+Le diagramme des trois familles est en annexe (figure~\ref{fig-strategy}).
 
 \subsection{Pattern Adapter : le Tableau Swing (\texttt{ModeleTableauCombattants})}
-La fenêtre de l'arbitre affiche la liste des combattants (énergie, munitions, état, type) dans un composant Swing \texttt{JTable}. \texttt{ModeleTableauCombattants} étend \texttt{AbstractTableModel} et implémente \texttt{EcouteurPartie} : il adapte l'interface \texttt{Plateau} à celle qu'attend Swing, sans recopier les données. Chaque appel à \texttt{getValueAt} lit directement le combattant concerné, et chaque événement de la partie déclenche \texttt{fireTableDataChanged()}.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[height=6.8cm,keepaspectratio]{diagrammes/pattern-adapter.png}
-    \caption{Pattern Adapter : la partie présentée à un JTable}
-\end{figure}
+La fenêtre de l'arbitre affiche la liste des combattants (énergie, munitions, état, type) dans un composant Swing \texttt{JTable}. \texttt{ModeleTableauCombattants} étend \texttt{AbstractTableModel} et implémente \texttt{EcouteurPartie} : il adapte l'interface \texttt{Plateau} à celle qu'attend Swing, sans recopier les données. Chaque appel à \texttt{getValueAt} lit directement le combattant concerné, et chaque événement de la partie déclenche \texttt{fireTableDataChanged()}. Son diagramme est en annexe (figure~\ref{fig-adapter}).
 
 % ==============================================================================
 % 3. PRINCIPES DES ALGORITHMES CLÉS
@@ -417,6 +396,30 @@ Les réglages se changent dans \texttt{dist/bastion.properties} (par exemple \te
 
 % ------------------------------------------------------------------------------
 \begin{landscape}
+\subsection{Diagrammes des Patrons Command, Factory Method, Strategy et Adapter}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth,keepaspectratio]{diagrammes/pattern-command.png}
+    \caption{Pattern Command : les actions des combattants}\label{fig-command}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,keepaspectratio]{diagrammes/pattern-fabrique.png}
+    \caption{Pattern Factory Method : une fabrique par type de combattant}\label{fig-fabrique}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=9.8cm,keepaspectratio]{diagrammes/pattern-strategy.png}
+    \caption{Pattern Strategy : les trois familles de stratégies}\label{fig-strategy}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=6.8cm,keepaspectratio]{diagrammes/pattern-adapter.png}
+    \caption{Pattern Adapter : la partie présentée à un JTable}\label{fig-adapter}
+\end{figure}
+
 \subsection{Diagramme de Séquence d'un Tour de Jeu}
 Un clic sur « Suivant » : le robot décide à travers son proxy, la partie vérifie puis exécute l'action, prévient la vue, puis passe la main au combattant suivant.
 \begin{figure}[H]
