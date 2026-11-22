@@ -17,8 +17,3 @@ Thumbs.db
 
 # Métadonnées Windows créées en copiant des fichiers vers WSL
 *:Zone.Identifier
-
-# Générés par "mvn -P livraison package" (seul livraison/rapport/ est versionné)
-livraison/doc/
-livraison/src/
-livraison/dist/
