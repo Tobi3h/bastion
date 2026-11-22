@@ -13,7 +13,7 @@ import bastion.modele.grille.Position;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** US06 et US08 réunies : marcher sur une mine la fait exploser. */
+/** Déplacement et mines réunis : marcher sur une mine la fait exploser. */
 class PartieDeplacementSurEnginTest {
 
     @Test

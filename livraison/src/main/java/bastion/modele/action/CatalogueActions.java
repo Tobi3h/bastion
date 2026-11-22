@@ -10,10 +10,9 @@ import java.util.List;
 /**
  * La liste des coups qu'un combattant peut jouer, vue depuis un plateau donné.
  *
- * <p>Les robots y choisissent leur coup, et l'interface pourra s'en servir pour proposer les
- * coups possibles à un joueur humain.
+ * <p>Les robots y choisissent leur coup.
  *
- * <p>Chaque action (US06 à US09) est déclarée dans {@link #actionsPermises} : on y crée
+ * <p>Chaque action est déclarée dans {@link #actionsPermises} : on y crée
  * toutes ses variantes (chaque direction, chaque case cible…), et seules celles qui sont
  * permises sont gardées.
  */

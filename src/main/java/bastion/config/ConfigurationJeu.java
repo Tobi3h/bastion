@@ -1,7 +1,7 @@
 package bastion.config;
 
 /**
- * US03 : Stocke les paramètres immuables d'une partie de Bastion.
+ * Stocke les paramètres immuables d'une partie de Bastion.
  */
 public class ConfigurationJeu {
 
@@ -21,7 +21,7 @@ public class ConfigurationJeu {
     public static final int TIRS_INITIAUX_DEFAUT = 5;
     /** Nombre de joueurs par défaut. */
     public static final int NOMBRE_JOUEURS_DEFAUT = 4;
-    /** Nombre minimal de joueurs (le sujet : « entre 2 et n joueurs »). */
+    /** Nombre minimal de joueurs. */
     public static final int JOUEURS_MIN = 2;
 
     private final int largeurGrille;
@@ -40,7 +40,7 @@ public class ConfigurationJeu {
     private final int tirsInitiaux;
     /** Fixé à la création (voir {@link #avecNombreJoueurs(int)}), jamais modifié ensuite. */
     private int nombreJoueurs = NOMBRE_JOUEURS_DEFAUT;
-    /** US19 : vrai si l'ordre de passage est tiré au hasard à chaque tour (fixé à la création). */
+    /** Vrai si l'ordre de passage est tiré au hasard à chaque tour (fixé à la création). */
     private boolean ordreAleatoire;
 
     /**
@@ -109,7 +109,7 @@ public class ConfigurationJeu {
     /**
      * La même configuration avec un autre nombre de joueurs.
      *
-     * @param nombre le nombre de joueurs, au moins {@link #JOUEURS_MIN} (le sujet : « entre 2 et n »)
+     * @param nombre le nombre de joueurs, au moins {@link #JOUEURS_MIN}
      * @return une nouvelle configuration
      * @throws IllegalArgumentException s'il y a moins de deux joueurs
      */
@@ -123,7 +123,7 @@ public class ConfigurationJeu {
     }
 
     /**
-     * La même configuration, avec un ordre de passage fixe ou tiré au hasard à chaque tour (US19).
+     * La même configuration, avec un ordre de passage fixe ou tiré au hasard à chaque tour.
      *
      * @param aleatoire vrai pour un ordre tiré au hasard à chaque tour
      * @return une nouvelle configuration
@@ -162,7 +162,7 @@ public class ConfigurationJeu {
     }
 
     /**
-     * Crée une configuration contenant les constantes par défaut du sujet.
+     * Crée une configuration contenant les valeurs par défaut.
      *
      * @return configuration de base
      */

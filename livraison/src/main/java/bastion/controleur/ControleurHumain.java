@@ -10,7 +10,7 @@ import java.util.Optional;
 import javax.swing.Timer;
 
 /**
- * Contrôleur du joueur humain (US24).
+ * Contrôleur du joueur humain.
  *
  * <p>Il ne laisse jouer l'humain que quand c'est son tour et que le coup est permis, confie le coup
  * au {@link HumanPilot}, puis fait jouer les robots un par un (avec un petit délai, pour qu'on

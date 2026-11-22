@@ -17,7 +17,7 @@ import java.util.Objects;
 import java.util.Random;
 
 /**
- * Le Tacticien (US20) : un robot qui donne une note à chaque coup permis et joue le meilleur.
+ * Le Tacticien : un robot qui donne une note à chaque coup permis et joue le meilleur.
  *
  * <pre>
  *   note = dégâts infligés + bonus d'élimination + énergie gagnée

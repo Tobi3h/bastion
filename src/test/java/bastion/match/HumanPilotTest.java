@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
-/** Tests du pilote humain (US24) : la partie attend son choix. */
+/** Tests du pilote humain : la partie attend son choix. */
 class HumanPilotTest {
 
     private static Partie partie(int tirsAlice) {

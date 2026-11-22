@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.Random;
 
 /**
- * Le Chasseur (US20) : un robot agressif à règles de priorité. La première règle qui s'applique
+ * Le Chasseur : un robot agressif à règles de priorité. La première règle qui s'applique
  * donne le coup :
  * <ol>
  *     <li>un adversaire sans bouclier est dans la ligne de mire : tirer ;</li>

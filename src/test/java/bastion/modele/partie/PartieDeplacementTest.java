@@ -21,7 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests d'intégration validant le déplacement des combattants dans une partie (US06).
+ * Tests d'intégration validant le déplacement des combattants dans une partie.
  */
 class PartieDeplacementTest {
 

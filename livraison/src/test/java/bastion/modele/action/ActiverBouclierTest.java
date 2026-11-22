@@ -13,7 +13,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests unitaires de la commande ActiverBouclier (US09, pattern Command).
+ * Tests unitaires de la commande ActiverBouclier (pattern Command).
  */
 class ActiverBouclierTest {
 

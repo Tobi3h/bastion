@@ -16,7 +16,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests unitaires de la commande Deplacer (US06, pattern Command).
+ * Tests unitaires de la commande Deplacer (pattern Command).
  */
 class DeplacerTest {
 

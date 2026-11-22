@@ -12,13 +12,13 @@ import javax.swing.UIManager;
 
 /**
  * Thème graphique unique de l'application : toutes les couleurs et polices sont ici, pour que
- * toutes les fenêtres aient le même style (US27).
+ * toutes les fenêtres aient le même style.
  */
 public final class Theme {
 
     /** La police de toute l'interface (une seule famille, en normal et en gras). */
     private static final Font POLICE = chargerPolice();
-    /** La version grasse, dans son propre fichier : Java ne sait pas lire la graisse d'une police variable. */
+    /** Version grasse, dans son propre fichier (Java ne lit pas la graisse d'une police variable). */
     private static final Font POLICE_GRASSE = chargerPolice("/bastion/polices/Ubuntu-Bold.ttf");
 
     /** Fond des fenêtres. */
@@ -67,7 +67,7 @@ public final class Theme {
     private static final Color[] JOUEURS = {
         new Color(0x4CC9F0), new Color(0x80ED99), new Color(0xFFB703),
         new Color(0xFF5D8F), new Color(0xB388FF), new Color(0x2EC4B6),
-        // joueurs 6 à 12 : teintes choisies pour rester distinctes des premières sur le fond sombre
+        // couleurs supplémentaires, distinctes sur le fond sombre
         new Color(0xF8F9FA), new Color(0x3A6FF7), new Color(0xD9ED4C), new Color(0xC1121F),
         new Color(0xA47148), new Color(0x9D4EDD), new Color(0x00B4D8),
     };
@@ -86,8 +86,7 @@ public final class Theme {
         if (identifiant >= 0 && identifiant < JOUEURS.length) {
             return JOUEURS[identifiant];
         }
-        // au-delà de la palette : une teinte nouvelle par joueur ; on avance sur le cercle des couleurs d'un
-        // pas égal au nombre d'or, ce qui écarte au mieux les teintes successives
+        // au-delà de la palette : teintes espacées par le nombre d'or, bien distinctes
         float teinte = (float) ((identifiant * 0.618_033_988_75) % 1.0);
         return Color.getHSBColor(teinte, 0.55f, 0.95f);
     }
@@ -112,7 +111,7 @@ public final class Theme {
      * @return la police
      */
     public static Font police(int style, float taille) {
-        // le gras vient d'un vrai fichier de police grasse : un gras simulé par Java est flou aux petites tailles
+        // vraie police grasse : le gras simulé par Java est flou
         Font base = (style & Font.BOLD) != 0 ? POLICE_GRASSE : POLICE;
         return base.deriveFont(style, taille);
     }

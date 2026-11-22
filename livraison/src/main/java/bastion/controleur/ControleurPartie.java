@@ -7,13 +7,13 @@ import bastion.modele.plateau.Plateau;
 import java.util.Objects;
 
 /**
- * Contrôleur de la partie (US15) : il reçoit les demandes de l'interface (« Suivant ») et fait jouer
+ * Contrôleur de la partie : il reçoit les demandes de l'interface (« Suivant ») et fait jouer
  * le combattant dont c'est le tour.
  *
- * <p>Il ne sait pas <em>comment</em> un coup est choisi : ce travail revient au match et aux robots
- * (US14). On lui donne donc un {@link Runnable} « joue un coup » : pour une vraie partie, c'est
- * {@code match::etape}, voir {@link #pour(Match)}. La vue, elle, n'appelle jamais le modèle directement pour
- * jouer : tout passe par ici. Et elle se redessine grâce aux événements, pas grâce à ce contrôleur.
+ * <p>Il ne sait pas <em>comment</em> un coup est choisi : ce travail revient au match et aux robots.
+ * On lui donne donc un {@link Runnable} « joue un coup » : pour une vraie partie, c'est
+ * {@code match::etape}, voir {@link #pour(Match)}. La vue ne fait jamais jouer le modèle directement :
+ * elle passe par ce contrôleur, et se redessine grâce aux événements.
  */
 public final class ControleurPartie {
 
@@ -34,7 +34,7 @@ public final class ControleurPartie {
 
     /**
      * Contrôleur d'une vraie partie : « Suivant » fait jouer le combattant courant par son pilote
-     * (robot ou, plus tard, humain), via le {@link Match}.
+     * (robot ou humain), via le {@link Match}.
      *
      * @param match le match, dont la partie est déjà démarrée
      * @return un contrôleur branché sur ce match
@@ -44,8 +44,8 @@ public final class ControleurPartie {
     }
 
     /**
-     * Contrôleur provisoire : chaque combattant se contente d'attendre. Utile pour tester l'interface
-     * tant que les robots (US14) ne sont pas fusionnés.
+     * Contrôleur où chaque combattant se contente d'attendre. Utile pour tester l'interface sans
+     * faire intervenir les robots.
      *
      * @param partie la partie, déjà démarrée
      * @return un contrôleur qui fait passer le combattant courant

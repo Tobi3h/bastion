@@ -17,7 +17,7 @@ import bastion.modele.plateau.Plateau;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests de US13 : chaque joueur n'a qu'une vue partielle de la partie (Proxy).
+ * Tests du proxy : chaque joueur n'a qu'une vue partielle de la partie (Proxy).
  *
  * <p>Scénario : le joueur 1 pose une mine cachée, le joueur 2 pose une bombe publique.
  * Le joueur 1 voit les deux engins, le joueur 2 ne voit que la bombe.

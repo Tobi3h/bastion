@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
-/** Tests du contrôleur (US15). */
+/** Tests du contrôleur. */
 class ControleurPartieTest {
 
     @Test

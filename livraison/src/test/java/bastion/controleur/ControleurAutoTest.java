@@ -8,7 +8,7 @@ import bastion.modele.partie.Partie;
 import bastion.vue.PartieDeTest;
 import org.junit.jupiter.api.Test;
 
-/** Tests du mode automatique (US22), sans attendre le vrai minuteur : on appelle tic() à la main. */
+/** Tests du mode automatique, sans attendre le vrai minuteur : on appelle tic() à la main. */
 class ControleurAutoTest {
 
     @Test

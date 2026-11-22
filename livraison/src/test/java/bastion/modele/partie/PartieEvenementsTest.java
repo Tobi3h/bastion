@@ -26,7 +26,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests des événements émis par {@link Partie} (US11) : chaque changement prévient les écouteurs.
+ * Tests des événements émis par {@link Partie} : chaque changement prévient les écouteurs.
  */
 class PartieEvenementsTest {
 

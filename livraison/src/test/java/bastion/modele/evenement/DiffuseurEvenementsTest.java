@@ -10,7 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests du mécanisme Observer de US11.
+ * Tests du mécanisme Observer.
  *
  * <p>Ces tests vérifient que le diffuseur prévient correctement les écouteurs
  * lorsqu'un événement survient dans la partie.

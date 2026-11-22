@@ -8,7 +8,7 @@ import bastion.modele.plateau.Plateau;
 /**
  * Les opérations que les actions ont le droit de demander au moteur (le « récepteur » du pattern Command).
  *
- * <p>La partie l'implémente. Chaque opération applique la règle du sujet et retire
+ * <p>La partie l'implémente. Chaque opération applique la règle du jeu et retire
  * son coût en énergie. Cette interface évite que le package action dépende du moteur.
  */
 public interface ContexteAction extends Plateau {

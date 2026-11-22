@@ -16,7 +16,7 @@ import java.util.Map;
 
 /**
  * Dessine les effets en cours (tirs, explosions, nombres flottants...). Uniquement du dessin :
- * aucune règle du jeu ici (US27).
+ * aucune règle du jeu ici.
  */
 final class RenduEffets {
 

@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Outils d'analyse partagés par les robots (US20) : distances, lignes de tir, menaces.
+ * Outils d'analyse partagés par les robots : distances, lignes de tir, menaces.
  *
  * <p>Tout est calculé à partir du {@link Plateau} reçu, c'est-à-dire du proxy du robot : il ne
  * raisonne qu'avec ce qu'il a le droit de voir.

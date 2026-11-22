@@ -57,11 +57,11 @@ import javax.swing.SwingUtilities;
  *
  * <p>Usage : {@code java -jar bastion.jar [graine]}. Avec la même graine, on rejoue la même partie.
  *
- * <p>Avec {@code --console}, la partie se joue dans le terminal (US23), sans Swing.
+ * <p>Avec {@code --console}, la partie se joue dans le terminal, sans Swing.
  *
  * <p>Avec {@code --tournoi [parties] [strategies]}, les robots s'affrontent sur de nombreuses
- * parties sans affichage et le programme donne le taux de victoire de chaque stratégie
- * (US21), par exemple {@code --tournoi 300 chasseur,tacticien}.
+ * parties sans affichage et le programme donne le taux de victoire de chaque stratégie,
+ * par exemple {@code --tournoi 300 chasseur,tacticien}.
  */
 public final class Main {
 
@@ -80,7 +80,7 @@ public final class Main {
         "India", "Juliett", "Kilo", "Lima", "Mike", "November", "Oscar", "Papa", "Quebec", "Romeo", "Sierra",
         "Tango", "Uniform", "Victor", "Whiskey", "X-ray", "Yankee", "Zulu"};
     private static final int TOURS_MAX = 100;
-    // Remplissage de la grille (US12)
+    // Remplissage de la grille
     /** Part des cases occupées par des murs (12 % : 12 murs sur la grille 10 x 10). */
     private static final int POURCENT_MURS = 12;
     /** Part des cases qui reçoivent une pastille (6 %). */
@@ -126,7 +126,7 @@ public final class Main {
     }
 
     /**
-     * Prépare une partie démarrée où un humain peut prendre la place du premier combattant (US24).
+     * Prépare une partie démarrée où un humain peut prendre la place du premier combattant.
      *
      * @param config la configuration du jeu
      * @param graine la graine du hasard
@@ -179,7 +179,7 @@ public final class Main {
             }
         }
 
-        // Factory Method (US04) : chaque combattant est recruté par la fabrique de son type
+        // Factory Method : chaque combattant est recruté par la fabrique de son type
         List<Combattant> combattants = new ArrayList<>();
         for (int i = 0; i < config.getNombreJoueurs(); i++) {
             String nom = i < NOMS.length ? NOMS[i] : "Joueur " + (i + 1);
@@ -213,14 +213,14 @@ public final class Main {
     }
 
     /**
-     * La fabrique de chaque combattant (US04, Factory Method) : Soldat, Sapeur, Tireur d'élite
+     * La fabrique de chaque combattant (Factory Method) : Soldat, Sapeur, Tireur d'élite
      * puis Colosse, à tour de rôle.
      *
      * @param identifiant l'identifiant du combattant
      * @return la fabrique de son type
      */
     /**
-     * L'ordre de passage (US19) : fixe, ou tiré au hasard à chaque tour selon {@code partie.ordre}.
+     * L'ordre de passage : fixe, ou tiré au hasard à chaque tour selon {@code partie.ordre}.
      * Le hasard de l'ordre vient de la graine de la partie : la même graine rejoue la même partie.
      *
      * @param config les paramètres du jeu
@@ -274,7 +274,7 @@ public final class Main {
     }
 
     /**
-     * La stratégie de chaque robot (US20), à tour de rôle.
+     * La stratégie de chaque robot, à tour de rôle.
      *
      * @param identifiant l'identifiant du combattant
      * @param config      les paramètres du jeu
@@ -292,7 +292,7 @@ public final class Main {
     /**
      * Lance l'application. Sans option : la fenêtre principale (bouton Suivant et mode Auto) et une
      * fenêtre par joueur. Avec {@code --humain} : une seule fenêtre, celle du joueur humain, qui
-     * affronte les robots (US24).
+     * affronte les robots.
      *
      * @param args une graine facultative pour rejouer une partie, et les options {@code --humain}
      *             ou {@code --console}
@@ -330,14 +330,14 @@ public final class Main {
             }
         }
         if (partiesTournoi != null) {
-            // US21 : des parties entre robots sans aucun affichage, pour comparer les stratégies
+            // des parties entre robots sans aucun affichage, pour comparer les stratégies
             System.out.println("Tournoi de " + partiesTournoi + " parties. Graine : " + graine);
             System.out.println(LanceurTournoi.jouer(ChargeurConfiguration.charger(), partiesTournoi,
                     strategiesTournoi, graine).resume());
             return;
         }
         if (modeConsole) {
-            // US23 : la même partie et les mêmes robots, affichés dans le terminal (aucun Swing)
+            // la même partie et les mêmes robots, affichés dans le terminal (aucun Swing)
             System.out.println(messageAccueil(modeHumain) + " Graine : " + graine);
             HumanPilot humain = modeHumain ? new HumanPilot() : null;
             Match match = creerMatch(ChargeurConfiguration.charger(), graine, humain,

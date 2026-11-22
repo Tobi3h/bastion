@@ -4,7 +4,7 @@ import java.util.Objects;
 import javax.swing.Timer;
 
 /**
- * Mode automatique (US22) : joue un coup à intervalle régulier avec un {@link Timer} Swing.
+ * Mode automatique : joue un coup à intervalle régulier avec un {@link Timer} Swing.
  *
  * <p>Le minuteur Swing s'exécute sur le fil de l'interface : pas de fil séparé à gérer, donc pas de
  * problème de concurrence. Le mode s'arrête tout seul à la fin de la partie.

@@ -14,7 +14,7 @@ import java.util.List;
 import javax.swing.JTable;
 import org.junit.jupiter.api.Test;
 
-/** La fenêtre de l'arbitre affiche le tableau Swing branché sur le modèle par l'Adapter (US16). */
+/** La fenêtre de l'arbitre affiche le tableau Swing branché sur le modèle par l'Adapter. */
 class FenetrePrincipaleTest {
 
     private static void chercherTables(Component c, List<JTable> trouvees) {

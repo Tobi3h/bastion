@@ -14,7 +14,7 @@ import java.util.Locale;
 import java.util.Properties;
 
 /**
- * US03 : Lit le fichier bastion.properties et produit une instance de ConfigurationJeu.
+ * Lit le fichier bastion.properties et produit une instance de ConfigurationJeu.
  *
  * <p>On peut changer les réglages sans recompiler : un fichier {@code bastion.properties} posé dans
  * le dossier courant, ou à côté de {@code bastion.jar}, est lu à la place de celui du jar.
@@ -137,7 +137,7 @@ public final class ChargeurConfiguration {
                 .avecOrdreAleatoire(lireOrdreAleatoire(props));
     }
 
-    /** US19 : « partie.ordre » vaut « fixe » (par défaut) ou « aleatoire ». */
+    /** « partie.ordre » vaut « fixe » (par défaut) ou « aleatoire ». */
     private static boolean lireOrdreAleatoire(Properties props) {
         String texte = props.getProperty("partie.ordre");
         if (texte == null) {

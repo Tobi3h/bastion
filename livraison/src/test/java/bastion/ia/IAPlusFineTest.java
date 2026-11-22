@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
-/** Critère d'US20 : une IA plus fine bat l'aléatoire dans plus de 2 parties sur 3 (60 parties). */
+/** Critère retenu : une IA plus fine bat l'aléatoire dans plus de 2 parties sur 3 (60 parties). */
 class IAPlusFineTest {
 
     private static final ConfigurationJeu CONFIG = ConfigurationJeu.creerParDefaut();
