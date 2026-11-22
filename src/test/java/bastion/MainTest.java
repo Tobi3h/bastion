@@ -209,4 +209,40 @@ class MainTest {
         assertTrue(texte.contains("Chasseur"), texte);
         assertTrue(texte.contains("Aleatoire"), texte);
     }
+
+    /** L'ordre de passage des combattants pendant les premiers tours d'un match. */
+    private static List<String> ordreDesCoups(ConfigurationJeu config, long graine) {
+        Match match = Main.creerMatch(config, graine);
+        List<String> ordre = new java.util.ArrayList<>();
+        match.plateau().ajouterEcouteur(e -> {
+            if (e instanceof bastion.modele.evenement.TourDuCombattant t) {
+                ordre.add(t.combattant().nom());
+            }
+        });
+        for (int coup = 0; coup < 24 && !match.estTerminee(); coup++) {
+            match.etape();
+        }
+        return ordre;
+    }
+
+    @Test
+    void enOrdreFixeLesCombattantsJouentToujoursDansLeMemeOrdre() {
+        List<String> ordre = ordreDesCoups(CONFIG, 4);
+
+        assertEquals(List.of("Bravo", "Charlie", "Delta", "Alpha"), ordre.subList(0, 4));
+        assertEquals(ordre.subList(0, 4), ordre.subList(4, 8));
+    }
+
+    @Test
+    void enOrdreAleatoireLOrdreChangeDUnTourALAutreEtResteRejouable() {
+        ConfigurationJeu aleatoire = CONFIG.avecOrdreAleatoire(true);
+        List<String> ordre = ordreDesCoups(aleatoire, 4);
+
+        Set<List<String>> ordresDesTours = new HashSet<>();
+        for (int debut = 0; debut + 4 <= 20; debut += 4) {
+            ordresDesTours.add(ordre.subList(debut, debut + 4));
+        }
+        assertTrue(ordresDesTours.size() > 1, "l'ordre doit varier : " + ordre);
+        assertEquals(ordre, ordreDesCoups(aleatoire, 4), "même graine, même partie");
+    }
 }

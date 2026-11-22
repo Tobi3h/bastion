@@ -1,7 +1,9 @@
 package bastion.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -155,5 +157,25 @@ class ChargeurConfigurationTest {
     void leSujetDitDeDeuxANJoueursSeuleLaGrilleLimite() {
         assertEquals(12, lireTexte("joueurs.nombre=12\n").getNombreJoueurs());
         assertEquals(30, lireTexte("joueurs.nombre=30\ngrille.largeur=12\ngrille.hauteur=10\n").getNombreJoueurs());
+    }
+
+    // ----- US19 : ordre de jeu fixe ou aléatoire -----
+
+    @Test
+    void lOrdreAleatoireSeChoisitDansLeFichier() {
+        assertTrue(lireTexte("partie.ordre=aleatoire\n").isOrdreAleatoire());
+        assertTrue(lireTexte("partie.ordre=Aléatoire\n").isOrdreAleatoire(), "majuscule et accent acceptés");
+    }
+
+    @Test
+    void parDefautOuSiLaValeurEstIncompriseLOrdreEstFixe() {
+        assertFalse(lireTexte("").isOrdreAleatoire());
+        assertFalse(lireTexte("partie.ordre=fixe\n").isOrdreAleatoire());
+        assertFalse(lireTexte("partie.ordre=nimporte\n").isOrdreAleatoire());
+    }
+
+    @Test
+    void changerLeNombreDeJoueursGardeLOrdreChoisi() {
+        assertTrue(lireTexte("partie.ordre=aleatoire\n").avecNombreJoueurs(6).isOrdreAleatoire());
     }
 }

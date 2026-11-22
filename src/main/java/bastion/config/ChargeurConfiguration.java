@@ -2,11 +2,15 @@ package bastion.config;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Properties;
 
 /**
@@ -93,7 +97,7 @@ public final class ChargeurConfiguration {
 
         Properties props = new Properties();
         try {
-            props.load(flux);
+            props.load(new InputStreamReader(flux, StandardCharsets.UTF_8));   // accents du fichier
         } catch (IOException e) {
             System.err.println("[AVERTISSEMENT] Erreur lors de la lecture du flux de configuration : "
                     + e.getMessage());
@@ -129,7 +133,23 @@ public final class ChargeurConfiguration {
 
         return new ConfigurationJeu(largeur, hauteur, toursMax, coutDepl, coutBouclier,
                                     degatsTir, porteeTir, degatsBombe, delaiBombe,
-                                    degatsMine, energie, mines, bombes, tirs).avecNombreJoueurs(joueurs);
+                                    degatsMine, energie, mines, bombes, tirs).avecNombreJoueurs(joueurs)
+                .avecOrdreAleatoire(lireOrdreAleatoire(props));
+    }
+
+    /** US19 : « partie.ordre » vaut « fixe » (par défaut) ou « aleatoire ». */
+    private static boolean lireOrdreAleatoire(Properties props) {
+        String texte = props.getProperty("partie.ordre");
+        if (texte == null) {
+            return false;
+        }
+        String valeur = Normalizer.normalize(texte.trim().toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+        if (!valeur.equals("aleatoire") && !valeur.equals("fixe")) {
+            System.err.println("[AVERTISSEMENT] Configuration : 'partie.ordre' vaut « fixe » ou « aleatoire » ('"
+                    + texte + "'). Utilisation de l'ordre fixe.");
+        }
+        return valeur.equals("aleatoire");
     }
 
     private static int lireEntier(Properties props, String cle, int valeurSecours, int minimum) {

@@ -40,6 +40,8 @@ public class ConfigurationJeu {
     private final int tirsInitiaux;
     /** Fixé à la création (voir {@link #avecNombreJoueurs(int)}), jamais modifié ensuite. */
     private int nombreJoueurs = NOMBRE_JOUEURS_DEFAUT;
+    /** US19 : vrai si l'ordre de passage est tiré au hasard à chaque tour (fixé à la création). */
+    private boolean ordreAleatoire;
 
     /**
      * Initialise une configuration avec les armes et les tours par défaut.
@@ -115,10 +117,38 @@ public class ConfigurationJeu {
         if (nombre < JOUEURS_MIN) {
             throw new IllegalArgumentException("au moins " + JOUEURS_MIN + " joueurs attendus : " + nombre);
         }
+        ConfigurationJeu copie = copie();
+        copie.nombreJoueurs = nombre;
+        return copie;
+    }
+
+    /**
+     * La même configuration, avec un ordre de passage fixe ou tiré au hasard à chaque tour (US19).
+     *
+     * @param aleatoire vrai pour un ordre tiré au hasard à chaque tour
+     * @return une nouvelle configuration
+     */
+    public ConfigurationJeu avecOrdreAleatoire(boolean aleatoire) {
+        ConfigurationJeu copie = copie();
+        copie.ordreAleatoire = aleatoire;
+        return copie;
+    }
+
+    /**
+     * Indique si l'ordre de passage est tiré au hasard à chaque tour.
+     *
+     * @return vrai pour l'ordre aléatoire, faux pour l'ordre fixe
+     */
+    public boolean isOrdreAleatoire() {
+        return ordreAleatoire;
+    }
+
+    private ConfigurationJeu copie() {
         ConfigurationJeu copie = new ConfigurationJeu(largeurGrille, hauteurGrille, nombreToursMax, coutDeplacement,
                 coutBouclier, degatsTir, porteeTir, degatsBombe, delaiBombe, degatsMine, energieInitiale,
                 minesInitiales, bombesInitiales, tirsInitiaux);
-        copie.nombreJoueurs = nombre;
+        copie.nombreJoueurs = nombreJoueurs;
+        copie.ordreAleatoire = ordreAleatoire;
         return copie;
     }
 

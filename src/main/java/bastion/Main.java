@@ -26,9 +26,11 @@ import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.generation.GenerateurAleatoire;
 import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
+import bastion.modele.partie.OrdreAleatoire;
 import bastion.modele.partie.OrdreFixe;
 import bastion.modele.partie.Partie;
 import bastion.modele.partie.ProxyPlateauJoueur;
+import bastion.modele.partie.StrategieOrdre;
 import bastion.vue.BarreAutomatique;
 import bastion.vue.BoutonBastion;
 import bastion.vue.ChoixType;
@@ -188,7 +190,7 @@ public final class Main {
             FabriqueCombattant fabrique = estHumain ? typeHumain : fabriquePour(i + 1);
             combattants.add(fabrique.recruter(i + 1, nom, departs.get(i)));
         }
-        Partie partie = new Partie(grille, combattants, new OrdreFixe(), TOURS_MAX, config);
+        Partie partie = new Partie(grille, combattants, ordrePour(config, hasard), TOURS_MAX, config);
         partie.demarrer();
 
         Map<Integer, Pilote> pilotes = new HashMap<>();
@@ -217,6 +219,18 @@ public final class Main {
      * @param identifiant l'identifiant du combattant
      * @return la fabrique de son type
      */
+    /**
+     * L'ordre de passage (US19) : fixe, ou tiré au hasard à chaque tour selon {@code partie.ordre}.
+     * Le hasard de l'ordre vient de la graine de la partie : la même graine rejoue la même partie.
+     *
+     * @param config les paramètres du jeu
+     * @param hasard le hasard de la partie
+     * @return la stratégie d'ordre
+     */
+    static StrategieOrdre ordrePour(ConfigurationJeu config, Random hasard) {
+        return config.isOrdreAleatoire() ? new OrdreAleatoire(new Random(hasard.nextLong())) : new OrdreFixe();
+    }
+
     static FabriqueCombattant fabriquePour(int identifiant) {
         return TYPES.get((identifiant - 1) % TYPES.size());       // à tour de rôle, comme les stratégies
     }
