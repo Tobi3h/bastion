@@ -3,8 +3,7 @@ package bastion.modele.evenement;
 /**
  * Quelque chose qui vient de se passer dans la partie (déplacement, tir, explosion...).
  * Par défaut un événement est public ; un événement qui révèle un engin caché redéfinit estVisiblePar.
- * <p> chaque story ajoutera ses propres événements
- * (par exemple US06 ajoutera « combattant déplacé »).
+ * <p>Chaque règle du jeu annonce ses propres événements (par exemple « combattant déplacé »).
  */
 public interface Evenement {
     /**

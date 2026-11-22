@@ -21,7 +21,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Tests du pavé du joueur humain (US24) : les flèches déplacent le combattant (US06). */
+/** Tests du pavé du joueur humain : les flèches déplacent le combattant. */
 class PanneauActionsTest {
 
     private CombattantBase alice;

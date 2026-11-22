@@ -36,7 +36,7 @@ import javax.swing.JPanel;
  * <p>Il ne connaît que l'interface en lecture seule {@link Plateau}. On peut donc lui donner la partie
  * réelle (vue de l'arbitre) ou un {@code ProxyPlateauJoueur} (vue d'un joueur) : le dessin est le même,
  * seules les données changent. Il se redessine à chaque changement signalé par le {@link SuiviPartie}
- * (Observer) et joue les animations avec un {@link MoteurAnimation} (US15, US27).
+ * (Observer) et joue les animations avec un {@link MoteurAnimation}.
  */
 public final class PanneauPlateau extends JPanel implements SuiviPartie.Observateur {
 

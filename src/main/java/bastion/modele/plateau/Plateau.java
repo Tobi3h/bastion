@@ -10,8 +10,8 @@ import java.util.Optional;
 /**
  * Tout ce qu'on peut lire d'une partie, sans pouvoir la modifier.
  *
- * <p>Implémentée par la partie réelle (vue complète) et, plus tard, par le proxy
- * d'un joueur (US13), qui cache les engins que ce joueur ne doit pas voir.
+ * <p>Implémentée par la partie réelle (vue complète) et par le proxy
+ * d'un joueur, qui cache les engins que ce joueur ne doit pas voir.
  * Les vues et les robots ne connaissent que cette interface.
  */
 public interface Plateau {

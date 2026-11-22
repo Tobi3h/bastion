@@ -20,8 +20,7 @@ import java.util.Optional;
  * <ul>
  *   <li>{@link #engins()} ne renvoie que les engins visibles par ce joueur ;</li>
  *   <li>les écouteurs de ce proxy ne reçoivent que les événements que ce joueur peut connaître
- *       (voir {@link Evenement#estVisiblePar(int)}). Cacher une mine dans la liste des engins ne
- *       servirait à rien si une notification « mine posée en (3,4) » la révélait ensuite.</li>
+ *       (voir {@link Evenement#estVisiblePar(int)}), sinon une notification révélerait la mine cachée.</li>
  * </ul>
  * Tout le reste (murs, combattants, tour, vainqueur...) est public et simplement délégué.
  */

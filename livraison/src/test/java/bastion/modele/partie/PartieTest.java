@@ -31,7 +31,7 @@ class PartieTest {
 
     /**
      * Faux combattant : on peut changer son énergie ou le « tuer » pour simuler ce que
-     * feront les actions des autres stories (tir, bombe…).
+     * font les tirs et les explosions, sans dépendre de ces actions.
      */
     private static final class CombattantTest implements Combattant {
         private final int identifiant;
@@ -305,7 +305,7 @@ class PartieTest {
         assertSame(partie, contextesRecus.get(0));
     }
 
-    // ----- élimination (US10) -----
+    // ----- élimination -----
 
     @Test
     void unCombattantSansEnergieEstSauteDansLOrdre() {
@@ -348,7 +348,7 @@ class PartieTest {
         assertTrue(partie.combattantEn(new Position(0, 4)).isEmpty());
     }
 
-    // ----- victoire (US10) -----
+    // ----- victoire -----
 
     @Test
     void laPartieNEstPasTermineeTantQuIlResteDesAdversaires() {
@@ -406,7 +406,7 @@ class PartieTest {
         assertEquals(Optional.of(ada), partie.vainqueur());
     }
 
-    // ----- limite de tours (US10) -----
+    // ----- limite de tours -----
 
     @Test
     void laLimiteDeToursDoitEtreAuMoinsUn() {

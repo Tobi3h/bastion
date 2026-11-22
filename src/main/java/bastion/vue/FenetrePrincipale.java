@@ -19,7 +19,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 
 /**
- * Fenêtre principale (US15, US27) : bandeau d'état, plateau animé, cartes des combattants, journal
+ * Fenêtre principale : bandeau d'état, plateau animé, cartes des combattants, journal
  * et bouton « Suivant ».
  *
  * <p>Le bouton appelle le {@link ControleurPartie}. La fenêtre ne se redessine pas à la main : tous ses
@@ -66,7 +66,7 @@ public final class FenetrePrincipale extends JFrame {
         lateral.setOpaque(false);
         lateral.add(TableauCombattants.defilant(suivi), BorderLayout.NORTH);
         lateral.add(new JournalEvenements(suivi), BorderLayout.CENTER);
-        // Adapter (US16) : le JTable de Swing lit le plateau à travers ModeleTableauCombattants
+        // Adapter : le JTable de Swing lit le plateau à travers ModeleTableauCombattants
         lateral.add(tableauAdapte(plateau), BorderLayout.SOUTH);
 
         JPanel centre = new JPanel(new BorderLayout(14, 0));
@@ -106,7 +106,7 @@ public final class FenetrePrincipale extends JFrame {
     public AbstractButton proposerVuesJoueurs(List<? extends Window> fenetres) {
         List<Window> vues = List.copyOf(fenetres);
         for (Window vue : vues) {
-            if (vue instanceof JFrame cadre) {          // la croix cache la vue : le bouton pourra la rouvrir
+            if (vue instanceof JFrame cadre) {          // la croix cache la vue : le bouton la rouvre
                 cadre.setDefaultCloseOperation(HIDE_ON_CLOSE);
             }
         }
@@ -124,7 +124,7 @@ public final class FenetrePrincipale extends JFrame {
     }
 
     /**
-     * Ajoute un composant (par exemple la barre du mode automatique, US22) sous le bouton « Suivant ».
+     * Ajoute un composant (par exemple la barre du mode automatique) sous le bouton « Suivant ».
      *
      * @param composant le composant à ajouter
      */

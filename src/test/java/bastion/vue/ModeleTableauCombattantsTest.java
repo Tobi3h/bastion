@@ -19,7 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests unitaires validant l'adaptateur TableModel pour JTable (US16).
+ * Tests unitaires validant l'adaptateur TableModel pour JTable.
  */
 class ModeleTableauCombattantsTest {
 

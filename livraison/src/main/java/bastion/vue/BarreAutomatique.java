@@ -7,7 +7,7 @@ import javax.swing.JPanel;
 import javax.swing.JSlider;
 
 /**
- * Barre du mode automatique (US22) : un bouton « Auto / Pause » et un curseur de vitesse.
+ * Barre du mode automatique : un bouton « Auto / Pause » et un curseur de vitesse.
  */
 public final class BarreAutomatique extends JPanel {
 

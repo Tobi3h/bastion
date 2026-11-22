@@ -10,7 +10,7 @@ import bastion.modele.grille.Position;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests unitaires validant le patron Factory Method et les types de combattants (US04).
+ * Tests unitaires validant le patron Factory Method et les types de combattants.
  */
 class FabriqueCombattantTest {
 

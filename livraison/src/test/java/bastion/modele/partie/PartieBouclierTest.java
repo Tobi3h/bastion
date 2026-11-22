@@ -20,7 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests d'intégration validant le cycle de vie du bouclier protecteur (US09).
+ * Tests d'intégration validant le cycle de vie du bouclier protecteur.
  */
 class PartieBouclierTest {
 

@@ -11,7 +11,7 @@ import javax.swing.table.AbstractTableModel;
 
 /**
  * Adaptateur entre le modèle du jeu ({@link Plateau}) et un composant Swing {@link JTable}
- * (patrons Adapter et Observer, US16).
+ * (patrons Adapter et Observer).
  *
  * <p>Cette classe présente les combattants sous forme d'un tableau sans dupliquer
  * les données métier. Elle s'abonne aux événements de la partie pour notifier automatiquement la

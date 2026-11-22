@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * Programme en ligne de commande permettant de comparer les stratégies de robots sur un grand
- * nombre de parties (US21).
+ * nombre de parties.
  *
  * <p>Usage : {@code java -jar bastion.jar --tournoi [nbParties] [strategies] [graine]}, par exemple
  * {@code --tournoi 300 chasseur,tacticien}. Sans liste, les quatre stratégies s'affrontent.

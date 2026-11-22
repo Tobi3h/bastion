@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Une mine ou une bombe vient d'exploser (US11). Une explosion se voit de tous.
+ * Une mine ou une bombe vient d'exploser. Une explosion se voit de tous.
  *
  * @param engin   l'engin qui a explosé
  * @param zone    les cases soufflées (la case seule pour une mine, plus les 8 voisines pour une bombe)

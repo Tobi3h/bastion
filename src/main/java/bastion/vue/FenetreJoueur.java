@@ -11,7 +11,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 /**
- * Fenêtre d'un joueur (US17) : le même dessin que la fenêtre principale, mais construit sur un
+ * Fenêtre d'un joueur : le même dessin que la fenêtre principale, mais construit sur un
  * {@link ProxyPlateauJoueur}. Les mines des adversaires n'y apparaissent donc jamais, ni dans le
  * dessin, ni dans le journal.
  */
@@ -73,7 +73,7 @@ public final class FenetreJoueur extends JFrame {
     }
 
     /**
-     * Le panneau de dessin (pour y brancher des clics ou une surbrillance, US24).
+     * Le panneau de dessin (pour y brancher des clics ou une surbrillance).
      *
      * @return le panneau
      */
@@ -91,7 +91,7 @@ public final class FenetreJoueur extends JFrame {
     }
 
     /**
-     * Ajoute un composant sous le plateau (par exemple les commandes du joueur humain, US24).
+     * Ajoute un composant sous le plateau (par exemple les commandes du joueur humain).
      *
      * @param composant le composant à ajouter
      */

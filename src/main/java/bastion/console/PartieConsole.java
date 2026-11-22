@@ -37,7 +37,7 @@ import java.util.Optional;
 import java.util.Scanner;
 
 /**
- * Le mode console (US23) : <b>la même partie et les mêmes robots</b> que la fenêtre, affichés en
+ * Le mode console : <b>la même partie et les mêmes robots</b> que la fenêtre, affichés en
  * texte. C'est la preuve que le modèle ne dépend pas de Swing.
  *
  * <p>Sans humain, on fait avancer les robots (s = coup suivant, t = tour, f = fin). Avec un humain,

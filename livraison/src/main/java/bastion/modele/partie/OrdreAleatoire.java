@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Random;
 
 /**
- * Ordre de passage aléatoire (US19, pattern Strategy).
+ * Ordre de passage aléatoire (pattern Strategy).
  *
  * <p>À chaque tour, l'ordre des combattants vivants est tiré au sort grâce à une permutation
  * pseudo-aléatoire ({@link Collections#shuffle}). Une graine peut être fournie pour rendre

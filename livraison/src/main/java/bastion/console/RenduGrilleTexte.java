@@ -7,7 +7,7 @@ import bastion.modele.plateau.Plateau;
 import java.util.Optional;
 
 /**
- * Générateur de rendu textuel (ASCII) pour afficher la grille et les combattants dans la console (US23).
+ * Générateur de rendu textuel (ASCII) pour afficher la grille et les combattants dans la console.
  */
 public final class RenduGrilleTexte {
 

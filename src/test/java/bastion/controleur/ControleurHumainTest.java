@@ -20,7 +20,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Tests du contrôleur humain (US24), sans attendre le minuteur des robots. */
+/** Tests du contrôleur humain, sans attendre le minuteur des robots. */
 class ControleurHumainTest {
 
     private Partie partie;

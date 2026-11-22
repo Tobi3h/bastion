@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test de la règle de visibilité par défaut d'un événement (utilisée par le proxy, US13).
+ * Test de la règle de visibilité par défaut d'un événement (utilisée par le proxy).
  */
 class EvenementVisibiliteTest {
 

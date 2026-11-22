@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Tests unitaires validant le chargement des réglages (US03).
+ * Tests unitaires validant le chargement des réglages.
  */
 class ChargeurConfigurationTest {
 
@@ -159,7 +159,7 @@ class ChargeurConfigurationTest {
         assertEquals(30, lireTexte("joueurs.nombre=30\ngrille.largeur=12\ngrille.hauteur=10\n").getNombreJoueurs());
     }
 
-    // ----- US19 : ordre de jeu fixe ou aléatoire -----
+    // ----- ordre de jeu fixe ou aléatoire -----
 
     @Test
     void lOrdreAleatoireSeChoisitDansLeFichier() {

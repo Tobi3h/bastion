@@ -30,7 +30,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /**
- * Le mode console (US23) : la même partie et les mêmes robots que la fenêtre, une autre vue.
+ * Le mode console : la même partie et les mêmes robots que la fenêtre, une autre vue.
  * Preuve que le modèle ne dépend pas de Swing.
  */
 class PartieConsoleTest {

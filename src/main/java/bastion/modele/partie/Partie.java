@@ -212,7 +212,7 @@ public final class Partie implements ContexteAction {
                     notifier(new BouclierExpire(modifiable));
                 }
             } catch (IllegalStateException | IllegalArgumentException ignored) {
-                // Combattant non modifiable (cas de tests unitaires avec mocks simples)
+                // combattant en lecture seule : aucun bouclier à retirer
             }
         });
     }
@@ -408,7 +408,7 @@ public final class Partie implements ContexteAction {
             combattant.soignerEnergie(soin);
             notifier(new PastilleRamassee(combattant, cible, soin));
         }
-        declencherEnginSous(combattant);          // US08 : une mine ou une bombe sous ses pieds explose
+        declencherEnginSous(combattant);          // une mine ou une bombe sous ses pieds explose
     }
 
     @Override
@@ -421,14 +421,14 @@ public final class Partie implements ContexteAction {
                 LigneDeTir.trajectoire(grille, tireur.position(), horizontal, configuration.getPorteeTir()),
                 List.copyOf(touches)));
         for (Combattant cible : touches) {
-            // Le bouclier (US09) protège des tirs
+            // Le bouclier protège des tirs
             if (!cible.aBouclier()) {
                 toucher(cible, configuration.getDegatsTir());
             }
         }
     }
 
-    /** Retire des dégâts à un combattant et l'annonce (US11). */
+    /** Retire des dégâts à un combattant et l'annonce. */
     private void toucher(Combattant cible, int degats) {
         cible.retirerEnergie(degats);
         notifier(new CombattantTouche(cible, degats));
@@ -459,7 +459,7 @@ public final class Partie implements ContexteAction {
     /**
      * Fait exploser l'engin qui se trouve sous un combattant, s'il y en a un.
      *
-     * <p>À appeler par le déplacement (US06) chaque fois qu'un combattant arrive sur une case.
+     * <p>À appeler par le déplacement chaque fois qu'un combattant arrive sur une case.
      *
      * @param victime le combattant qui vient d'arriver sur sa case
      */

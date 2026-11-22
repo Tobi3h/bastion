@@ -26,12 +26,11 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 
 /**
- * Commandes du joueur humain (US24) : boutons et clavier. Seules les actions légales sont actives.
+ * Commandes du joueur humain : boutons et clavier. Seules les actions légales sont actives.
  *
  * <p>Clavier : H tir horizontal, V tir vertical, M mine, B bombe, C engin caché ou visible, Espace
  * attendre, flèches pour choisir la case d'un engin (ou clic sur une case en surbrillance), Échap pour
- * annuler. Le déplacement (US06) n'existe pas encore dans le moteur : les flèches sans engin à poser
- * n'ont donc pas d'effet pour l'instant.
+ * annuler. Sans engin à poser, les flèches déplacent le combattant.
  */
 public final class PanneauActions extends JPanel {
 
@@ -148,7 +147,7 @@ public final class PanneauActions extends JPanel {
             jouer(new PoserEngin(cible, mode == Mode.BOMBE, !cache));
             return;
         }
-        // sans engin à poser, un clic sur une case voisine y déplace le combattant (US06)
+        // sans engin à poser, un clic sur une case voisine y déplace le combattant
         Optional<EtatCombattant> moi = controleur.moi();
         for (Direction d : Direction.values()) {
             if (moi.isPresent() && moi.get().position().avancer(d).equals(cible)) {
@@ -162,7 +161,7 @@ public final class PanneauActions extends JPanel {
         if (mode != Mode.AUCUN && moi.isPresent()) {
             cliquer(moi.get().position().avancer(direction));    // pose de l'engin dans cette direction
         } else {
-            jouer(new Deplacer(direction));                       // sinon, déplacement (US06)
+            jouer(new Deplacer(direction));                       // sinon, déplacement
         }
     }
 

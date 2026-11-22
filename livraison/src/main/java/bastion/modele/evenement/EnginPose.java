@@ -4,7 +4,7 @@ import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.engin.EtatEngin;
 
 /**
- * Un combattant vient de poser une mine ou une bombe (US11).
+ * Un combattant vient de poser une mine ou une bombe.
  *
  * <p>Si l'engin est caché, seul son poseur reçoit cet événement : le proxy de chaque joueur le
  * filtre grâce à {@link #estVisiblePar(int)}.

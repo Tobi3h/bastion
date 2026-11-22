@@ -5,8 +5,8 @@ import bastion.modele.grille.Position;
 /**
  * Fabrique concrète créant des combattants de type Sapeur.
  *
- * <p>Le Sapeur est spécialisé dans le génie militaire et le piégeage de terrain :
- * réserve importante d'engins explosifs (6 mines, 5 bombes, 3 tirs) et 95 PE.
+ * <p>Le Sapeur est le spécialiste des explosifs : beaucoup d'engins (6 mines, 5 bombes),
+ * peu de tirs (3) et 19 PE.
  */
 public final class FabriqueSapeur extends FabriqueCombattant {
 

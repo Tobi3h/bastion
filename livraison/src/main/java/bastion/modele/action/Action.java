@@ -7,7 +7,7 @@ import bastion.modele.plateau.Plateau;
  * Un coup joué par un combattant (pattern Command).
  *
  * <p>Un robot ou un joueur humain crée une action ; la partie vérifie qu'elle est
- * permise puis l'exécute. Il y aura une classe par coup du sujet :
+ * permise puis l'exécute. Il existe une classe par coup :
  * déplacement, pose d'engin, tir, bouclier, attente.
  */
 public interface Action {

@@ -15,7 +15,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests unitaires de la stratégie d'ordre aléatoire (US19, pattern Strategy).
+ * Tests unitaires de la stratégie d'ordre aléatoire (pattern Strategy).
  */
 class OrdreAleatoireTest {
 

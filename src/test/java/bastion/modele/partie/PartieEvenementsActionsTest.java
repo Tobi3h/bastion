@@ -21,7 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * US11 : la partie annonce aussi les tirs, les poses d'engins, les explosions et les dégâts. La
+ * La partie annonce aussi les tirs, les poses d'engins, les explosions et les dégâts. La
  * vue s'en sert pour animer ces actions, sans avoir à les deviner.
  */
 class PartieEvenementsActionsTest {

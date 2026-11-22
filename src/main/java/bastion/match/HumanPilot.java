@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Pilote d'un joueur humain (US24) : il ne décide rien tout seul, il rend le coup que l'interface
+ * Pilote d'un joueur humain : il ne décide rien tout seul, il rend le coup que l'interface
  * lui a confié.
  *
  * <p>Tant qu'aucun coup n'a été proposé, {@link #decider} renvoie « rien » : le {@link Match} ne
