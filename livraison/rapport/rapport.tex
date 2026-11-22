@@ -118,8 +118,8 @@ Le code est découpé en paquets. Le \textbf{modèle} (\texttt{bastion.modele}) 
 
 Toutes les dépendances vont vers le modèle, jamais dans l'autre sens : le modèle ne dépend que de \texttt{config}, un simple objet de paramètres. La preuve concrète est le mode console, qui joue la même partie, avec les mêmes robots, sans aucune classe Swing.
 
-\subsection{Vérification Automatique}
-Le projet compte \textbf{359 tests JUnit 5} répartis dans 58 classes de test. Une grande partie du modèle a été écrite en commençant par le test (TDD) : on écrit le test, on le voit échouer, puis on écrit le code. La commande \texttt{mvn verify} vérifie le style du code avec Checkstyle (Javadoc sur les méthodes publiques, conventions de nommage), compile et lance tous les tests. Des scripts Git la lancent automatiquement avant chaque commit et chaque fusion : un commit qui casse un test est refusé.
+\subsection{Tests et Qualité du Code}
+Le code est accompagné de tests automatisés (JUnit 5) qui vérifient les règles du jeu, les patrons et les robots. La commande \texttt{mvn verify} les lance tous, après avoir vérifié le style du code avec \textbf{Checkstyle} (Javadoc sur les méthodes publiques, conventions de nommage, pas d'import inutile). Des scripts Git lancent cette vérification avant chaque commit : un commit qui casse un test ou ne respecte pas le style est refusé.
 
 % ==============================================================================
 % 2. LE MODÈLE ET SES PATRONS DE CONCEPTION
@@ -226,7 +226,7 @@ Un semis aléatoire de murs pourrait enfermer un combattant ou couper l'arène e
     \item Les positions de départ sont ensuite tirées sur des cases libres, distinctes et éloignées d'au moins 4 cases ; sur une petite grille, cet écart est réduit jusqu'à ce que tous les joueurs tiennent.
     \item Les pastilles d'énergie sont enfin placées sur des cases libres.
 \end{enumerate}
-Le hasard vient d'une \textbf{graine} : la même graine redonne la même grille et la même partie, ce qui rend les tests reproductibles.
+Le hasard vient d'une \textbf{graine} : la même graine redonne la même grille et la même partie.
 
 \subsection{Calcul d'un Tir (\texttt{LigneDeTir})}
 Un tir horizontal (ou vertical) part de la case du tireur \textbf{des deux côtés} à la fois.
