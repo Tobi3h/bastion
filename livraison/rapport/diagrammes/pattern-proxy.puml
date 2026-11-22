@@ -1,0 +1,17 @@
+@startuml
+!include style.iuml
+interface Plateau <<interface>>
+class Partie
+class ProxyPlateauJoueur
+class FenetreJoueur
+class PiloteRobot
+FenetreJoueur -down-> "1" Plateau : lit
+PiloteRobot .down.> Plateau : lit
+Plateau <|.down. Partie
+Plateau <|.down. ProxyPlateauJoueur
+ProxyPlateauJoueur -left-> "1" Partie : plateauReel\n(délègue)
+note bottom of ProxyPlateauJoueur
+  un proxy par joueur : filtre engins()
+  et les événements (estVisiblePar)
+end note
+@enduml

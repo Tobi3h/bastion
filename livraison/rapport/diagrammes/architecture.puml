@@ -1,0 +1,29 @@
+@startuml
+!include style.iuml
+skinparam defaultFontSize 16
+rectangle "Main\n(assemblage)" as Main
+package "Vue et contrôleurs" {
+  rectangle "vue" as vue
+  rectangle "vue.animation" as anim
+  rectangle "controleur" as ctrl
+  rectangle "console" as cons
+}
+package "Orchestration" {
+  rectangle "match" as match
+  rectangle "ia" as ia
+}
+rectangle "modele\n(indépendant de l'interface)" as modele
+rectangle "config" as config
+Main ..> vue
+Main ..> match
+vue ..> anim
+vue ..> ctrl
+ctrl ..> match
+cons ..> match
+match ..> ia
+vue ..> modele
+cons ..> modele
+match ..> modele
+ia ..> modele
+modele ..> config
+@enduml

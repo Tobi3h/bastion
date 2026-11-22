@@ -1,0 +1,73 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #1A365D
+skinparam classBorderThickness 1.2
+skinparam classHeaderBackgroundColor #E8EEF6
+skinparam arrowColor #1A365D
+hide circle
+
+class Partie {
+  - grille : Grille
+  - combattants : List<Combattant>
+  - configuration : ConfigurationJeu
+  - strategieOrdre : StrategieOrdre
+  - nombreToursMax : int
+  - engins : List<Engin>
+  - diffuseur : DiffuseurEvenements
+  - eliminationsAnnoncees : Set<Integer>
+  - demarree : boolean
+  - numeroTour : int
+  - ordreDuTour : List<EtatCombattant>
+  - indexCourant : int
+  - terminee : boolean
+  - vainqueur : EtatCombattant
+  --
+  + Partie(grille : Grille, combattants : List<? extends Combattant>, strategieOrdre : StrategieOrdre, nombreToursMax : int)
+  + Partie(grille : Grille, combattants : List<? extends Combattant>, strategieOrdre : StrategieOrdre, nombreToursMax : int, configuration : ConfigurationJeu)
+  + demarrer() : void
+  + jouer(action : Action) : boolean
+  + nombreLignes() : int
+  + nombreColonnes() : int
+  + estMur(position : Position) : boolean
+  + aPastille(position : Position) : boolean
+  + combattants() : List<EtatCombattant>
+  + combattantEn(position : Position) : Optional<EtatCombattant>
+  + engins() : List<EtatEngin>
+  + numeroTour() : int
+  + combattantCourant() : Optional<EtatCombattant>
+  + estTerminee() : boolean
+  + vainqueur() : Optional<EtatCombattant>
+  + ajouterEcouteur(ecouteur : EcouteurPartie) : void
+  + retirerEcouteur(ecouteur : EcouteurPartie) : void
+  + configuration() : ConfigurationJeu
+  + passer(acteur : EtatCombattant) : void
+  + deplacer(acteur : EtatCombattant, direction : Direction) : void
+  + tirer(acteur : EtatCombattant, horizontal : boolean) : void
+  + poserEngin(acteur : EtatCombattant, cible : Position, estBombe : boolean, visiblePourTous : boolean) : void
+  + activerBouclier(acteur : EtatCombattant) : void
+  ~ declencherEnginSous(victime : Combattant) : void
+}
+interface Plateau <<interface>> {
+  --
+  + nombreLignes() : int
+  + nombreColonnes() : int
+  + estMur(position : Position) : boolean
+  + aPastille(position : Position) : boolean
+  + combattants() : List<EtatCombattant>
+  + combattantEn(position : Position) : Optional<EtatCombattant>
+  + engins() : List<EtatEngin>
+  + numeroTour() : int
+  + combattantCourant() : Optional<EtatCombattant>
+  + estTerminee() : boolean
+  + vainqueur() : Optional<EtatCombattant>
+  + ajouterEcouteur(ecouteur : EcouteurPartie) : void
+  + retirerEcouteur(ecouteur : EcouteurPartie) : void
+}
+Partie -[hidden]right- Plateau
+@enduml

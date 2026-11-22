@@ -1,0 +1,31 @@
+@startuml
+!include style.iuml
+package "Ordre de jeu" {
+  class Partie
+  interface StrategieOrdre <<interface>>
+  class OrdreFixe
+  class OrdreAleatoire
+}
+package "Remplissage de la grille" {
+  interface GridGenerator <<interface>>
+  class GenerateurAleatoire
+}
+package "Robots" {
+  class PiloteRobot
+  interface StrategieRobot <<interface>>
+  class StrategieAleatoire
+  class StrategieTactique
+  class StrategieChasseur
+  class StrategieTacticien
+}
+Partie --> "1" StrategieOrdre
+StrategieOrdre <|.. OrdreFixe
+StrategieOrdre <|.. OrdreAleatoire
+GridGenerator <|.. GenerateurAleatoire
+PiloteRobot --> "1" StrategieRobot
+StrategieRobot <|.. StrategieAleatoire
+StrategieRobot <|.. StrategieTactique
+StrategieRobot <|.. StrategieChasseur
+StrategieRobot <|.. StrategieTacticien
+OrdreFixe -[hidden]down- PiloteRobot
+@enduml

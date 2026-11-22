@@ -1,0 +1,112 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #1A365D
+skinparam classBorderThickness 1.2
+skinparam classHeaderBackgroundColor #E8EEF6
+skinparam arrowColor #1A365D
+hide circle
+
+enum Direction <<enum>> {
+  HAUT
+  BAS
+  GAUCHE
+  DROITE
+  - decalageLigne : int
+  - decalageColonne : int
+  --
+  ~ Direction(decalageLigne : int, decalageColonne : int)
+  + decalageLigne() : int
+  + decalageColonne() : int
+}
+class Grille {
+  - nombreLignes : int
+  - nombreColonnes : int
+  - murs : boolean[][]
+  - pastilles : Map<Position, Pastille>
+  --
+  + Grille(nombreLignes : int, nombreColonnes : int)
+  + nombreLignes() : int
+  + nombreColonnes() : int
+  + estDedans(p : Position) : boolean
+  + estMur(p : Position) : boolean
+  + placerMur(p : Position) : void
+  + retirerMur(p : Position) : void
+  + ajouterPastille(p : Position, energie : int) : void
+  + aPastille(p : Position) : boolean
+  + ramasserPastille(p : Position) : int
+  + pastilles() : Collection<Pastille>
+  + nombreCasesLibres() : int
+}
+class Pastille <<record>> {
+  - position : Position
+  - energie : int
+  --
+}
+class Position <<record>> {
+  - ligne : int
+  - colonne : int
+  --
+  + avancer(d : Direction) : Position
+  + voisines4() : List<Position>
+  + voisines8() : List<Position>
+  + libelle() : String
+  + {static} libelleColonne(colonne : int) : String
+}
+class Engin {
+  - position : Position
+  - identifiantProprietaire : int
+  - bombe : boolean
+  - visiblePourTous : boolean
+  - toursRestants : int
+  --
+  + Engin(position : Position, identifiantProprietaire : int, bombe : boolean, visiblePourTous : boolean, delai : int)
+  + position() : Position
+  + identifiantProprietaire() : int
+  + estBombe() : boolean
+  + estVisiblePar(identifiantCombattant : int) : boolean
+  + toursRestants() : int
+  + decompter() : boolean
+}
+interface EtatEngin <<interface>> {
+  --
+  + position() : Position
+  + identifiantProprietaire() : int
+  + estBombe() : boolean
+  + estVisiblePar(identifiantCombattant : int) : boolean
+  + toursRestants() : int
+}
+class Connexite {
+  --
+  + {static} casesLibresReliees(grille : Grille) : boolean
+}
+class GenerateurAleatoire {
+  - {static} ESSAIS_PAR_ELEMENT : int
+  - {static} ESSAIS_DEPARTS : int
+  - nbMurs : int
+  - nbPastilles : int
+  - energiePastille : int
+  - distanceMin : int
+  --
+  + GenerateurAleatoire(nbMurs : int, nbPastilles : int, energiePastille : int, distanceMin : int)
+  + generer(grille : Grille, nbJoueurs : int, hasard : Random) : List<Position>
+  ~ {static} distance(a : Position, b : Position) : int
+}
+interface GridGenerator <<interface>> {
+  --
+  + generer(grille : Grille, nbJoueurs : int, hasard : Random) : List<Position>
+}
+Direction -[hidden]right- Grille
+Grille -[hidden]right- Pastille
+Direction -[hidden]down- Position
+Position -[hidden]right- Engin
+Engin -[hidden]right- EtatEngin
+Position -[hidden]down- Connexite
+Connexite -[hidden]right- GenerateurAleatoire
+GenerateurAleatoire -[hidden]right- GridGenerator
+@enduml

@@ -1,0 +1,121 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #1A365D
+skinparam classBorderThickness 1.2
+skinparam classHeaderBackgroundColor #E8EEF6
+skinparam arrowColor #1A365D
+hide circle
+
+interface Combattant <<interface>> {
+  --
+  + retirerEnergie(valeur : int) : void
+  + soignerEnergie(valeur : int) : void
+  + deplacerVers(nouvellePosition : Position) : void
+  + activerBouclier() : void
+  + desactiverBouclier() : void
+  + consommerTir() : void
+  + consommerMine() : void
+  + consommerBombe() : void
+  + profil() : ProfilCombattant
+}
+class CombattantBase {
+  - identifiant : int
+  - nom : String
+  - profil : ProfilCombattant
+  - position : Position
+  - energie : int
+  - bouclierActif : boolean
+  - mines : int
+  - bombes : int
+  - tirs : int
+  --
+  + CombattantBase(identifiant : int, nom : String, position : Position, profil : ProfilCombattant)
+  + CombattantBase(identifiant : int, nom : String, position : Position, energie : int, mines : int, bombes : int, tirs : int)
+  + identifiant() : int
+  + nom() : String
+  + energie() : int
+  + position() : Position
+  + estVivant() : boolean
+  + aBouclier() : boolean
+  + mines() : int
+  + bombes() : int
+  + tirs() : int
+  + profil() : ProfilCombattant
+  + retirerEnergie(valeur : int) : void
+  + soignerEnergie(valeur : int) : void
+  + deplacerVers(nouvellePosition : Position) : void
+  + activerBouclier() : void
+  + desactiverBouclier() : void
+  + consommerTir() : void
+  + consommerMine() : void
+  + consommerBombe() : void
+  + type() : String
+  + energieInitiale() : int
+}
+interface EtatCombattant <<interface>> {
+  --
+  + identifiant() : int
+  + nom() : String
+  + energie() : int
+  + position() : Position
+  + estVivant() : boolean
+  + aBouclier() : boolean
+  + mines() : int
+  + bombes() : int
+  + tirs() : int
+  + type() : String
+  + energieInitiale() : int
+}
+class FabriqueColosse {
+  + {static} PROFIL : ProfilCombattant
+  --
+  # creerCombattant(identifiant : int, nom : String, position : Position) : Combattant
+  + profil() : ProfilCombattant
+}
+abstract class FabriqueCombattant <<abstract>> {
+  --
+  + recruter(identifiant : int, nom : String, position : Position) : Combattant
+  # {abstract} creerCombattant(identifiant : int, nom : String, position : Position) : Combattant
+  + {abstract} profil() : ProfilCombattant
+}
+class FabriqueSapeur {
+  + {static} PROFIL : ProfilCombattant
+  --
+  # creerCombattant(identifiant : int, nom : String, position : Position) : Combattant
+  + profil() : ProfilCombattant
+}
+class FabriqueSoldat {
+  + {static} PROFIL : ProfilCombattant
+  --
+  # creerCombattant(identifiant : int, nom : String, position : Position) : Combattant
+  + profil() : ProfilCombattant
+}
+class FabriqueTireurElite {
+  + {static} PROFIL : ProfilCombattant
+  --
+  # creerCombattant(identifiant : int, nom : String, position : Position) : Combattant
+  + profil() : ProfilCombattant
+}
+class ProfilCombattant <<record>> {
+  - nomType : String
+  - energie : int
+  - mines : int
+  - bombes : int
+  - tirs : int
+  --
+}
+Combattant -[hidden]right- CombattantBase
+CombattantBase -[hidden]right- EtatCombattant
+Combattant -[hidden]down- FabriqueColosse
+FabriqueColosse -[hidden]right- FabriqueCombattant
+FabriqueCombattant -[hidden]right- FabriqueSapeur
+FabriqueColosse -[hidden]down- FabriqueSoldat
+FabriqueSoldat -[hidden]right- FabriqueTireurElite
+FabriqueTireurElite -[hidden]right- ProfilCombattant
+@enduml

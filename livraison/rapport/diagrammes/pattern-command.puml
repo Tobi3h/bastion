@@ -1,0 +1,21 @@
+@startuml
+!include style.iuml
+class Partie
+interface ContexteAction <<interface>>
+interface Action <<interface>>
+class CatalogueActions
+class Deplacer
+class Tirer
+class PoserEngin
+class ActiverBouclier
+class Passer
+ContexteAction <|.. Partie
+Partie ..> Action : jouer(action)
+Action ..> ContexteAction : executer()
+CatalogueActions ..> Action : énumère
+Action <|.. Deplacer
+Action <|.. Tirer
+Action <|.. PoserEngin
+Action <|.. ActiverBouclier
+Action <|.. Passer
+@enduml

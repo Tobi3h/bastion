@@ -1,0 +1,57 @@
+@startuml
+!include style.iuml
+skinparam defaultFontSize 15
+skinparam sequenceParticipantBackgroundColor #E8EEF6
+skinparam sequenceParticipantBorderColor #1A365D
+skinparam sequenceLifeLineBorderColor #8A96A8
+skinparam sequenceGroupBorderColor #1A365D
+skinparam sequenceBoxBorderColor #8A96A8
+skinparam maxMessageSize 220
+autonumber "<b>0."
+participant ":ControleurPartie" as C
+participant ":Match" as M
+participant ":PiloteRobot" as R
+participant ":StrategieRobot" as S
+participant "proxy :\nProxyPlateauJoueur" as X
+participant ":Partie" as P
+participant "action :\nAction" as A
+participant ":SuiviPartie\n(vue)" as V
+
+C -> M : etape()
+activate M
+M -> P : combattantCourant()
+P --> M : acteur
+M -> R : decider(proxy, acteur)
+activate R
+R -> S : choisirAction(proxy, acteur, hasard)
+activate S
+S -> X : engins(), combattants()…
+activate X
+X -> P : lecture déléguée
+P --> X : état complet
+X --> S : état filtré\n(engins cachés des autres retirés)
+deactivate X
+S --> R : action (ex. Tirer)
+deactivate S
+R --> M : action
+deactivate R
+M -> P : jouer(action)
+activate P
+P -> A : estPermise(partie, acteur)
+A --> P : vrai / faux
+alt action permise
+  P -> A : executer(partie, acteur)
+  activate A
+  A -> P : tirer(acteur, horizontal)
+  deactivate A
+  P -> V : evenementSurvenu(TirEffectue)
+  V -> V : effetsDe() puis animation
+else action refusée
+  P -> V : evenementSurvenu(ActionImpossible)
+end
+P -> P : joueurSuivant()
+P -> V : evenementSurvenu(TourDuCombattant)
+P --> M : vrai si l'action était permise
+deactivate P
+deactivate M
+@enduml

@@ -11,13 +11,15 @@
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
-\usepackage{titlesec}
-\usepackage{tikz}
-\usetikzlibrary{shapes,arrows,positioning,fit,calc}
+\usepackage[nobottomtitles*]{titlesec}
+\renewcommand{\bottomtitlespace}{0.18\textheight}
 \usepackage{tcolorbox}
 \usepackage{hyperref}
 \usepackage{amsmath}
 \usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{pdflscape}
 
 % Définition de la palette de couleurs
 \definecolor{primary}{RGB}{26, 54, 93}       % Bleu profond universitaire
@@ -33,10 +35,12 @@
     urlcolor=primary
 }
 
+\captionsetup{font=small,labelfont={bf,color=primary}}
+
 % En-têtes et pieds de page
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\textcolor{darkgray}{\textbf{Projet Bastion} — Rapport de Méthodes de Conception}}
+\fancyhead[L]{\small\textcolor{darkgray}{\textbf{Projet de Méthodes de Conception} — Jeu de stratégie au tour par tour}}
 \fancyhead[R]{\small\textcolor{darkgray}{L3 Informatique}}
 \fancyfoot[L]{\small\textcolor{darkgray}{Université de Caen Normandie}}
 \fancyfoot[R]{\small\thepage}
@@ -51,7 +55,11 @@
 \titleformat{\subsubsection}
   {\normalfont\normalsize\bfseries\color{darkgray}}{\thesubsubsection}{0.5em}{}
 
+% Encadré pour les phrases clés
+\newtcolorbox{cle}{colback=lightgray,colframe=secondary,arc=1.5mm,boxrule=0.8pt,left=3mm,right=3mm,top=2mm,bottom=2mm}
+
 \begin{document}
+\sloppy
 
 % ==============================================================================
 % EN-TÊTE COMPACT ET OFFICIEL (PAGE 1)
@@ -61,22 +69,24 @@
     {\scshape\bfseries\large Université de Caen Normandie}\\[0.1cm]
     {\small UFR des Sciences — Informatique}\\[0.1cm]
     {\small L3 Informatique — Semestre 1 (Méthodes de Conception)}\\[0.1cm]
-    {\footnotesize Enseignant responsable d'UE : \textbf{Yann MATHET}}
+    {\footnotesize Enseignant responsable d'UE : \textbf{Yann MATHET}}\\[0.05cm]
+    {\footnotesize Responsable de TP : \textbf{Gary PERELMAN} (groupe 2B)}
 \end{minipage}
 \hfill
 \begin{minipage}{0.34\textwidth}
     \raggedleft
-    \small \textbf{Remise du CC Méthodes de Conception}\\[0.1cm]
+    \small \textbf{Remise du CC SINFL5A1}\\[0.1cm]
     \footnotesize Échéance : 23 nov. 2026 à 13h\\[0.1cm]
-    \footnotesize Gel du code : 20 nov. 2026\\[0.1cm]
+    \footnotesize Version du rapport : 22 nov. 2026\\[0.1cm]
 \end{minipage}
 
 \vspace{0.3cm}
 \begin{tcolorbox}[colback=primary!5,colframe=primary,arc=2mm,boxrule=1.2pt,left=4mm,right=4mm,top=3mm,bottom=3mm]
     \centering
-    {\LARGE \bfseries \textcolor{primary}{BASTION — Rapport de Méthodes de Conception}}\\[0.15cm]
+    {\LARGE \bfseries \textcolor{primary}{Rapport du Projet de Méthodes de Conception}}\\[0.15cm]
     {\large \bfseries Jeu de Stratégie Tactique au Tour par Tour sur Grille 2D}\\[0.15cm]
-    {\small \textbf{Groupe :} Boris AMOUSSOU (2B) \quad|\quad Hector AKPO (2B) \quad|\quad Corentin JAYET (2B) \quad|\quad Tobi OLADIKPIKPO (2B)}\\[0.1cm]
+    {\small \textbf{Groupe de TP 2B}}\\[0.05cm]
+    {\small Boris~AMOUSSOU \enspace·\enspace Hector~AKPO \enspace·\enspace Corentin~JAYET \enspace·\enspace Tobi~OLADIKPIKPO}\\[0.1cm]
     {\scriptsize \textbf{Dépôt Git Forge :} \url{https://redmine-etu.unicaen.fr/git/genie-logiciel-akpo-amoussou-jayet-oladikpikpo}}
 \end{tcolorbox}
 \vspace{0.2cm}
@@ -86,253 +96,385 @@
 % ==============================================================================
 \section{Introduction \& Architecture Globale}
 
-\subsection{Présentation du Projet Bastion}
-Le projet \textbf{Bastion} est un jeu de stratégie tactique opposant $N$ combattants (humains ou bot) sur une arène quadrillée en deux dimensions. Chaque combattant dispose d'un capital d'énergie vitale (PE), d'un arsenal d'engins explosifs (mines de contact, bombes à retardement) et de munitions de tir directionnel à portée limitée. L'objectif est la survie : le vainqueur est le dernier combattant en vie, ou celui qui dispose du plus d'énergie lorsque la limite maximale de tours est atteinte.
+\subsection{Présentation du Projet}
+Le sujet demande un jeu de combat au tour par tour ; nous avons appelé notre jeu \textbf{Bastion}, nom que l'on retrouve dans le code (paquet \texttt{bastion}) et dans l'exécutable (\texttt{bastion.jar}). C'est un jeu de stratégie tactique opposant de 2 à $n$ combattants (robots ou joueur humain) sur une arène quadrillée en deux dimensions. Chaque combattant dispose d'une énergie (PE), de mines, de bombes à retardement et de munitions de tir à portée limitée. À son tour, il choisit une seule action : se déplacer, poser une mine ou une bombe sur l'une des 8 cases voisines (visible de tous ou du seul poseur), tirer horizontalement ou verticalement, activer son bouclier, ou attendre. Le vainqueur est le dernier combattant en vie, ou celui qui a le plus d'énergie quand la limite de tours est atteinte.
 
-Le cahier des charges impose des contraintes architecturales : 
+L'application se lance avec \texttt{java -jar dist/bastion.jar}. Une fenêtre d'arbitre montre toute la partie ; le bouton « Vues des joueurs » ouvre une fenêtre par joueur, qui ne montre que ce que ce joueur a le droit de voir. L'option \texttt{-{}-humain} permet de choisir son nom et son type de combattant puis de jouer contre les robots ; \texttt{-{}-console} joue la même partie en mode texte. Tous les réglages (taille de la grille, nombre de joueurs, dégâts, coûts\ldots) se modifient \textbf{sans recompiler} dans le fichier \texttt{dist/bastion.properties}.
+
+Le cahier des charges impose trois contraintes architecturales :
 \begin{itemize}[noitemsep]
-    \item \textbf{Dissimulation d'informations et visibilité asymétrique} : certaines armes posées sur le plateau ne doivent être visibles que par leur propriétaire, interdisant la duplication brute et coûteuse de modèles de terrain.
-    \item \textbf{Indépendance du modèle} : le cœur métier doit ignorer totalement l'existence de l'interface graphique Swing, permettant l'exécution en mode console interactif ou via un banc de tournoi de simulation rapide.
-    \item \textbf{Modulabilité et extensibilité sans régression} : ajout de nouveaux profils de combattants, d'actions tactiques inédites ou d'algorithmes d'ordonnancement sans altérer la boucle de jeu principale.
+    \item \textbf{Visibilité asymétrique} : certaines armes ne sont visibles que de leur poseur, sans dupliquer le modèle pour chaque joueur.
+    \item \textbf{Indépendance du modèle} : le cœur du jeu ignore totalement l'interface Swing, et peut être utilisé en console ou dans un tournoi sans affichage.
+    \item \textbf{Extensibilité} : ajouter un type de combattant, une action ou une stratégie sans modifier la boucle de jeu.
 \end{itemize}
 
-\subsection{Organisation en Couches \& Respect du Modèle-Vue-Contrôleur (MVC)}
-Le projet est découpé en package modulaire suivant :
+\subsection{Organisation en Paquets \& Respect du Modèle-Vue-Contrôleur (MVC)}
+Le code est découpé en paquets. Le \textbf{modèle} (\texttt{bastion.modele}) contient toutes les règles et n'expose que deux interfaces : \texttt{Plateau} pour lire l'état de la partie et \texttt{EcouteurPartie} pour être prévenu de ses changements. Autour de lui, \texttt{match} et \texttt{ia} font jouer les combattants, \texttt{controleur} reçoit les demandes de l'utilisateur, \texttt{vue} et \texttt{console} affichent la partie. Seule la classe \texttt{Main} connaît toutes les pièces et les assemble.
 
-\begin{center}
-\begin{tikzpicture}[node distance=1.1cm, auto,
-    box/.style={rectangle, draw=primary, thick, fill=lightgray, rounded corners=2mm, align=center, minimum height=0.65cm, minimum width=4.2cm, font=\small\bfseries},
-    arrow/.style={->, >=stealth, thick, color=primary}]
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=9.0cm,keepaspectratio]{diagrammes/architecture.png}
+    \caption{Les paquets et leurs dépendances (relevées dans les imports du code)}
+\end{figure}
 
-    \node[box] (vue) {bastion.vue / bastion.console};
-    \node[box, below of=vue] (match) {bastion.match};
-    \node[box, below of=match] (ia) {bastion.ia};
-    \node[box, below of=ia] (modele) {bastion.modele.*};
-    \node[box, below of=modele] (config) {bastion.config};
-
-    \draw[arrow] (vue) -- node[right, font=\scriptsize\color{darkgray}]{supervise} (match);
-    \draw[arrow] (match) -- node[right, font=\scriptsize\color{darkgray}]{orchestre} (ia);
-    \draw[arrow] (ia) -- node[right, font=\scriptsize\color{darkgray}]{consulte \& agit} (modele);
-    \draw[arrow] (modele) -- node[right, font=\scriptsize\color{darkgray}]{se paramètre via} (config);
-\end{tikzpicture}
-\end{center}
+Toutes les dépendances vont vers le modèle, jamais dans l'autre sens : le modèle ne dépend que de \texttt{config}, un simple objet de paramètres. La preuve concrète est le mode console, qui joue la même partie, avec les mêmes robots, sans aucune classe Swing.
 
 \subsection{Vérification Automatique}
-Afin de vérifier que tout fonctionne bien, nous avons fait des testes unitaires pour éviter des dérives pendant les differents Spin. Les tests permetent de vérifier les differents packages du projet \texttt{bastion}
+Le projet compte \textbf{349 tests JUnit 5} répartis dans 57 classes de test. Une grande partie du modèle a été écrite en commençant par le test (TDD) : on écrit le test, on le voit échouer, puis on écrit le code. La commande \texttt{mvn verify} vérifie le style du code avec Checkstyle (Javadoc sur les méthodes publiques, conventions de nommage), compile et lance tous les tests. Des scripts Git la lancent automatiquement avant chaque commit et chaque fusion : un commit qui casse un test est refusé.
 
 % ==============================================================================
-% 2. PATRONS DE CONCEPTION (DESIGN PATTERNS) ET JUSTIFICATIONS
+% 2. LE MODÈLE ET SES PATRONS DE CONCEPTION
 % ==============================================================================
-\section{Patrons de Conception \& Justifications Techniques}
+\section{Le Modèle \& ses Patrons de Conception}
 
-La conception du projet repose sur ce que l'on a pu voir dans les cours de Méthode de Conception.
+La conception du projet repose sur les patrons vus en cours de Méthodes de Conception. Chaque diagramme ci-dessous ne montre que le nom des classes et les liens essentiels ; le détail des attributs et des méthodes de chaque classe du modèle est donné en annexe~\ref{annexe-classes}.
+
+\subsection{Diagramme de Classes du Modèle}
+La classe centrale est \texttt{Partie}. Elle possède la grille (murs et pastilles d'énergie), les combattants, les engins posés, la stratégie d'ordre de passage et un diffuseur d'événements. Elle implémente \texttt{ContexteAction}, une extension de \texttt{Plateau} qui ajoute les opérations de jeu (déplacer, tirer, poser un engin, activer le bouclier, passer).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth,keepaspectratio]{diagrammes/classes-modele.png}
+    \caption{Diagramme de classes du modèle (\texttt{bastion.modele} : paquets \texttt{partie}, \texttt{plateau}, \texttt{action}, \texttt{combattant}, \texttt{engin}, \texttt{grille}, \texttt{evenement})}
+\end{figure}
+
+Le modèle sépare systématiquement la \textbf{lecture} de la \textbf{modification} : \texttt{EtatCombattant} et \texttt{EtatEngin} n'offrent que des accesseurs, et ce sont les seuls types que reçoivent les vues et les robots. \texttt{Combattant} ajoute les méthodes qui modifient l'énergie, la position ou les munitions, et seule la \texttt{Partie} les appelle : une vue ou un robot ne peut pas tricher en modifiant un combattant.
 
 \subsection{Pattern Proxy : Contrôle d'Accès (\texttt{ProxyPlateauJoueur})}
-\textbf{Problématique métier :} Les mines et certaines bombes possèdent une visibilité sélective (connues uniquement du poseur). Si chaque joueur recevait une copie clonée du plateau, la synchronisation de l'état du terrain lors des tirs ou explosions deviendrait une source critique d'incohérence.
+\textbf{Problématique :} une mine ou une bombe cachée ne doit être connue que de son poseur. Donner à chaque joueur une copie du plateau serait coûteux et poserait des problèmes de synchronisation à chaque tir ou explosion.
 
-\textbf{Solution mise en œuvre :} Nous appliquons le patron \textbf{Proxy de protection} (inspiré du TP5). La classe \texttt{ProxyPlateauJoueur} implémente l'interface commune en lecture seule \texttt{Plateau} et encapsule une référence vers l'instance réelle du modèle (\texttt{Partie}). Lors de l'appel à la méthode \texttt{engins()}, le proxy intercepte la collection et filtre dynamiquement les éléments : un engin n'est renvoyé que s'il est configuré comme publiquement visible ou si son propriétaire correspond au combattant pour lequel le proxy a été instancié. Les combattants, les murs et les pastilles d'énergie demeurent visibles de façon transparente.
+\textbf{Solution mise en œuvre :} nous appliquons le patron \textbf{Proxy de protection}. Chaque joueur reçoit un \texttt{ProxyPlateauJoueur} qui implémente la même interface \texttt{Plateau} que la partie et lui délègue toutes les lectures, sauf deux qu'il filtre : \texttt{engins()} ne renvoie que les engins visibles de tous et ceux posés par le joueur, et \texttt{ajouterEcouteur()} ne transmet que les événements que le joueur a le droit de connaître (\texttt{Evenement.estVisiblePar}) : la pose d'une mine cachée par un adversaire n'est jamais annoncée. Le même proxy sert à la fenêtre du joueur \emph{et} à son robot, qui ne raisonne donc qu'avec ce qu'il a le droit de voir. Il n'existe qu'un seul modèle en mémoire.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=6.2cm,keepaspectratio]{diagrammes/pattern-proxy.png}
+    \caption{Pattern Proxy : une vue partielle du plateau par joueur}
+\end{figure}
+
+\subsection{Pattern Command : les Actions (\texttt{Action})}
+\textbf{Problématique :} à chaque tour, un robot, un joueur humain ou la console choisit une action parmi des actions très différentes, qui doivent toutes être vérifiées puis appliquées de la même façon.
+
+\textbf{Solution mise en œuvre :} chaque action est un objet qui implémente l'interface \texttt{Action} (\texttt{Deplacer}, \texttt{Tirer}, \texttt{PoserEngin}, \texttt{ActiverBouclier}, \texttt{Passer}). Elle sait dire si elle est permise (\texttt{estPermise(plateau, acteur)}, qui ne fait que lire le plateau), s'exécuter (\texttt{executer(contexte, acteur)}, qui passe par le \texttt{ContexteAction}) et expliquer un refus (\texttt{raisonRefus}, par exemple « Alice n'a plus de tirs »). \texttt{Partie.jouer(action)} vérifie la règle puis l'applique ; \texttt{CatalogueActions} énumère les coups permis d'un combattant pour les robots. Ajouter une action ne demande pas de modifier la \texttt{Partie}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth,keepaspectratio]{diagrammes/pattern-command.png}
+    \caption{Pattern Command : les actions des combattants}
+\end{figure}
+
+\subsection{Pattern Observer : un Modèle Écoutable, en Deux Étages}
+\textbf{Problématique :} la fenêtre de l'arbitre, les fenêtres des joueurs, le tableau des combattants et la console doivent réagir à chaque changement, sans que le modèle ne dépende de Swing.
+
+\textbf{Solution mise en œuvre :} la \texttt{Partie} délègue ses abonnés à un \texttt{DiffuseurEvenements} et annonce chaque changement par un événement immuable (un \textit{record} Java) : début de tour, déplacement, tir effectué, engin posé, explosion, dégâts, arme vide, élimination, fin de partie\ldots{} (16 types d'événements). Chaque événement sait qui a le droit de le connaître : « Bravo n'a plus de mines » n'est annoncé qu'à Bravo, sinon les autres apprendraient qu'il vient de poser une mine, même cachée.
+
+\begin{cle}
+Nous avons appliqué le pattern Observer en deux étages. La partie notifie un seul observateur de la vue, \texttt{SuiviPartie}, qui traduit chaque événement en effets visuels une seule fois, puis notifie à son tour les panneaux. Nous évitons ainsi de dupliquer cette traduction dans chaque panneau, et le modèle ne connaît rien des animations.
+\end{cle}
+
+Chaque étage est l'Observer classique (un sujet, une liste d'observateurs, une méthode de notification) ; \texttt{SuiviPartie} joue les deux rôles à la fois. La console et le modèle du JTable, qui n'animent rien, écoutent directement la partie.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=9.6cm,keepaspectratio]{diagrammes/pattern-observer.png}
+    \caption{Pattern Observer en deux étages}
+\end{figure}
+
+\subsection{Pattern Factory Method : les Types de Combattants (\texttt{FabriqueCombattant})}
+\textbf{Problématique :} le sujet propose plusieurs types de combattants, « certains avec beaucoup d'énergie mais peu d'armes ».
+
+\textbf{Solution mise en œuvre :} nous combinons \textbf{Factory Method} et \textbf{Template Method}. La méthode publique \texttt{recruter} de la classe abstraite \texttt{FabriqueCombattant} vérifie le nom et la position, puis appelle \texttt{creerCombattant}, redéfinie dans chaque sous-classe, et contrôle que le combattant produit a bien l'identifiant demandé. Le type est décrit par un \texttt{ProfilCombattant} (énergie et munitions). \texttt{Main} recrute les robots à tour de rôle avec les quatre fabriques ; le joueur humain choisit la sienne au lancement. Ajouter un type revient à écrire une nouvelle sous-classe.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,keepaspectratio]{diagrammes/pattern-fabrique.png}
+    \caption{Pattern Factory Method : une fabrique par type de combattant}
+\end{figure}
+
+Les quatre types portent des noms de rôles militaires, choisis pour que le joueur devine leur style de jeu :
+\begin{itemize}[noitemsep]
+    \item \textbf{Soldat} : le combattant de base, équilibré, avec un peu de chaque arme ;
+    \item \textbf{Sapeur} : dans une armée, le sapeur est le soldat du génie qui pose et désamorce les explosifs ; le nôtre a donc beaucoup de mines et de bombes, mais peu de tirs ;
+    \item \textbf{Tireur d'élite} : un tireur de précision qui combat à distance ; il a beaucoup de tirs mais peu d'énergie, il doit donc éviter le contact ;
+    \item \textbf{Colosse} : un combattant massif et résistant ; il a le plus d'énergie, mais très peu d'armes (c'est l'exemple donné par le sujet).
+\end{itemize}
 
 \begin{center}
-\begin{tikzpicture}[scale=0.88, every node/.style={transform shape},
-    itf/.style={rectangle, draw=secondary, thick, fill=secondary!10, rounded corners=1mm, minimum width=4.0cm, align=center, font=\small},
-    cls/.style={rectangle, draw=primary, thick, fill=white, rounded corners=1mm, minimum width=4.0cm, align=center, font=\small}]
-
-    \node[itf] (plateau) {\textbf{<<interface>>}\\ \textbf{Plateau}\\ \scriptsize + dimensions(): Dimension\\ \scriptsize + combattants(): List\\ \scriptsize + engins(): List\\ \scriptsize + pastilleEn(p): Optional};
-    \node[cls, below left=1.4cm and 0.6cm of plateau] (reel) {\textbf{Partie}\\ \scriptsize - grille: Grille\\ \scriptsize - engins: List\\ \scriptsize + engins(): List (brute)};
-    \node[cls, below right=1.4cm and 0.6cm of plateau] (proxy) {\textbf{ProxyPlateauJoueur}\\ \scriptsize - cible: Plateau\\ \scriptsize - observateur: EtatCombattant\\ \scriptsize + engins(): List (filtrée)};
-
-    \draw[dashed, ->, >=stealth, thick] (reel.north) -- (plateau.south west);
-    \draw[dashed, ->, >=stealth, thick] (proxy.north) -- (plateau.south east);
-    \draw[->, >=stealth, thick, primary] (proxy.west) -- node[above, font=\scriptsize]{délègue \& filtre} (reel.east);
-\end{tikzpicture}
+\small
+\begin{tabular}{l c c c c l}
+    \toprule
+    \textbf{Type} & \textbf{Énergie} & \textbf{Mines} & \textbf{Bombes} & \textbf{Tirs} & \textbf{Profil} \\
+    \midrule
+    Soldat & 22 & 3 & 2 & 9 & polyvalent \\
+    Sapeur & 19 & 6 & 5 & 3 & spécialiste des engins \\
+    Tireur d'élite & 17 & 1 & 1 & 16 & fragile, beaucoup de tirs \\
+    Colosse & 30 & 1 & 1 & 5 & beaucoup d'énergie, peu d'armes \\
+    \bottomrule
+\end{tabular}
 \end{center}
-\vspace{0.2cm}
-
-\subsection{Pattern Command : Réunification des Actions Tactiques (\texttt{Action})}
-\textbf{Problématique métier :} À chaque tour de jeu, le joueur ou le robot peut exécuter des actions très variées : déplacement d'une case, activation du bouclier protecteur, tir directionnel, pose de bombe ou de mine, ou passage de tour.
-
-\textbf{Solution mise en œuvre :} Chaque décision tactique est transformer sous forme d'un objet implémentant l'interface \texttt{Action} (\texttt{Deplacer}, \texttt{Tirer}, \texttt{PoserEngin}, \texttt{ActiverBouclier}, \texttt{Passer}), centralisée via \texttt{CatalogueActions}. La méthode \texttt{estPermise(partie, acteur)} garantit les préconditions (case libre, munitions suffisantes, énergie résiduelle), tandis que \texttt{executer(partie, acteur)} exécute la transition d'état sur un \texttt{ContexteAction}. Ce découplage permet un journal universelle des coups et l'intégration de futures actions sans modifier le moteur \texttt{Partie}.
-
-\subsection{Pattern Observer : Modèle Écoutable Détaché (\texttt{DiffuseurEvenements})}
-\textbf{Problématique métier :} L'interface graphique (vue globale de l'arbitre, fenêtres subjectives des joueurs, tableau d'inventaire) ainsi que la console texte doivent réagir instantanément aux évolutions du jeu sans que le modèle ne conserve la moindre dépendance vers l'écosystème Swing.
-
-\textbf{Solution mise en œuvre :} Conformément au CM3 et au TP3, le modèle intègre un \texttt{DiffuseurEvenements}. À chaque transition signifiante, le moteur diffuse un événement immuable typé sous forme de \textit{record} Java (\texttt{TourCommence}, \texttt{CombattantDeplace}, \texttt{BouclierActive}, \texttt{PastilleRamassee}, \texttt{PartieTerminee}). Les écouteurs implémentant l'interface fonctionnelle \texttt{EcouteurPartie} auprès du diffuseur et actualisent leurs composants respectifs.
-
-\subsection{Pattern Factory Method : Création Typée de Combattants (\texttt{FabriqueCombattant})}
-\textbf{Problématique métier :} Le jeu propose plusieurs classes de combattants possédant des répartitions de points d'énergie et de munitions (Colosse résistant mais peu doté en tirs, Tireur d'élite fragile mais disposant d'un vaste stock de tirs à distance, Sapeur spécialisé dans les explosifs, Soldat équilibré).
-
-\textbf{Solution mise en œuvre :} Nous combinons \textbf{Factory Method} et \textbf{Template Method} (CM7/CM8). La classe abstraite \texttt{FabriqueCombattant} définit l'algorithme générique de recrutement : validation du nom, initialisation du profil statistique (\texttt{ProfilCombattant}), attribution de l'arsenal et contrôle de l'unicité des identifiants. Les fabriques concrètes (\texttt{FabriqueColosse}, \texttt{FabriqueSoldat}, \texttt{FabriqueTireurElite}, \texttt{FabriqueSapeur}) redéfinissent uniquement la méthode fabrique protégée instanciant le profil caractéristique.
 
 \subsection{Pattern Strategy : Algorithmes Interchangeables}
-Le patron \textbf{Strategy} est exploité à trois niveaux du projet :
+Le patron \textbf{Strategy} est exploité à trois niveaux :
 \begin{enumerate}[noitemsep]
-    \item \textbf{Ordre de passage des combattants (\texttt{StrategieOrdre})} : Permet d'alterner entre un ordre cyclique déterministe (\texttt{OrdreFixe}) et un tirage pseudo-aléatoire à chaque manche (\texttt{OrdreAleatoire}), ce dernier acceptant une graine (\textit{seed}).
-    \item \textbf{Génération de terrain (\texttt{GridGenerator})} : Encapsule la politique d'implantation des obstacles, des pastilles de soin et des points d'apparition initiaux (\texttt{GenerateurAleatoire}).
-    \item \textbf{Robot (\texttt{StrategieRobot})} : Isole la prise de décision tactique des robots, rendant possible la confrontation de différentes approches comportementales dans un banc de tournoi automatisé.
+    \item \textbf{Ordre de passage (\texttt{StrategieOrdre})} : ordre fixe (\texttt{OrdreFixe}) ou tiré au hasard à chaque tour (\texttt{OrdreAleatoire}, qui accepte une graine pour rejouer une partie à l'identique).
+    \item \textbf{Remplissage de la grille (\texttt{GridGenerator})} : murs, pastilles et positions de départ (\texttt{GenerateurAleatoire}, section~\ref{generation}).
+    \item \textbf{Comportement des robots (\texttt{StrategieRobot})} : quatre stratégies comparables dans un tournoi (section~\ref{robots}).
 \end{enumerate}
 
-\subsection{Pattern Adapter : Liaison Modèle et Composant Swing (\texttt{ModeleTableauCombattants})}
-Pour afficher la table d'état récapitulative des combattants (énergie, munitions, statuts), nous employons le patron \textbf{Adapter} à un composant Swing \texttt{JTable} (TP7/CM7). La classe \texttt{ModeleTableauCombattants} étend \texttt{AbstractTableModel} et implémente \texttt{EcouteurPartie}. Elle adapte l'interface du \texttt{Plateau} sans aucune duplication de collections en mémoire : chaque requête d'affichage (\texttt{getValueAt}) est déléguée en temps réel au combattant ciblé, et chaque événement de jeu notifié déclenche un rafraîchissement via \texttt{fireTableDataChanged()}.
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=9.8cm,keepaspectratio]{diagrammes/pattern-strategy.png}
+    \caption{Les trois familles de stratégies}
+\end{figure}
+
+\subsection{Pattern Adapter : le Tableau Swing (\texttt{ModeleTableauCombattants})}
+La fenêtre de l'arbitre affiche la liste des combattants (énergie, munitions, état, type) dans un composant Swing \texttt{JTable}. \texttt{ModeleTableauCombattants} étend \texttt{AbstractTableModel} et implémente \texttt{EcouteurPartie} : il adapte l'interface \texttt{Plateau} à celle qu'attend Swing, sans recopier les données. Chaque appel à \texttt{getValueAt} lit directement le combattant concerné, et chaque événement de la partie déclenche \texttt{fireTableDataChanged()}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=6.8cm,keepaspectratio]{diagrammes/pattern-adapter.png}
+    \caption{Pattern Adapter : la partie présentée à un JTable}
+\end{figure}
 
 % ==============================================================================
-% 3. PRINCIPES DES ALGORITHMES CLÉS (SANS CODE BRUT)
+% 3. PRINCIPES DES ALGORITHMES CLÉS
 % ==============================================================================
 \section{Principes des Algorithmes Clés}
 
-\subsection{Algorithme de Génération de Grille et Certification de Connexion}
-La génération procédurale d'un terrain de jeu ne peut se limiter à un semis aléatoire de cases infranchissables, au risque d'enclaver un combattant ou de scinder l'arène en sous-zones inaccessibles.
-
-\textbf{Principe du balayage de Connexion (\texttt{Connexion} via BFS) :}
+\subsection{Génération de la Grille}\label{generation}
+Un semis aléatoire de murs pourrait enfermer un combattant ou couper l'arène en zones inaccessibles. \texttt{GenerateurAleatoire} procède ainsi :
 \begin{enumerate}[noitemsep]
-    \item La grille est initialisée aux dimensions spécifiées dans la configuration ($W \times H$).
-    \item Les murs sont positionnés selon une densité cible paramétrée, en préservant systématiquement les points de départ réservés aux combattants.
-    \item Un parcours en largeur (\textit{BFS}) est amorcé depuis la position du premier combattant. Une file mémorise les cases adjacentes libres non encore visitées.
-    \item À l'issue du parcours, la taille de la composante connexe accessible est comparée au nombre théorique de cases franchissables ($W \times H - N_{\text{murs}}$). Si la composante est strictement inférieure, la grille est rejetée et une régénération est relancée.
-    \item Les pastilles d'énergie sont ensuite injectées exclusivement sur les cases libres validées par la composante de connexion.
+    \item Les murs sont posés un par un sur des cases tirées au hasard ; leur nombre et celui des pastilles suivent la taille de la grille.
+    \item \textbf{Après chaque mur}, un parcours en largeur (BFS, classe \texttt{Connexite}) part d'une case libre et compte les cases atteintes. S'il en atteint moins que le nombre de cases libres, le mur isole une zone : il est \textbf{aussitôt retiré}.
+    \item Les positions de départ sont ensuite tirées sur des cases libres, distinctes et éloignées d'au moins 4 cases ; sur une petite grille, cet écart est réduit jusqu'à ce que tous les joueurs tiennent.
+    \item Les pastilles d'énergie sont enfin placées sur des cases libres.
 \end{enumerate}
+Le hasard vient d'une \textbf{graine} : la même graine redonne la même grille et la même partie, ce qui rend les tests reproductibles.
 
-\subsection{Balayage Linéaire des Tirs avec Masquage d'Obstacles}
-L'action de tir (horizontal ou vertical, modélisée via \texttt{LigneDeTir}) déploie un rayon balistique rectiligne d'une portée maximale $d$.
+\subsection{Calcul d'un Tir (\texttt{LigneDeTir})}
+Un tir horizontal (ou vertical) part de la case du tireur \textbf{des deux côtés} à la fois.
 \begin{itemize}[noitemsep]
-    \item L'algorithme itère pas-à-pas à partir de la case d'origine du tireur en progressant d'un vecteur unitaire $\vec{u} \in \{(1,0), (-1,0), (0,1), (0,-1)\}$.
-    \item À chaque étape $k \in [1, d]$, la case courante $P = P_{\text{tireur}} + k \cdot \vec{u}$ est analysée.
-    \item \textbf{Condition d'absorption par mur :} Si la case $P$ contient un mur ou dépasse les frontières du plateau, la propagation cesse immédiatement sans propager de dégâts au-delà.
-    \item \textbf{Condition d'impact :} Si un combattant adverse occupe la case $P$, le tir l'intercepte. La cible subit la réduction de points d'énergie paramétrée (annulée si son bouclier protecteur est actif), la munition du tireur est décomptée et la trajectoire s'interrompt (absence de perforation de plusieurs cibles).
+    \item De chaque côté, on avance case par case, à une distance $k = 1, 2, \ldots$ \textbf{strictement inférieure} à la portée $d$.
+    \item Un mur, ou le bord de la grille, arrête le tir de ce côté.
+    \item \textbf{Tous} les combattants rencontrés sont touchés (le tir traverse) ; le tireur ne l'est jamais. Un combattant protégé par son bouclier ne perd pas d'énergie.
+    \item Le tir coûte une munition ; les dégâts et la portée viennent de la configuration.
 \end{itemize}
 
 \subsection{Détonation des Engins : Contact Immédiat vs Compte à Rebours}
-La gestion des pièges repose sur deux cinématiques distinctes :
 \begin{itemize}[noitemsep]
-    \item \textbf{Mines de contact :} Une mine reste dormante sur sa case. Dès qu'un combattant pose le pied sur la case (fin d'un déplacement), l'engin explose instantanément, inflige les dégâts configurés au marcheur et disparaît du plateau.
-    \item \textbf{Bombes à retardement :} Une bombe est déposée avec un décompte temporel $t$ (nombre de cycles complets de tours). À la fin de chaque tour général, le décompte est décrémenté. Lorsque $t = 0$, la déflagration embrase la case centrale ainsi que l'ensemble de son \textbf{voisinage de Moore} (les 8 cases adjacentes, sous réserve d'obstacles). Tout combattant présent dans ce périmètre subit la déflagration. Si un joueur marche sur une bombe avant son terme, l'explosion est prématurée et immédiate.
+    \item \textbf{Mine :} elle reste sur sa case et explose dès qu'un combattant y entre ; elle ne touche que cette case. Le bouclier ne protège pas des mines.
+    \item \textbf{Bombe :} elle porte un compte à rebours $t$ (affiché sur la bombe). \textbf{Au début de chaque tour}, il diminue d'un ; à zéro, la bombe explose et touche sa case et les 8 cases voisines (les murs de la zone sont exclus). Un combattant qui entre sur une bombe la fait exploser aussitôt. Le bouclier protège des bombes.
 \end{itemize}
 
 \subsection{Mécanique Temporelle du Bouclier Protecteur}
-L'activation du bouclier soulève une difficulté de synchronisation : un bouclier activé au tour $T$ par un joueur $J$ doit le préserver contre toutes les agressions (tirs et bombes) jusqu'à ce que son propre tour suivant débute au tour $T+1$.
-L'algorithme implémenté délègue l'expiration du bouclier au début exact de la phase de décision du joueur dans la boucle d'etat de \texttt{Partie}, évitant qu'un combattant jouant en fin d'ordre ne voie sa protection se dissiper prématurément lors d'une réinitialisation globale de début de tour.
+Un bouclier activé par un joueur $J$ doit le protéger contre les tirs et les bombes jusqu'au début de son propre tour suivant. L'expiration est donc déclenchée au moment où $J$ reçoit à nouveau la main dans la boucle de la \texttt{Partie}, et non au début du tour général : un combattant qui joue en fin d'ordre garde ainsi sa protection pendant le passage de tous les autres.
 
 % ==============================================================================
-% 4. ROBOT ET TOURNOI EXPÉRIMENTAL
+% 4. ROBOTS ET TOURNOI
 % ==============================================================================
-\section{Robot \& Tournoi de Simulation}
+\section{Robots \& Tournoi de Simulation}\label{robots}
 
-Afin de mesurer la pertinence des algorithmes décisionnels, nous avons modélisé plusieurs stratégies autonomes implémentant \texttt{StrategieRobot} et déployé un banc de simulation statistique (\texttt{Tournoi} / \texttt{LanceurTournoi}) confrontant les robots sur des séries de parties.
+Le sujet demande une stratégie aléatoire puis au moins une stratégie plus fine. Nous en avons écrit quatre, qui implémentent \texttt{StrategieRobot}. Toutes reçoivent le \textbf{proxy} du robot : elles ne connaissent que les engins qu'il a le droit de voir.
 
 \subsection{Stratégies Développées}
 \begin{itemize}[noitemsep]
-    \item \textbf{Stratégie Aléatoire (\texttt{StrategieAleatoire})} : Sélectionne uniformément un coup licite parmi les actions permises sur l'état instantané du plateau. Sert d'étalon de base (\textit{baseline}).
-    \item \textbf{Stratégie Tactique (\texttt{StrategieTactique} \& \texttt{StrategieTacticien})} : S'appuie sur \texttt{AnalysePlateau}, \texttt{CarteMenaces} et \texttt{Navigation} pour évaluer par distance de Manhattan les pastilles d'énergie et les zones de danger. En cas de menace ou d'énergie critique, elle privilégie la retraite, le soin ou l'activation du bouclier.
-    \item \textbf{Stratégie Chasseresse (\texttt{StrategieChasseur})} : Traque la cible la plus vulnérable. Dès qu'un alignement cardinal sans obstacle est détecté à portée $d$, elle fait feu. En goulot d'étranglement, elle pose des mines pour interdire la fuite.
+    \item \textbf{Aléatoire (\texttt{StrategieAleatoire})} : tire au hasard un coup parmi les coups permis (\texttt{CatalogueActions}). Elle sert de référence et, parce qu'elle essaie tous les coups, a aidé à trouver des erreurs de règles.
+    \item \textbf{Tactique (\texttt{StrategieTactique})} : règles simples ; tirer si un ennemi est aligné sans mur entre eux, sinon poser une bombe cachée près d'un ennemi, et éviter les cases menacées par une bombe connue.
+    \item \textbf{Chasseur (\texttt{StrategieChasseur})} : règles par priorité, la première qui s'applique donne le coup : (1) un adversaire sans bouclier est dans la ligne de mire : tirer ; (2) ma case est dangereuse : fuir, sinon activer le bouclier ; (3) un adversaire est au contact : poser une bombe cachée ; (4) énergie basse : aller vers une pastille ; (5) sinon, avancer vers une case d'où tirer sur l'adversaire le plus proche.
+    \item \textbf{Tacticien (\texttt{StrategieTacticien})} : une \textbf{fonction d'utilité} note chaque coup permis et le robot joue le meilleur. Note = dégâts infligés + bonus d'élimination + énergie gagnée $-$ dégâts risqués $-$ coût en énergie + progrès vers l'objectif. Affaibli, il vise les pastilles ; en forme, une position de tir. Une « impatience » croissante l'empêche d'attendre indéfiniment.
 \end{itemize}
 
-\subsection{Résultats Empiriques du Tournoi (Banc de 100 Parties)}
-Les trois profils de robots ont été confrontés sur 100 parties automatisées (grille $10 \times 10$, densité d'obstacles 15\,\%, plafond fixé à 100 tours).
+Ces robots s'appuient sur trois outils partagés : une \textbf{carte des distances} (parcours en largeur depuis les objectifs, en contournant murs et pièges, classe \texttt{Navigation}), une \textbf{carte des menaces} (les dégâts risqués sur chaque case au prochain tour : lignes de tir, zones des bombes connues, mines) et des \textbf{soupçons} : si la pose d'un engin sur une case apparemment libre échoue, c'est qu'une mine invisible s'y trouve, et le robot l'évite désormais. Il déduit sans jamais lire d'information interdite.
+
+\subsection{Résultats du Tournoi}
+La classe \texttt{Tournoi} enchaîne des parties sans affichage, avec des grilles tirées au hasard et des positions de départ qui tournent d'une partie à l'autre. Résultats obtenus avec les paramètres par défaut (grille $10 \times 10$, 100 tours au plus) :
 
 \begin{center}
-\vspace{-0.2cm}
 \small
-\begin{tabular}{l c c c c}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm} c >{\raggedright\arraybackslash}X}
     \toprule
-    \textbf{Stratégie Robot} & \textbf{Taux de Victoire} & \textbf{PE Moyen Résiduel} & \textbf{Dégâts Infligés Moy.} & \textbf{Survie (Tours)} \\
+    \textbf{Affrontement} & \textbf{Parties} & \textbf{Victoires} \\
     \midrule
-    \textbf{StrategieChasseur}  & \textbf{58\,\%} & 64.2 PE & 142.0 PE & 48.6 \\
-    \textbf{StrategieTacticien} & \textbf{36\,\%} & 78.5 PE & 46.0 PE  & 45.1 \\
-    \textbf{StrategieAleatoire} & \textbf{6\,\%}  & 12.1 PE & 18.5 PE  & 19.3 \\
+    Les quatre stratégies ensemble & 400 & Tacticien 65,0\,\% · Chasseur 21,8\,\% · Aléatoire 7,3\,\% · Tactique 4,8\,\% · nuls 1,3\,\% \\
+    Chasseur contre Aléatoire & 300 & Chasseur 99,3\,\% · Aléatoire 0,3\,\% · nuls 0,3\,\% \\
+    Tacticien contre Aléatoire & 300 & Tacticien 99,7\,\% · Aléatoire 0,3\,\% \\
+    Tactique contre Aléatoire & 300 & Tactique 63,0\,\% · Aléatoire 36,7\,\% · nuls 0,3\,\% \\
+    Tacticien contre Chasseur & 300 & Tacticien 63,0\,\% · Chasseur 33,0\,\% · nuls 4,0\,\% \\
     \bottomrule
-\end{tabular}
-\vspace{-0.2cm}
+\end{tabularx}
 \end{center}
 
-\textbf{Interprétation des résultats :} \texttt{StrategieChasseur} domine le tournoi grâce à la létalité immédiate des tirs avant que les adversaires ne se retranchent. \texttt{StrategieTacticien} enregistre toutefois un reliquat moyen supérieur lors de ses victoires grâce au ramassage méthodique des pastilles et à l'esquive des menaces. \texttt{StrategieAleatoire} est rapidement éliminée par épuisement ou pièges.
-
-% ==============================================================================
-% 5. QUALITÉ LOGICIELLE & DÉMARCHE D'INGÉNIERIE
-% ==============================================================================
-\section{Qualité Logicielle \& Démarche d'Ingénierie}
-
-\subsection{Couverture de Tests et Méthodologie Arrange-Act-Assert (AAA)}
-Chaque fonctionnalité fait l'objet de tests automatisés sous \textbf{JUnit 5} et éxécuter via Maven :
-\begin{itemize}[noitemsep]
-    \item \textbf{Tests du Modèle :} Coordonnées bornées, application des dégâts, absorption par bouclier, conditions d'arrêt.
-    \item \textbf{Tests des Patrons :} Étanchéité du proxy (aucun engin masqué divulgué), polymorphisme des fabriques, invariance de la table Swing adaptée.
-    \item \textbf{Tests de Robustesse de la Configuration :} Injection de réglages corrompus dans \texttt{ChargeurConfiguration} avec repli automatique vers les valeurs saines.
-\end{itemize}
-
-\subsection{Conformité Statique Checkstyle}
-La configuration Checkstyle (\texttt{config/checkstyle.xml}) est intégrée à \texttt{mvn validate} et aux hooks Git (\texttt{pre-commit}) : limite stricte de 120 caractères, Javadoc sur chaque membre public, accolades obligatoires et encodage UTF-8 garanti sans aucun avertissement.
+\textbf{Interprétation :} les deux stratégies fines battent l'aléatoire dans presque toutes les parties. La fonction d'utilité du Tacticien l'emporte sur les règles fixes du Chasseur : elle compare toutes les options au lieu de s'arrêter à la première règle applicable. Dans la partie à quatre, la Tactique finit derrière l'Aléatoire alors qu'elle le bat en face-à-face : ses règles la poussent au contact des adversaires, où les deux robots fins la neutralisent en premier.
 
 % ==============================================================================
 % 6. BILAN INDIVIDUEL ET RÉPARTITION DU TRAVAIL
 % ==============================================================================
 \section{Bilan Individuel \& Répartition des Contributions}
 
-Conformément aux modalités du contrôle continu, chaque membre de l'équipe a pris en charge un ensemble équilibré de User Stories sur une branche Git dédiée avec revue systématique par un autre élève avant intégration sur \texttt{master}.
+Chaque membre de l'équipe a pris en charge un ensemble de User Stories (suivies sur Redmine), développées chacune sur une branche Git dédiée puis fusionnées sur \texttt{master} après vérification.
 
 \vspace{0.15cm}
 \noindent
 {\footnotesize
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.3cm} >{\raggedleft\arraybackslash}p{2.3cm}}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm}}
     \toprule
     Membre & Rôles \& Chantiers & Patrons Clés \\
     \midrule
-    Boris AMOUSSOU & Diffuseur d'événements, Proxy joueur, Vues Swing & Observer, Proxy, MVC \\
-    Hector AKPO & Remplisage de la grille, Tirs, Mines \& Bombes, Java Doc / Doc, UML & Strategy, Command \\
-    Corentin JAYET & Paramétrage, Fabriques, Déplacement, Bouclier, Ordre, JTable, Console, Rapport & Factory Method, Command, State, Strategy, Adapter \\
-    Tobi OLADIKPIKPO & Grille \& position, Moteur tour, Elimination \& Victoire, Robot Aléatoire, IA, Livraison & Strategy, Command \\
+    Boris AMOUSSOU & Diffuseur d'événements, Proxy joueur, Vues Swing, joueur humain, animations & Observer, Proxy, MVC \\
+    Hector AKPO & Remplissage de la grille, Tirs, Mines \& Bombes, Javadoc, diagrammes UML, tournoi & Strategy, Command \\
+    Corentin JAYET & Paramétrage, Fabriques, Déplacement, Bouclier, JTable, Console, Rapport & Factory Method, Command, Strategy, Adapter \\
+    Tobi OLADIKPIKPO & Grille \& position, Moteur de tours, Élimination \& Victoire, Robots (Aléatoire, Chasseur, Tacticien), intégration, Livraison & Strategy, Command, Proxy \\
     \bottomrule
 \end{tabularx}
 }
-\vspace{0.15cm}
 
+\subsection*{Limites et pistes d'évolution}
+\begin{itemize}[noitemsep]
+    \item L'ordre aléatoire est implémenté et testé ; le choix entre ordre fixe et aléatoire n'est pas encore proposé dans \texttt{bastion.properties}.
+    \item Les caractéristiques des quatre types sont fixées dans leurs fabriques ; elles pourraient être lues dans la configuration.
+    \item Grâce au proxy et aux événements filtrés, une version en réseau n'aurait qu'à envoyer à chaque client les événements de son proxy.
+\end{itemize}
 
 % ==============================================================================
-% 7. ANNEXES : ILLUSTRATIONS ET CAPTURES D'ÉCRAN
+% ANNEXES
 % ==============================================================================
 \newpage
 \appendix
 \section{Annexes : Illustrations de l'Application}
 
-\subsection{Mode Console Interactif ASCII (Plein Terminal sans Swing)}
-L'application Bastion peut être lancée sans serveur d'affichage graphique via l'argument \texttt{--console} (\texttt{java -jar target/bastion.jar --console}). Le moteur instancie \texttt{PartieConsole} qui transcrit la bataille sur la sortie standard :
+\subsection{La Fenêtre de l'Arbitre}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth,keepaspectratio]{captures/arbitre.png}
+    \caption{Tour 6 : le plateau avec les mines et bombes de tous les joueurs (le chiffre sur une bombe est son compte à rebours), les cartes des combattants, le journal et le JTable de l'Adapter}
+\end{figure}
 
-\begin{center}
-\begin{tcolorbox}[colback=black,coltext=white,fontupper=\ttfamily\small,arc=1mm,title=Aperçu d'une manche en Mode Console]
-· La bataille commence !\\
-· — Tour 1 —\\
-· Au tour de Atlas (Colosse)\\
-\ \\
-\ \ / A B C D E F G H I J \\
-\ 1 1 . . . . . . . . . \\
-\ 2 . . . . + . . . . . \\
-\ 3 . . . \# . . . . . . \\
-\ 4 . . . \# . . . . . . \\
-\ 5 . . . . . \# . . . . \\
-\ 6 . . + . . . . . . . \\
-\ 7 . . . . . . . . . . \\
-\ 8 . . . . . . . . . . \\
-\ 9 . . . . . . . . . . \\
-10 . . . . . . . . . 2 \\
-\ \\
-{[1]} Atlas : 150 PE | mines: 1 | bombes: 1 | tirs: 5 [Bouclier: NON]\\
-{[2]} Lyra\ \ : 110 PE | mines: 3 | bombes: 2 | tirs: 9 [Bouclier: NON]\\
-> Commande (s=action suivante, t=tour complet, f=fin de partie, q=quitter) :
+\subsection{Le Proxy en Action}
+Même instant de la même partie. L'arbitre voit les sept engins posés ; Bravo ne voit que ses deux engins (cerclés de jaune, sa couleur) : les mines cachées d'Alpha, de Charlie et de Delta n'apparaissent pas dans sa fenêtre.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.54\textwidth,keepaspectratio]{captures/arbitre.png}\hfill
+    \includegraphics[width=0.40\textwidth,keepaspectratio]{captures/vue-bravo.png}
+    \caption{À gauche, la fenêtre de l'arbitre ; à droite, la fenêtre de Bravo, branchée sur son proxy}
+\end{figure}
+
+\subsection{Le Joueur Humain}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.46\textwidth,keepaspectratio]{captures/choix-combattant.png}\hfill
+    \includegraphics[width=0.50\textwidth,keepaspectratio]{captures/humain.png}
+    \caption{Avec \texttt{-{}-humain} : choix du nom et du type, puis la fenêtre du joueur. Les boutons affichent les munitions restantes ; les flèches déplacent le combattant, H et V tirent, M et B posent une mine ou une bombe (C : cachée ou visible), S active le bouclier, Espace passe le tour}
+\end{figure}
+
+\subsection{Fin de Partie}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth,keepaspectratio]{captures/fin.png}
+    \caption{Le vainqueur est annoncé à l'arbitre ; chaque joueur voit « Victoire », « Défaite » ou « Éliminé »}
+\end{figure}
+
+\subsection{Mode Console (sans Swing)}
+\texttt{java -jar dist/bastion.jar -{}-console 7} joue la même partie dans le terminal (\# mur, + pastille, chiffres = combattants ; m/b engin caché, M/B engin visible). Début réel d'une partie :
+\begin{tcolorbox}[colback=black,coltext=white,arc=1mm,title=Mode console — graine 7]
+\small
+\begin{verbatim}
+   A B C D E F G H I J
+ 1 . . # . # . . . . .
+ 2 . . . . . . . . # .
+ 3 . . . . # + . . . +
+ 4 . # . 3 . + . + . .
+ 5 . . . . . . . . . .
+ 6 + . # . # . . . . .
+ 7 . 2 + . # . . . . .
+ 8 . . . . . . . . . #
+ 9 . # . . # . 4 . . #
+10 1 . . . . . . . . .
+
+[1] Alpha : 22 PE | mines 3 | bombes 2 | tirs 9
+[2] Bravo : 19 PE | mines 6 | bombes 5 | tirs 3
+[3] Charlie : 17 PE | mines 1 | bombes 1 | tirs 16
+[4] Delta : 30 PE | mines 1 | bombes 1 | tirs 5
+> (s = coup suivant, t = tour, f = fin, q = quitter)
+\end{verbatim}
 \end{tcolorbox}
-\end{center}
 
-\subsection{Interface Graphique Swing (Arbitre vs Vue Subjective Joueur)}
-L'interface graphique principale (\texttt{FenetrePrincipale} et \texttt{FenetreJoueur}) instancie les composants Swing suivants :
-\begin{itemize}[noitemsep]
-    \item \textbf{Vue Arbitre (Fenêtre Maître) :} Grille bidimensionnelle (\texttt{PanneauPlateau}) avec rendu tuilé complet de toutes les entités, incluant les mines et bombes enfouies par tous les joueurs.
-    \item \textbf{Vues Joueurs (Fenêtres Déportées) :} Chaque joueur dispose d'une fenêtre subjective connectée à son \texttt{ProxyPlateauJoueur}, ne dessinant que les engins qui lui sont légitimes.
-    \item \textbf{Tableau d'Arsenal :} Composant \texttt{JTable} (\texttt{TableauCombattants}) synchronisé via le \texttt{ModeleTableauCombattants}.
-\end{itemize}
-
-\subsection{Diagramme de Séquence du Tour de Jeu (US29)}
-Le diagramme ci-dessous illustre l'orchestration complète d'un tour : sélection du combattant, décision du pilote (Robot/Humain), exécution atomique de l'\texttt{Action} et diffusion asynchrone des événements aux vues :
-
+\subsection{Lancement et Réglages}
 \begin{center}
-    \includegraphics[width=0.88\textwidth,height=5.8cm,keepaspectratio]{uml/07-sequence-tour-de-jeu.png}
+\small
+\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{6.4cm} X}
+    \toprule
+    \normalfont\textbf{Commande} & \textbf{Effet} \\
+    \midrule
+    java -jar bastion.jar & partie entre robots ; « Vues des joueurs » ouvre une fenêtre par joueur \\
+    java -jar bastion.jar 42 & même chose avec la graine 42 : la même graine rejoue la même partie \\
+    java -jar bastion.jar -{}-humain & on choisit son nom et son type, puis on joue contre les robots \\
+    -{}-humain -{}-nom Tobi -{}-type sapeur & même chose sans la fenêtre de choix \\
+    java -jar bastion.jar -{}-console & partie en mode texte \\
+    \bottomrule
+\end{tabularx}
 \end{center}
+Les réglages se changent dans \texttt{dist/bastion.properties} (par exemple \texttt{joueurs.nombre=6}, \texttt{grille.largeur=14}, \texttt{tir.degats=10}), puis on relance le jeu ; au démarrage, le jeu indique dans le terminal quel fichier il a lu.
+
+% ------------------------------------------------------------------------------
+\begin{landscape}
+\subsection{Diagramme de Séquence d'un Tour de Jeu}
+Un clic sur « Suivant » : le robot décide à travers son proxy, la partie vérifie puis exécute l'action, prévient la vue, puis passe la main au combattant suivant.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=12.6cm,keepaspectratio]{diagrammes/sequence-tour.png}
+    \caption{Déroulement d'un tour de jeu (un robot qui tire)}
+\end{figure}
+\end{landscape}
+
+% ------------------------------------------------------------------------------
+\begin{landscape}
+\subsection{Diagrammes de Classes Détaillés du Modèle}\label{annexe-classes}
+Générés à partir du code source : chaque classe avec ses attributs, ses constructeurs et ses méthodes non privées (\texttt{+} public, \texttt{\#} protégé, $\sim$ paquet, \texttt{-} privé ; souligné : statique).
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=12.6cm,keepaspectratio]{diagrammes/annexe-partie.png}
+    \caption{La classe \texttt{Partie} et l'interface \texttt{Plateau}}
+\end{figure}
+\end{landscape}
+
+\begin{landscape}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=14.5cm,keepaspectratio]{diagrammes/annexe-partie-suite.png}
+    \caption{Le reste du paquet \texttt{modele.partie}}
+\end{figure}
+\end{landscape}
+
+\begin{landscape}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=14.5cm,keepaspectratio]{diagrammes/annexe-action.png}
+    \caption{Paquet \texttt{modele.action}}
+\end{figure}
+\end{landscape}
+
+\begin{landscape}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=14.5cm,keepaspectratio]{diagrammes/annexe-combattant.png}
+    \caption{Paquet \texttt{modele.combattant}}
+\end{figure}
+\end{landscape}
+
+\begin{landscape}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=14.5cm,keepaspectratio]{diagrammes/annexe-grille.png}
+    \caption{Paquets \texttt{modele.grille}, \texttt{modele.engin} et \texttt{modele.generation}}
+\end{figure}
+\end{landscape}
+
+\begin{landscape}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=14.5cm,keepaspectratio]{diagrammes/annexe-evenement.png}
+    \caption{Paquet \texttt{modele.evenement}}
+\end{figure}
+\end{landscape}
 
 \end{document}
