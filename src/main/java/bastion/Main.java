@@ -2,6 +2,7 @@ package bastion;
 
 import bastion.config.ChargeurConfiguration;
 import bastion.config.ConfigurationJeu;
+import bastion.console.LanceurTournoi;
 import bastion.console.PartieConsole;
 import bastion.controleur.ControleurAuto;
 import bastion.controleur.ControleurHumain;
@@ -55,6 +56,10 @@ import javax.swing.SwingUtilities;
  * <p>Usage : {@code java -jar bastion.jar [graine]}. Avec la même graine, on rejoue la même partie.
  *
  * <p>Avec {@code --console}, la partie se joue dans le terminal (US23), sans Swing.
+ *
+ * <p>Avec {@code --tournoi [parties] [strategies]}, les robots s'affrontent sur de nombreuses
+ * parties sans affichage et le programme donne le taux de victoire de chaque stratégie
+ * (US21), par exemple {@code --tournoi 300 chasseur,tacticien}.
  */
 public final class Main {
 
@@ -283,6 +288,8 @@ public final class Main {
         boolean modeConsole = false;
         FabriqueCombattant typeHumain = null;
         String nomHumain = null;
+        Integer partiesTournoi = null;
+        String strategiesTournoi = null;
         long graine = System.currentTimeMillis();
         for (int i = 0; i < args.length; i++) {
             String argument = args[i];
@@ -296,9 +303,24 @@ public final class Main {
                         "type inconnu : " + nom + " (soldat, sapeur, tireur ou colosse)"));
             } else if ("--nom".equals(argument) && i + 1 < args.length) {
                 nomHumain = args[++i];
+            } else if ("--tournoi".equals(argument)) {
+                partiesTournoi = LanceurTournoi.PARTIES_DEFAUT;
+                if (i + 1 < args.length && args[i + 1].matches("\\d+")) {
+                    partiesTournoi = Integer.parseInt(args[++i]);
+                }
+                if (i + 1 < args.length && args[i + 1].matches(".*[a-zA-Z].*") && !args[i + 1].startsWith("--")) {
+                    strategiesTournoi = args[++i];
+                }
             } else {
                 graine = Long.parseLong(argument);
             }
+        }
+        if (partiesTournoi != null) {
+            // US21 : des parties entre robots sans aucun affichage, pour comparer les stratégies
+            System.out.println("Tournoi de " + partiesTournoi + " parties. Graine : " + graine);
+            System.out.println(LanceurTournoi.jouer(ChargeurConfiguration.charger(), partiesTournoi,
+                    strategiesTournoi, graine).resume());
+            return;
         }
         if (modeConsole) {
             // US23 : la même partie et les mêmes robots, affichés dans le terminal (aucun Swing)

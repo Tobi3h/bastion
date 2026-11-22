@@ -11,6 +11,9 @@ import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.combattant.FabriqueColosse;
 import bastion.modele.grille.Position;
 import bastion.modele.plateau.Plateau;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -189,5 +192,21 @@ class MainTest {
         assertTrue(Main.nomDuJoueur("Un nom vraiment beaucoup trop long").length() <= 16);
         assertEquals("Bravo (toi)", Main.nomDuJoueur("Bravo"));
         assertEquals("Tobi", Main.nomDuJoueur("  Tobi "));
+    }
+
+    @Test
+    void lOptionTournoiAfficheLesResultatsDesStrategiesChoisies() {
+        ByteArrayOutputStream sortie = new ByteArrayOutputStream();
+        PrintStream avant = System.out;
+        System.setOut(new PrintStream(sortie, true, StandardCharsets.UTF_8));
+        try {
+            Main.main(new String[] {"--tournoi", "4", "chasseur,aleatoire", "7"});
+        } finally {
+            System.setOut(avant);
+        }
+        String texte = sortie.toString(StandardCharsets.UTF_8);
+        assertTrue(texte.contains("(4 parties)"), texte);
+        assertTrue(texte.contains("Chasseur"), texte);
+        assertTrue(texte.contains("Aleatoire"), texte);
     }
 }
