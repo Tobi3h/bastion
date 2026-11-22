@@ -1,0 +1,130 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #1A365D
+skinparam classBorderThickness 1.2
+skinparam classHeaderBackgroundColor #E8EEF6
+skinparam arrowColor #1A365D
+hide circle
+
+class ActionImpossible <<record>> {
+  - combattant : EtatCombattant
+  - raison : String
+  --
+}
+class BouclierActive <<record>> {
+  - combattant : EtatCombattant
+  --
+}
+class BouclierExpire <<record>> {
+  - combattant : EtatCombattant
+  --
+}
+class CombattantAPasse <<record>> {
+  - combattant : EtatCombattant
+  --
+}
+class CombattantDeplace <<record>> {
+  - combattant : EtatCombattant
+  - depart : Position
+  - arrivee : Position
+  --
+}
+class CombattantElimine <<record>> {
+  - combattant : EtatCombattant
+  --
+}
+class CombattantTouche <<record>> {
+  - combattant : EtatCombattant
+  - degats : int
+  --
+}
+class DiffuseurEvenements {
+  - ecouteurs : List<EcouteurPartie>
+  --
+  + ajouter(ecouteur : EcouteurPartie) : void
+  + retirer(ecouteur : EcouteurPartie) : void
+  + notifier(evenement : Evenement) : void
+  + nombreEcouteurs() : int
+}
+interface EcouteurPartie <<interface>> {
+  --
+  + evenementSurvenu(evenement : Evenement) : void
+}
+class EnginPose <<record>> {
+  - poseur : EtatCombattant
+  - engin : EtatEngin
+  --
+  + estVisiblePar(identifiantJoueur : int) : boolean
+}
+interface Evenement <<interface>> {
+  --
+  + estVisiblePar(identifiantJoueur : int) : boolean
+}
+class Explosion <<record>> {
+  - engin : EtatEngin
+  - zone : Set<Position>
+  - touches : List<EtatCombattant>
+  --
+}
+class MunitionsEpuisees <<record>> {
+  - combattant : EtatCombattant
+  - arme : String
+  --
+  + estVisiblePar(identifiantJoueur : int) : boolean
+}
+class PartieCommencee <<record>> {
+  --
+}
+class PartieTerminee <<record>> {
+  - vainqueurOuNull : EtatCombattant
+  - nombreTours : int
+  --
+  + vainqueur() : Optional<EtatCombattant>
+}
+class PastilleRamassee <<record>> {
+  - combattant : EtatCombattant
+  - position : Position
+  - energie : int
+  --
+}
+class TirEffectue <<record>> {
+  - tireur : EtatCombattant
+  - horizontal : boolean
+  - trajectoire : List<Position>
+  - touches : List<EtatCombattant>
+  --
+}
+class TourCommence <<record>> {
+  - numero : int
+  --
+}
+class TourDuCombattant <<record>> {
+  - combattant : EtatCombattant
+  - tour : int
+  --
+}
+ActionImpossible -[hidden]right- BouclierActive
+BouclierActive -[hidden]right- BouclierExpire
+BouclierExpire -[hidden]right- CombattantAPasse
+ActionImpossible -[hidden]down- CombattantDeplace
+CombattantDeplace -[hidden]right- CombattantElimine
+CombattantElimine -[hidden]right- CombattantTouche
+CombattantTouche -[hidden]right- DiffuseurEvenements
+CombattantDeplace -[hidden]down- EcouteurPartie
+EcouteurPartie -[hidden]right- EnginPose
+EnginPose -[hidden]right- Evenement
+Evenement -[hidden]right- Explosion
+EcouteurPartie -[hidden]down- MunitionsEpuisees
+MunitionsEpuisees -[hidden]right- PartieCommencee
+PartieCommencee -[hidden]right- PartieTerminee
+PartieTerminee -[hidden]right- PastilleRamassee
+MunitionsEpuisees -[hidden]down- TirEffectue
+TirEffectue -[hidden]right- TourCommence
+TourCommence -[hidden]right- TourDuCombattant
+@enduml

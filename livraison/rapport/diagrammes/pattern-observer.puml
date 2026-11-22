@@ -1,0 +1,22 @@
+@startuml
+!include style.iuml
+class Partie
+class DiffuseurEvenements
+interface EcouteurPartie <<interface>>
+class SuiviPartie
+class PartieConsole
+class ModeleTableauCombattants
+interface "SuiviPartie.Observateur" as Obs <<interface>>
+class PanneauPlateau
+class JournalEvenements
+class TableauCombattants
+Partie *-- "1" DiffuseurEvenements
+DiffuseurEvenements o-- "*" EcouteurPartie : étage 1
+EcouteurPartie <|.. SuiviPartie
+EcouteurPartie <|.. PartieConsole
+EcouteurPartie <|.. ModeleTableauCombattants
+SuiviPartie o-- "*" Obs : étage 2
+Obs <|.. PanneauPlateau
+Obs <|.. JournalEvenements
+Obs <|.. TableauCombattants
+@enduml

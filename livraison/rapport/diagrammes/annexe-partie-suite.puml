@@ -1,0 +1,62 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #1A365D
+skinparam classBorderThickness 1.2
+skinparam classHeaderBackgroundColor #E8EEF6
+skinparam arrowColor #1A365D
+hide circle
+
+class LigneDeTir {
+  --
+  + {static} cibles(grille : Grille, combattants : List<C>, origine : Position, horizontal : boolean, portee : int) : List<C>
+  + {static} trajectoire(grille : Grille, origine : Position, horizontal : boolean, portee : int) : List<Position>
+}
+class OrdreAleatoire {
+  - generateur : Random
+  --
+  + OrdreAleatoire()
+  + OrdreAleatoire(graine : long)
+  + OrdreAleatoire(generateur : Random)
+  + ordonner(vivants : List<C>) : List<C>
+}
+class OrdreFixe {
+  --
+  + ordonner(vivants : List<C>) : List<C>
+}
+class ProxyPlateauJoueur {
+  - plateauReel : Plateau
+  - identifiantJoueur : int
+  - abonnes : DiffuseurEvenements
+  - relais : EcouteurPartie
+  --
+  + ProxyPlateauJoueur(plateauReel : Plateau, identifiantJoueur : int)
+  + identifiantJoueur() : int
+  + nombreLignes() : int
+  + nombreColonnes() : int
+  + estMur(position : Position) : boolean
+  + aPastille(position : Position) : boolean
+  + combattants() : List<EtatCombattant>
+  + combattantEn(position : Position) : Optional<EtatCombattant>
+  + engins() : List<EtatEngin>
+  + numeroTour() : int
+  + combattantCourant() : Optional<EtatCombattant>
+  + estTerminee() : boolean
+  + vainqueur() : Optional<EtatCombattant>
+  + ajouterEcouteur(ecouteur : EcouteurPartie) : void
+  + retirerEcouteur(ecouteur : EcouteurPartie) : void
+}
+interface StrategieOrdre <<interface>> {
+  --
+  + ordonner(vivants : List<C>) : List<C>
+}
+LigneDeTir -[hidden]right- OrdreAleatoire
+OrdreAleatoire -[hidden]right- OrdreFixe
+LigneDeTir -[hidden]down- ProxyPlateauJoueur
+ProxyPlateauJoueur -[hidden]right- StrategieOrdre
+@enduml

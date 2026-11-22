@@ -1,0 +1,86 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #1A365D
+skinparam classBorderThickness 1.2
+skinparam classHeaderBackgroundColor #E8EEF6
+skinparam arrowColor #1A365D
+hide circle
+
+interface Action <<interface>> {
+  --
+  + estPermise(plateau : Plateau, acteur : EtatCombattant) : boolean
+  + executer(contexte : ContexteAction, acteur : EtatCombattant) : void
+  + decrire() : String
+  + raisonRefus(plateau : Plateau, acteur : EtatCombattant) : String
+}
+class ActiverBouclier {
+  --
+  + estPermise(plateau : Plateau, acteur : EtatCombattant) : boolean
+  + executer(contexte : ContexteAction, acteur : EtatCombattant) : void
+  + decrire() : String
+}
+class CatalogueActions {
+  --
+  + {static} actionsPermises(plateau : Plateau, acteur : EtatCombattant) : List<Action>
+}
+interface ContexteAction <<interface>> {
+  --
+  + deplacer(acteur : EtatCombattant, direction : Direction) : void
+  + poserEngin(acteur : EtatCombattant, cible : Position, estBombe : boolean, visiblePourTous : boolean) : void
+  + tirer(acteur : EtatCombattant, horizontal : boolean) : void
+  + activerBouclier(acteur : EtatCombattant) : void
+  + passer(acteur : EtatCombattant) : void
+}
+class Deplacer {
+  - direction : Direction
+  --
+  + Deplacer(direction : Direction)
+  + direction() : Direction
+  + estPermise(plateau : Plateau, acteur : EtatCombattant) : boolean
+  + executer(contexte : ContexteAction, acteur : EtatCombattant) : void
+  + decrire() : String
+}
+class Passer {
+  --
+  + estPermise(plateau : Plateau, acteur : EtatCombattant) : boolean
+  + executer(contexte : ContexteAction, acteur : EtatCombattant) : void
+  + decrire() : String
+}
+class PoserEngin {
+  - cible : Position
+  - bombe : boolean
+  - visiblePourTous : boolean
+  --
+  + PoserEngin(cible : Position, bombe : boolean, visiblePourTous : boolean)
+  + cible() : Position
+  + estBombe() : boolean
+  + estVisiblePourTous() : boolean
+  + estPermise(plateau : Plateau, acteur : EtatCombattant) : boolean
+  + executer(contexte : ContexteAction, acteur : EtatCombattant) : void
+  + decrire() : String
+  + raisonRefus(plateau : Plateau, acteur : EtatCombattant) : String
+}
+class Tirer {
+  - horizontal : boolean
+  --
+  + Tirer(horizontal : boolean)
+  + estHorizontal() : boolean
+  + estPermise(plateau : Plateau, acteur : EtatCombattant) : boolean
+  + executer(contexte : ContexteAction, acteur : EtatCombattant) : void
+  + decrire() : String
+  + raisonRefus(plateau : Plateau, acteur : EtatCombattant) : String
+}
+Action -[hidden]right- ActiverBouclier
+Action -[hidden]down- CatalogueActions
+CatalogueActions -[hidden]right- ContexteAction
+CatalogueActions -[hidden]down- Deplacer
+Deplacer -[hidden]right- Passer
+Deplacer -[hidden]down- PoserEngin
+PoserEngin -[hidden]right- Tirer
+@enduml

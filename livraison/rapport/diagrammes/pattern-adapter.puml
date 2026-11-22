@@ -1,0 +1,12 @@
+@startuml
+!include style.iuml
+class JTable
+abstract class AbstractTableModel <<abstract>>
+class ModeleTableauCombattants
+interface EcouteurPartie <<interface>>
+interface Plateau <<interface>>
+JTable --> "1" AbstractTableModel : affiche
+AbstractTableModel <|-- ModeleTableauCombattants
+EcouteurPartie <|.. ModeleTableauCombattants
+ModeleTableauCombattants --> "1" Plateau : adapte
+@enduml

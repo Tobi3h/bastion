@@ -1,0 +1,39 @@
+@startuml
+!include style.iuml
+interface Plateau <<interface>>
+class ProxyPlateauJoueur
+interface ContexteAction <<interface>>
+interface Action <<interface>>
+class Partie
+interface EtatCombattant <<interface>>
+interface Combattant <<interface>>
+class CombattantBase
+class ProfilCombattant <<record>>
+interface EtatEngin <<interface>>
+class Engin
+class Grille
+class Pastille
+interface StrategieOrdre <<interface>>
+class DiffuseurEvenements
+interface EcouteurPartie <<interface>>
+
+Plateau <|-down- ContexteAction
+Plateau <|.down. ProxyPlateauJoueur
+ProxyPlateauJoueur -up-> "1" Plateau : plateauReel
+ContexteAction <|.down. Partie
+Partie .up.> Action : jouer()
+
+Partie o-left- "2..*" Combattant
+EtatCombattant <|-down- Combattant
+Combattant <|.down. CombattantBase
+CombattantBase -down-> "1" ProfilCombattant
+
+Partie *-right- "*" Engin
+EtatEngin <|.down. Engin
+
+Partie *-down- "1" Grille
+Grille *-down- "*" Pastille
+Partie -down-> "1" StrategieOrdre
+Partie *-down- "1" DiffuseurEvenements
+DiffuseurEvenements o-down- "*" EcouteurPartie
+@enduml

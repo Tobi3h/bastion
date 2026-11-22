@@ -1,0 +1,20 @@
+@startuml
+!include style.iuml
+class Main
+abstract class FabriqueCombattant <<abstract>>
+class FabriqueSoldat
+class FabriqueSapeur
+class FabriqueTireurElite
+class FabriqueColosse
+interface Combattant <<interface>>
+class CombattantBase
+class ProfilCombattant <<record>>
+Main ..> FabriqueCombattant : recrute avec
+FabriqueCombattant <|-- FabriqueSoldat
+FabriqueCombattant <|-- FabriqueSapeur
+FabriqueCombattant <|-- FabriqueTireurElite
+FabriqueCombattant <|-- FabriqueColosse
+FabriqueCombattant ..> Combattant : crée
+Combattant <|.. CombattantBase
+CombattantBase --> "1" ProfilCombattant
+@enduml
