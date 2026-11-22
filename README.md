@@ -3,7 +3,7 @@
 Jeu de stratégie au tour par tour sur grille, de 2 à n combattants.
 Projet de CC de Génie Logiciel (L3 Info, SINFL5A1, Université de Caen).
 
-**Équipe** : Boris AMOUSSOU · Hector AKPO · Corentin JAYET · Tobi OLADIKPIKPO (coordination)
+**Équipe** : Boris AMOUSSOU · Kotchikpa AKPO · Corentin JAYET · Tobi OLADIKPIKPO (coordination)
 
 ---
 
