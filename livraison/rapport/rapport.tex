@@ -77,7 +77,6 @@
     \raggedleft
     \small \textbf{Remise du CC SINFL5A1}\\[0.1cm]
     \footnotesize Échéance : 23 nov. 2026 à 13h\\[0.1cm]
-    \footnotesize Version du rapport : 22 nov. 2026\\[0.1cm]
 \end{minipage}
 
 \vspace{0.3cm}
@@ -120,7 +119,7 @@ Le code est découpé en paquets. Le \textbf{modèle} (\texttt{bastion.modele}) 
 Toutes les dépendances vont vers le modèle, jamais dans l'autre sens : le modèle ne dépend que de \texttt{config}, un simple objet de paramètres. La preuve concrète est le mode console, qui joue la même partie, avec les mêmes robots, sans aucune classe Swing.
 
 \subsection{Vérification Automatique}
-Le projet compte \textbf{349 tests JUnit 5} répartis dans 57 classes de test. Une grande partie du modèle a été écrite en commençant par le test (TDD) : on écrit le test, on le voit échouer, puis on écrit le code. La commande \texttt{mvn verify} vérifie le style du code avec Checkstyle (Javadoc sur les méthodes publiques, conventions de nommage), compile et lance tous les tests. Des scripts Git la lancent automatiquement avant chaque commit et chaque fusion : un commit qui casse un test est refusé.
+Le projet compte \textbf{359 tests JUnit 5} répartis dans 58 classes de test. Une grande partie du modèle a été écrite en commençant par le test (TDD) : on écrit le test, on le voit échouer, puis on écrit le code. La commande \texttt{mvn verify} vérifie le style du code avec Checkstyle (Javadoc sur les méthodes publiques, conventions de nommage), compile et lance tous les tests. Des scripts Git la lancent automatiquement avant chaque commit et chaque fusion : un commit qui casse un test est refusé.
 
 % ==============================================================================
 % 2. LE MODÈLE ET SES PATRONS DE CONCEPTION
@@ -215,7 +214,7 @@ Les quatre types portent des noms de rôles militaires, choisis pour que le joue
 \subsection{Pattern Strategy : Algorithmes Interchangeables}
 Le patron \textbf{Strategy} est exploité à trois niveaux :
 \begin{enumerate}[noitemsep]
-    \item \textbf{Ordre de passage (\texttt{StrategieOrdre})} : ordre fixe (\texttt{OrdreFixe}) ou tiré au hasard à chaque tour (\texttt{OrdreAleatoire}, qui accepte une graine pour rejouer une partie à l'identique).
+    \item \textbf{Ordre de passage (\texttt{StrategieOrdre})} : ordre fixe (\texttt{OrdreFixe}) ou tiré au hasard à chaque tour (\texttt{OrdreAleatoire}, qui accepte une graine pour rejouer une partie à l'identique). Le choix se fait dans \texttt{bastion.properties} avec \texttt{partie.ordre=fixe} ou \texttt{partie.ordre=aleatoire}.
     \item \textbf{Remplissage de la grille (\texttt{GridGenerator})} : murs, pastilles et positions de départ (\texttt{GenerateurAleatoire}, section~\ref{generation}).
     \item \textbf{Comportement des robots (\texttt{StrategieRobot})} : quatre stratégies comparables dans un tournoi (section~\ref{robots}).
 \end{enumerate}
@@ -286,7 +285,7 @@ Le sujet demande une stratégie aléatoire puis au moins une stratégie plus fin
 Ces robots s'appuient sur trois outils partagés : une \textbf{carte des distances} (parcours en largeur depuis les objectifs, en contournant murs et pièges, classe \texttt{Navigation}), une \textbf{carte des menaces} (les dégâts risqués sur chaque case au prochain tour : lignes de tir, zones des bombes connues, mines) et des \textbf{soupçons} : si la pose d'un engin sur une case apparemment libre échoue, c'est qu'une mine invisible s'y trouve, et le robot l'évite désormais. Il déduit sans jamais lire d'information interdite.
 
 \subsection{Résultats du Tournoi}
-La classe \texttt{Tournoi} enchaîne des parties sans affichage, avec des grilles tirées au hasard et des positions de départ qui tournent d'une partie à l'autre. Résultats obtenus avec les paramètres par défaut (grille $10 \times 10$, 100 tours au plus) :
+La classe \texttt{Tournoi} enchaîne des parties sans affichage, avec des grilles tirées au hasard et des positions de départ qui tournent d'une partie à l'autre. Résultats obtenus avec les paramètres par défaut (grille $10 \times 10$, 100 tours au plus). On peut refaire ces mesures avec \texttt{java -jar bastion.jar -{}-tournoi 300}, éventuellement suivi des stratégies voulues (par exemple \texttt{chasseur,tacticien}) :
 
 \begin{center}
 \small
@@ -330,7 +329,6 @@ Chaque membre de l'équipe a pris en charge un ensemble de User Stories (suivies
 
 \subsection*{Limites et pistes d'évolution}
 \begin{itemize}[noitemsep]
-    \item L'ordre aléatoire est implémenté et testé ; le choix entre ordre fixe et aléatoire n'est pas encore proposé dans \texttt{bastion.properties}.
     \item Les caractéristiques des quatre types sont fixées dans leurs fabriques ; elles pourraient être lues dans la configuration.
     \item Grâce au proxy et aux événements filtrés, une version en réseau n'aurait qu'à envoyer à chaque client les événements de son proxy.
 \end{itemize}
@@ -410,10 +408,12 @@ Même instant de la même partie. L'arbitre voit les sept engins posés ; Bravo 
     java -jar bastion.jar -{}-humain & on choisit son nom et son type, puis on joue contre les robots \\
     -{}-humain -{}-nom Tobi -{}-type sapeur & même chose sans la fenêtre de choix \\
     java -jar bastion.jar -{}-console & partie en mode texte \\
+    java -jar bastion.jar -{}-tournoi 300 & 300 parties entre les quatre stratégies de robots, sans affichage \\
+    -{}-tournoi 300 chasseur,tacticien & tournoi limité aux stratégies choisies \\
     \bottomrule
 \end{tabularx}
 \end{center}
-Les réglages se changent dans \texttt{dist/bastion.properties} (par exemple \texttt{joueurs.nombre=6}, \texttt{grille.largeur=14}, \texttt{tir.degats=10}), puis on relance le jeu ; au démarrage, le jeu indique dans le terminal quel fichier il a lu.
+Les réglages se changent dans \texttt{dist/bastion.properties} (par exemple \texttt{joueurs.nombre=6}, \texttt{grille.largeur=14}, \texttt{tir.degats=10}, \texttt{partie.ordre=aleatoire}), puis on relance le jeu ; au démarrage, le jeu indique dans le terminal quel fichier il a lu.
 
 % ------------------------------------------------------------------------------
 \begin{landscape}
