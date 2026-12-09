@@ -108,6 +108,11 @@ public final class ProxyPlateauJoueur implements Plateau {
     }
 
     @Override
+    public List<EtatCombattant> ordreDuTour() {
+        return plateauReel.ordreDuTour();
+    }
+
+    @Override
     public boolean estTerminee() {
         return plateauReel.estTerminee();
     }

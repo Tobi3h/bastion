@@ -5,14 +5,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import bastion.config.ConfigurationJeu;
+import bastion.modele.action.ActiverBouclier;
 import bastion.modele.action.Passer;
 import bastion.modele.action.PoserEngin;
 import bastion.modele.action.Tirer;
 import bastion.modele.combattant.CombattantBase;
 import bastion.modele.combattant.ProfilCombattant;
 import bastion.modele.engin.EtatEngin;
+import bastion.modele.evenement.AttaqueBloquee;
+import bastion.modele.evenement.Evenement;
 import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -111,5 +115,31 @@ class PartieReglesTest {
         assertTrue(partie.estTerminee());
         assertEquals(1, partie.numeroTour());
         assertEquals(fort.identifiant(), partie.vainqueur().orElseThrow().identifiant());
+    }
+
+    @Test
+    void unBouclierQuiArreteUnTirLAnnonce() {
+        CombattantBase protege = new CombattantBase(1, "protégé", new Position(4, 4), ENERGIE, 0, 0, 0);
+        CombattantBase tireur = new CombattantBase(2, "tireur", new Position(4, 2), ENERGIE, 0, 0, 3);
+        Partie partie = demarrer(ConfigurationJeu.creerParDefaut(), protege, tireur);
+        List<Evenement> evenements = new ArrayList<>();
+        partie.ajouterEcouteur(evenements::add);
+
+        partie.jouer(new ActiverBouclier());
+        partie.jouer(new Tirer(true));
+
+        assertTrue(evenements.stream().anyMatch(e -> e instanceof AttaqueBloquee b
+                && b.combattant().identifiant() == protege.identifiant()));
+        assertEquals(ENERGIE - ConfigurationJeu.COUT_BOUCLIER_DEFAUT, protege.energie());
+    }
+
+    @Test
+    void lOrdreDuTourEstPublic() {
+        CombattantBase a = new CombattantBase(1, "a", new Position(0, 0), ENERGIE, 0, 0, 1);
+        CombattantBase b = new CombattantBase(2, "b", new Position(8, 8), ENERGIE, 0, 0, 1);
+        Partie partie = demarrer(ConfigurationJeu.creerParDefaut(), a, b);
+
+        assertEquals(List.of(1, 2), partie.ordreDuTour().stream().map(c -> c.identifiant()).toList());
+        assertEquals(partie.ordreDuTour(), new ProxyPlateauJoueur(partie, 2).ordreDuTour());
     }
 }

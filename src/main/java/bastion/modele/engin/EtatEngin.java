@@ -45,4 +45,13 @@ public interface EtatEngin {
     default int toursRestants() {
         return 0;
     }
+
+    /**
+     * Indique si l'engin est caché : seul son poseur le voit.
+     *
+     * @return vrai pour un engin caché, faux pour un engin visible de tous
+     */
+    default boolean estCache() {
+        return !estVisiblePar(Integer.MIN_VALUE);
+    }
 }

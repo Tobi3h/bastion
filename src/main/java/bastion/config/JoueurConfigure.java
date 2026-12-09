@@ -1,5 +1,6 @@
 package bastion.config;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -18,6 +19,8 @@ public record JoueurConfigure(String nom, String type, String pilote) {
 
     /** Identifiant du pilote humain. */
     public static final String HUMAIN = "humain";
+    /** Les pilotes possibles, dans l'ordre où l'interface les propose. */
+    public static final List<String> PILOTES = List.of(HUMAIN, "aleatoire", "chasseur", "tactique", "tacticien");
 
     /**
      * Valide et normalise la description (identifiants en minuscules, nom sans espaces autour).
@@ -55,6 +58,32 @@ public record JoueurConfigure(String nom, String type, String pilote) {
      */
     public JoueurConfigure avecPilote(String autrePilote) {
         return new JoueurConfigure(nom, type, autrePilote);
+    }
+
+    /**
+     * Le nom affiché d'un pilote.
+     *
+     * @param pilote l'identifiant du pilote
+     * @return par exemple « Humain » ou « Tacticien »
+     */
+    public static String libellePilote(String pilote) {
+        return switch (pilote) {
+            case HUMAIN -> "Humain";
+            case "aleatoire" -> "Aléatoire";
+            case "chasseur" -> "Chasseur";
+            case "tactique" -> "Tactique";
+            case "tacticien" -> "Tacticien";
+            default -> pilote;
+        };
+    }
+
+    /**
+     * Le nom affiché du pilote de ce joueur.
+     *
+     * @return par exemple « Humain » ou « Tacticien »
+     */
+    public String libellePilote() {
+        return libellePilote(pilote);
     }
 
     /**

@@ -197,8 +197,7 @@ public final class ChargeurConfiguration {
     private static final List<String> TYPES = List.of(ConfigurationJeu.COLOSSE, ConfigurationJeu.SOLDAT,
             ConfigurationJeu.TIREUR, ConfigurationJeu.SAPEUR);
     /** Les pilotes possibles d'un joueur. */
-    private static final List<String> PILOTES = List.of(JoueurConfigure.HUMAIN, "aleatoire", "chasseur",
-            "tactique", "tacticien");
+    private static final List<String> PILOTES = JoueurConfigure.PILOTES;
 
     /**
      * « joueurs » : une liste {@code nom:type:pilote} séparée par des virgules. Une entrée mal écrite

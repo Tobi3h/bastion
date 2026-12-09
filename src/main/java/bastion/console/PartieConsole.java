@@ -9,22 +9,9 @@ import bastion.modele.action.Passer;
 import bastion.modele.action.PoserEngin;
 import bastion.modele.action.Tirer;
 import bastion.modele.combattant.EtatCombattant;
-import bastion.modele.evenement.ActionImpossible;
-import bastion.modele.evenement.BouclierActive;
-import bastion.modele.evenement.BouclierExpire;
-import bastion.modele.evenement.CombattantAPasse;
-import bastion.modele.evenement.CombattantDeplace;
-import bastion.modele.evenement.CombattantElimine;
-import bastion.modele.evenement.CombattantTouche;
 import bastion.modele.evenement.EcouteurPartie;
-import bastion.modele.evenement.EnginPose;
+import bastion.modele.evenement.RecitEvenement;
 import bastion.modele.evenement.Evenement;
-import bastion.modele.evenement.Explosion;
-import bastion.modele.evenement.MunitionsEpuisees;
-import bastion.modele.evenement.PartieTerminee;
-import bastion.modele.evenement.PastilleRamassee;
-import bastion.modele.evenement.TirEffectue;
-import bastion.modele.evenement.TourCommence;
 import bastion.modele.evenement.TourDuCombattant;
 import bastion.modele.grille.Direction;
 import bastion.modele.grille.Position;
@@ -194,28 +181,8 @@ public final class PartieConsole implements EcouteurPartie {
 
     @Override
     public void evenementSurvenu(Evenement e) {
-        String phrase = switch (e) {
-            case TourCommence t -> "— Tour " + t.numero() + " —";
-            case TourDuCombattant t -> "Au tour de " + t.combattant().nom();
-            case CombattantDeplace d -> d.combattant().nom() + " se déplace en " + d.arrivee().libelle();
-            case PastilleRamassee p -> p.combattant().nom() + " ramasse une pastille (+" + p.energie() + " PE)";
-            case TirEffectue t -> t.tireur().nom() + " tire " + (t.horizontal() ? "à l'horizontale" : "à la verticale")
-                    + (t.touches().isEmpty() ? " dans le vide" : "");
-            case CombattantTouche t -> t.combattant().nom() + " perd " + t.degats() + " PE";
-            case EnginPose p -> p.poseur().nom() + " pose " + (p.engin().estBombe() ? "une bombe" : "une mine")
-                    + " en " + p.engin().position().libelle();
-            case Explosion x -> (x.engin().estBombe() ? "Une bombe" : "Une mine") + " explose en "
-                    + x.engin().position().libelle();
-            case BouclierActive b -> b.combattant().nom() + " active son bouclier";
-            case BouclierExpire b -> "Le bouclier de " + b.combattant().nom() + " expire";
-            case CombattantAPasse p -> p.combattant().nom() + " attend";
-            case CombattantElimine el -> el.combattant().nom() + " est éliminé !";
-            case ActionImpossible a -> a.raison();
-            case MunitionsEpuisees m -> m.combattant().nom() + " n'a plus de " + m.arme();
-            case PartieTerminee f -> "Fin de partie au tour " + f.nombreTours() + " : "
-                    + f.vainqueur().map(v -> "victoire de " + v.nom() + " !").orElse("match nul.");
-            default -> null;
-        };
+        String phrase = e instanceof TourDuCombattant t ? "Au tour de " + t.combattant().nom()
+                : RecitEvenement.decrire(e).orElse(null);
         if (phrase != null) {
             sortie.println("· " + phrase);
         }

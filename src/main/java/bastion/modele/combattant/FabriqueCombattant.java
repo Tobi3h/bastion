@@ -33,6 +33,17 @@ public abstract class FabriqueCombattant {
     }
 
     /**
+     * Les quatre types de combattants, dans l'ordre de la rotation : Colosse, Tireur d'élite, Sapeur, Soldat.
+     *
+     * @param configuration les paramètres de la partie, d'où viennent les caractéristiques de chaque type
+     * @return une fabrique par type
+     */
+    public static java.util.List<FabriqueCombattant> toutes(ConfigurationJeu configuration) {
+        return java.util.List.of(new FabriqueColosse(configuration), new FabriqueTireurElite(configuration),
+                new FabriqueSapeur(configuration), new FabriqueSoldat(configuration));
+    }
+
+    /**
      * Recrute et initialise un combattant selon le procédé commun du patron Factory Method.
      *
      * @param identifiant identifiant unique du combattant

@@ -77,15 +77,15 @@ public class ConfigurationJeu implements Cloneable {
     /** Pilotes attribués à tour de rôle quand les joueurs ne sont pas décrits un par un. */
     private static final String[] PILOTES_ROTATION = {"chasseur", "tacticien", "tactique", "aleatoire"};
 
-    private final int largeurGrille;
-    private final int hauteurGrille;
-    private final int nombreToursMax;
+    private int largeurGrille;
+    private int hauteurGrille;
+    private int nombreToursMax;
     private final int coutDeplacement;
     private final int coutBouclier;
     private final int degatsTir;
     private final int porteeTir;
     private final int degatsBombe;
-    private final int delaiBombe;
+    private int delaiBombe;
     private final int degatsMine;
     private final int energieInitiale;
     private final int minesInitiales;
@@ -317,6 +317,40 @@ public class ConfigurationJeu implements Cloneable {
         nouveaux.put(type, caracteristiques);
         ConfigurationJeu copie = copie();
         copie.types = Map.copyOf(nouveaux);
+        return copie;
+    }
+
+    /**
+     * La même configuration avec une autre taille d'arène.
+     *
+     * @param largeur nombre de colonnes (au moins 2)
+     * @param hauteur nombre de lignes (au moins 2)
+     * @return une nouvelle configuration
+     */
+    public ConfigurationJeu avecGrille(int largeur, int hauteur) {
+        if (largeur < 2 || hauteur < 2) {
+            throw new IllegalArgumentException("grille trop petite : " + largeur + " x " + hauteur);
+        }
+        ConfigurationJeu copie = copie();
+        copie.largeurGrille = largeur;
+        copie.hauteurGrille = hauteur;
+        return copie;
+    }
+
+    /**
+     * La même configuration avec une autre durée de partie et un autre délai des bombes.
+     *
+     * @param toursMax nombre maximal de tours (au moins 1)
+     * @param delai    nombre de tours avant l'explosion d'une bombe (au moins 1)
+     * @return une nouvelle configuration
+     */
+    public ConfigurationJeu avecDurees(int toursMax, int delai) {
+        if (toursMax < 1 || delai < 1) {
+            throw new IllegalArgumentException("durées invalides : " + toursMax + ", " + delai);
+        }
+        ConfigurationJeu copie = copie();
+        copie.nombreToursMax = toursMax;
+        copie.delaiBombe = delai;
         return copie;
     }
 

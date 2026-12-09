@@ -8,6 +8,7 @@ import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.engin.Engin;
 import bastion.modele.engin.EtatEngin;
 import bastion.modele.evenement.ActionImpossible;
+import bastion.modele.evenement.AttaqueBloquee;
 import bastion.modele.evenement.BouclierActive;
 import bastion.modele.evenement.BouclierExpire;
 import bastion.modele.evenement.CombattantAPasse;
@@ -370,6 +371,11 @@ public final class Partie implements ContexteAction {
     }
 
     @Override
+    public List<EtatCombattant> ordreDuTour() {
+        return List.copyOf(ordreDuTour);
+    }
+
+    @Override
     public boolean estTerminee() {
         return terminee;
     }
@@ -444,7 +450,9 @@ public final class Partie implements ContexteAction {
                 List.copyOf(touches)));
         for (Combattant cible : touches) {
             // Le bouclier protège des tirs
-            if (!cible.aBouclier()) {
+            if (cible.aBouclier()) {
+                notifier(new AttaqueBloquee(cible));
+            } else {
                 toucher(cible, configuration.getDegatsTir());
             }
         }
@@ -589,8 +597,12 @@ public final class Partie implements ContexteAction {
         boolean bouclierEfficace = engin.estBombe() || configuration.isBouclierContreMines();
         for (Combattant c : combattants) {
             boolean protege = bouclierEfficace && c.aBouclier();
-            if (dansLaZone.contains(c) && !protege) {
-                toucher(c, degats);
+            if (dansLaZone.contains(c)) {
+                if (protege) {
+                    notifier(new AttaqueBloquee(c));
+                } else {
+                    toucher(c, degats);
+                }
             }
         }
         return zone;
