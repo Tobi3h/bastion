@@ -25,20 +25,20 @@ class ChargeurConfigurationTest {
         ConfigurationJeu config = ChargeurConfiguration.charger();
 
         assertNotNull(config);
-        assertEquals(10, config.getLargeurGrille());
-        assertEquals(10, config.getHauteurGrille());
-        assertEquals(100, config.getNombreToursMax());
+        assertEquals(15, config.getLargeurGrille());
+        assertEquals(11, config.getHauteurGrille());
+        assertEquals(150, config.getNombreToursMax());
         assertEquals(1, config.getCoutDeplacement());
-        assertEquals(2, config.getCoutBouclier());
-        assertEquals(3, config.getDegatsTir());
-        assertEquals(4, config.getPorteeTir());
-        assertEquals(5, config.getDegatsBombe());
+        assertEquals(4, config.getCoutBouclier());
+        assertEquals(18, config.getDegatsTir());
+        assertEquals(5, config.getPorteeTir());
+        assertEquals(35, config.getDegatsBombe());
         assertEquals(3, config.getDelaiBombe());
-        assertEquals(4, config.getDegatsMine());
-        assertEquals(20, config.getEnergieInitiale());
-        assertEquals(2, config.getMinesInitiales());
+        assertEquals(30, config.getDegatsMine());
+        assertEquals(110, config.getEnergieInitiale());
+        assertEquals(3, config.getMinesInitiales());
         assertEquals(2, config.getBombesInitiales());
-        assertEquals(5, config.getTirsInitiaux());
+        assertEquals(9, config.getTirsInitiaux());
     }
 
     @Test

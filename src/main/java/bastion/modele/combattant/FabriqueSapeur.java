@@ -1,24 +1,47 @@
 package bastion.modele.combattant;
 
+import bastion.config.ConfigurationJeu;
 import bastion.modele.grille.Position;
 
 /**
  * Fabrique concrète créant des combattants de type Sapeur.
  *
- * <p>Le Sapeur est le spécialiste des explosifs : beaucoup d'engins (6 mines, 5 bombes),
- * peu de tirs (3) et 19 PE.
+ * <p>Avec les réglages par défaut, le Sapeur est le spécialiste des explosifs : 6 mines, 5 bombes, peu de tirs (3),
+ * 95 PE et une armure légère (10 %).
  */
 public final class FabriqueSapeur extends FabriqueCombattant {
 
-    public static final ProfilCombattant PROFIL = new ProfilCombattant("Sapeur", 19, 6, 5, 3);
+    /** Fabrique aux caractéristiques par défaut. */
+    public FabriqueSapeur() {
+        super();
+    }
 
-    @Override
-    protected Combattant creerCombattant(int identifiant, String nom, Position position) {
-        return new CombattantBase(identifiant, nom, position, PROFIL);
+    /**
+     * Fabrique qui lit les caractéristiques du type dans la configuration.
+     *
+     * @param configuration les paramètres de la partie
+     */
+    public FabriqueSapeur(ConfigurationJeu configuration) {
+        super(configuration);
     }
 
     @Override
-    public ProfilCombattant profil() {
-        return PROFIL;
+    protected Combattant creerCombattant(int identifiant, String nom, Position position) {
+        return new CombattantBase(identifiant, nom, position, profil());
+    }
+
+    @Override
+    public String identifiantType() {
+        return ConfigurationJeu.SAPEUR;
+    }
+
+    @Override
+    public String nomType() {
+        return "Sapeur";
+    }
+
+    @Override
+    public String description() {
+        return "Spécialiste des mines et des bombes, peu de tirs.";
     }
 }

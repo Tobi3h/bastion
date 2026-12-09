@@ -29,7 +29,9 @@ import bastion.modele.evenement.TourDuCombattant;
 import bastion.modele.grille.Direction;
 import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -196,7 +198,7 @@ public final class Partie implements ContexteAction {
             expirerBouclierCourant();
             return;
         }
-        if (numeroTour >= nombreToursMax) {
+        if (numeroTour >= nombreToursMax || plusPersonneNePeutAttaquer()) {
             terminerAuxPoints();
         } else {
             debuterTour();
@@ -249,6 +251,25 @@ public final class Partie implements ContexteAction {
         }
         // Un seul survivant : il gagne. Aucun (tous éliminés en même temps) : pas de vainqueur.
         terminer(restants.isEmpty() ? null : restants.get(0));
+        return true;
+    }
+
+    /**
+     * Partie bloquée : plus aucune munition et plus aucune bombe en attente. Les mines restantes ne
+     * menacent que ceux qui marchent dessus ; personne ne pouvant plus attaquer, attendre la limite
+     * de tours ne changerait rien.
+     */
+    private boolean plusPersonneNePeutAttaquer() {
+        for (Engin engin : engins) {
+            if (engin.estBombe()) {
+                return false;
+            }
+        }
+        for (EtatCombattant c : enJeu()) {
+            if (c.tirs() > 0 || c.mines() > 0 || c.bombes() > 0) {
+                return false;
+            }
+        }
         return true;
     }
 
@@ -415,10 +436,11 @@ public final class Partie implements ContexteAction {
     public void tirer(EtatCombattant acteur, boolean horizontal) {
         Combattant tireur = modifiable(acteur);
         tireur.consommerTir();
-        List<Combattant> touches = LigneDeTir.cibles(grille, combattants, tireur.position(), horizontal,
-                configuration.getPorteeTir());
+        tireur.retirerEnergie(configuration.getCoutTir());
+        int portee = porteeDe(tireur);
+        List<Combattant> touches = LigneDeTir.cibles(grille, combattants, tireur.position(), horizontal, portee);
         notifier(new TirEffectue(tireur, horizontal,
-                LigneDeTir.trajectoire(grille, tireur.position(), horizontal, configuration.getPorteeTir()),
+                LigneDeTir.trajectoire(grille, tireur.position(), horizontal, portee),
                 List.copyOf(touches)));
         for (Combattant cible : touches) {
             // Le bouclier protège des tirs
@@ -428,8 +450,34 @@ public final class Partie implements ContexteAction {
         }
     }
 
-    /** Retire des dégâts à un combattant et l'annonce. */
-    private void toucher(Combattant cible, int degats) {
+    /**
+     * La portée du tir d'un combattant : celle de son type, ou à défaut celle de la configuration.
+     *
+     * @param combattant le tireur
+     * @return la portée d
+     */
+    public int porteeDe(EtatCombattant combattant) {
+        return combattant.portee() > 0 ? combattant.portee() : configuration.getPorteeTir();
+    }
+
+    /**
+     * Les dégâts réellement subis, une fois l'armure déduite. Une attaque qui porte retire toujours
+     * au moins 1 point.
+     *
+     * @param degatsBruts les dégâts de l'arme
+     * @param armure      l'armure de la victime, en pourcentage
+     * @return les dégâts subis
+     */
+    public static int degatsApresArmure(int degatsBruts, int armure) {
+        if (degatsBruts <= 0) {
+            return 0;
+        }
+        return Math.max(1, Math.round(degatsBruts * (100 - armure) / 100f));
+    }
+
+    /** Retire des dégâts à un combattant, réduits par son armure, et l'annonce. */
+    private void toucher(Combattant cible, int degatsBruts) {
+        int degats = degatsApresArmure(degatsBruts, cible.armure());
         cible.retirerEnergie(degats);
         notifier(new CombattantTouche(cible, degats));
     }
@@ -442,6 +490,7 @@ public final class Partie implements ContexteAction {
         } else {
             poseur.consommerMine();
         }
+        poseur.retirerEnergie(configuration.getCoutPose());
         Engin engin = new Engin(cible, poseur.identifiant(), estBombe, visiblePourTous, configuration.getDelaiBombe());
         engins.add(engin);
         notifier(new EnginPose(poseur, engin));
@@ -494,11 +543,34 @@ public final class Partie implements ContexteAction {
     }
 
     /**
-     * Fait exploser un engin et le retire de la grille. Une mine touche sa case ; une bombe
-     * touche sa case et les 8 voisines. Le bouclier protège des bombes, pas des mines.
+     * Fait exploser un engin et le retire de la grille. Si les réactions en chaîne sont activées,
+     * les engins pris dans le souffle explosent à leur tour (parcours en largeur : chaque engin
+     * n'explose qu'une fois).
      */
-    private void exploser(Engin engin) {
-        engins.remove(engin);
+    private void exploser(Engin premier) {
+        Deque<Engin> file = new ArrayDeque<>();
+        file.add(premier);
+        engins.remove(premier);
+        while (!file.isEmpty()) {
+            Set<Position> zone = exploserSeul(file.poll());
+            if (configuration.isReactionEnChaine()) {
+                for (Engin autre : List.copyOf(engins)) {
+                    if (zone.contains(autre.position())) {
+                        engins.remove(autre);
+                        file.add(autre);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Une seule explosion. Une mine touche sa case ; une bombe touche sa case et les 8 voisines.
+     * Le bouclier protège des bombes ; des mines seulement si la configuration le prévoit.
+     *
+     * @return la zone soufflée
+     */
+    private Set<Position> exploserSeul(Engin engin) {
         Set<Position> zone = new HashSet<>();
         zone.add(engin.position());
         int degats = configuration.getDegatsMine();
@@ -514,12 +586,14 @@ public final class Partie implements ContexteAction {
             }
         }
         notifier(new Explosion(engin, Set.copyOf(zone), dansLaZone));
+        boolean bouclierEfficace = engin.estBombe() || configuration.isBouclierContreMines();
         for (Combattant c : combattants) {
-            boolean protege = engin.estBombe() && c.aBouclier();
+            boolean protege = bouclierEfficace && c.aBouclier();
             if (dansLaZone.contains(c) && !protege) {
                 toucher(c, degats);
             }
         }
+        return zone;
     }
 
     /** Retrouve, parmi les combattants de la partie, la version modifiable d'un combattant. */

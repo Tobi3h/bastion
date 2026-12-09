@@ -1,5 +1,6 @@
 package bastion.modele.combattant;
 
+import bastion.config.ConfigurationJeu;
 import bastion.modele.grille.Position;
 import java.util.Objects;
 
@@ -9,8 +10,27 @@ import java.util.Objects;
  * <p>La méthode {@link #recruter(int, String, Position)} fixe le procédé commun
  * de recrutement et valide la cohérence des paramètres, tandis que la factory method
  * {@link #creerCombattant(int, String, Position)} délègue l'instanciation aux fabriques concrètes.
+ *
+ * <p>Les caractéristiques chiffrées de chaque type (énergie, munitions, portée, armure) viennent de la
+ * configuration : on les change dans {@code bastion.properties} sans toucher au code.
  */
 public abstract class FabriqueCombattant {
+
+    private final ConfigurationJeu configuration;
+
+    /** Fabrique qui utilise les caractéristiques par défaut. */
+    protected FabriqueCombattant() {
+        this(ConfigurationJeu.creerParDefaut());
+    }
+
+    /**
+     * Fabrique qui lit les caractéristiques de son type dans une configuration.
+     *
+     * @param configuration les paramètres de la partie
+     */
+    protected FabriqueCombattant(ConfigurationJeu configuration) {
+        this.configuration = Objects.requireNonNull(configuration, "configuration");
+    }
 
     /**
      * Recrute et initialise un combattant selon le procédé commun du patron Factory Method.
@@ -47,9 +67,32 @@ public abstract class FabriqueCombattant {
     protected abstract Combattant creerCombattant(int identifiant, String nom, Position position);
 
     /**
-     * Renvoie le profil caractéristique de ce type de combattant.
+     * Identifiant du type, utilisé dans le fichier de paramétrage (par exemple {@code colosse}).
+     *
+     * @return l'identifiant
+     */
+    public abstract String identifiantType();
+
+    /**
+     * Nom affiché du type.
+     *
+     * @return le nom (par exemple « Colosse »)
+     */
+    public abstract String nomType();
+
+    /**
+     * Courte description de la spécificité du type, pour l'interface.
+     *
+     * @return une phrase
+     */
+    public abstract String description();
+
+    /**
+     * Renvoie le profil caractéristique de ce type de combattant, lu dans la configuration.
      *
      * @return profil chiffré
      */
-    public abstract ProfilCombattant profil();
+    public ProfilCombattant profil() {
+        return ProfilCombattant.depuis(nomType(), configuration.caracteristiques(identifiantType()));
+    }
 }

@@ -24,7 +24,7 @@ class PartieTirTest {
 
     @BeforeEach
     void preparer() {
-        grille = new Grille(9, 9);
+        grille = new Grille(11, 11);
     }
 
     private static CombattantBase combattant(int id, int ligne, int colonne, int energie, int tirs) {
