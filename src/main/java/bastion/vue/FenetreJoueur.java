@@ -1,125 +1,96 @@
 package bastion.vue;
 
+import bastion.modele.action.Action;
 import bastion.modele.partie.ProxyPlateauJoueur;
-import bastion.vue.animation.SuiviPartie;
+import bastion.vue.panneaux.EnTeteJoueur;
+import bastion.vue.panneaux.PaveActions;
+import bastion.vue.plateau.PanneauPlateau;
 import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.util.Objects;
-import javax.swing.BorderFactory;
-import javax.swing.JComponent;
+import java.awt.Dimension;
+import java.util.function.Consumer;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 /**
- * Fenêtre d'un joueur : le même dessin que la fenêtre principale, mais construit sur un
- * {@link ProxyPlateauJoueur}. Les mines des adversaires n'y apparaissent donc jamais, ni dans le
- * dessin, ni dans le journal.
+ * La fenêtre d'un joueur : elle ne montre que ce que son combattant peut voir, car elle observe le
+ * proxy de ce joueur et non la partie complète. Pour un joueur humain, elle contient aussi ses
+ * commandes.
  */
 public final class FenetreJoueur extends JFrame {
 
-    private static final long serialVersionUID = 1L;
-
-    private final transient SuiviPartie suivi;
     private final PanneauPlateau panneau;
-    private final JPanel bas = new JPanel(new BorderLayout());
+    private final EnTeteJoueur enTete;
+    private final PaveActions pave;
+    private final int identifiant;
 
     /**
-     * Construit une fenêtre compacte (sans l'afficher).
+     * Crée la fenêtre.
      *
-     * @param vueDuJoueur la partie vue par ce joueur
-     * @param nomJoueur   le nom affiché dans le titre
-     * @throws NullPointerException si un argument est nul
+     * @param vue    le plateau vu par le joueur (son proxy)
+     * @param pilote le libellé de son pilote
+     * @param humain reçoit les actions du joueur s'il est humain, {@code null} pour un robot
      */
-    public FenetreJoueur(ProxyPlateauJoueur vueDuJoueur, String nomJoueur) {
-        this(vueDuJoueur, nomJoueur, false);
-    }
+    public FenetreJoueur(ProxyPlateauJoueur vue, String pilote, Consumer<Action> humain) {
+        super(nom(vue) + " — vue joueur");
+        this.identifiant = vue.identifiantJoueur();
+        setDefaultCloseOperation(HIDE_ON_CLOSE);
+        setIconImages(IconeApplication.images());
+        getRootPane().putClientProperty("JRootPane.titleBarBackground", Theme.FOND);
+        panneau = new PanneauPlateau(vue);
+        panneau.setPreferredSize(humain != null ? new Dimension(640, 470) : new Dimension(520, 380));
+        enTete = new EnTeteJoueur(vue, identifiant, pilote);
+        pave = humain != null ? new PaveActions(vue, identifiant, panneau, humain) : null;
 
-    /**
-     * Construit la fenêtre (sans l'afficher).
-     *
-     * @param vueDuJoueur la partie vue par ce joueur
-     * @param nomJoueur   le nom affiché dans le titre
-     * @param detaillee   vrai pour ajouter les cartes des combattants et le journal sur le côté
-     * @throws NullPointerException si un argument est nul
-     */
-    public FenetreJoueur(ProxyPlateauJoueur vueDuJoueur, String nomJoueur, boolean detaillee) {
-        super("Bastion — vue de " + Objects.requireNonNull(nomJoueur, "Le nom ne peut pas être nul"));
-        Objects.requireNonNull(vueDuJoueur, "La vue ne peut pas être nulle");
-        this.suivi = new SuiviPartie(vueDuJoueur);
-        this.panneau = new PanneauPlateau(vueDuJoueur, suivi);
-
-        JPanel centre = new JPanel(new BorderLayout(14, 0));
-        centre.setOpaque(false);
-        centre.setBorder(BorderFactory.createEmptyBorder(12, 12, 6, 12));
-        centre.add(panneau, BorderLayout.CENTER);
-        if (detaillee) {
-            JPanel lateral = new JPanel(new BorderLayout(0, 10));
-            lateral.setOpaque(false);
-            lateral.add(TableauCombattants.defilant(suivi), BorderLayout.NORTH);
-            lateral.add(new JournalEvenements(suivi), BorderLayout.CENTER);
-            centre.add(lateral, BorderLayout.EAST);
+        JPanel racine = new JPanel(new BorderLayout());
+        racine.setBackground(Theme.FOND);
+        racine.add(enTete, BorderLayout.NORTH);
+        racine.add(panneau, BorderLayout.CENTER);
+        if (pave != null) {
+            racine.add(pave, BorderLayout.SOUTH);
         }
-        bas.setOpaque(false);
-
-        getContentPane().setBackground(Theme.FOND);
-        add(new BandeauEtat(vueDuJoueur, suivi, "Vue de " + nomJoueur),
-                BorderLayout.NORTH);
-        add(centre, BorderLayout.CENTER);
-        add(bas, BorderLayout.SOUTH);
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-
-        suivi.connecter();
+        setContentPane(racine);
         pack();
     }
 
+    private static String nom(ProxyPlateauJoueur vue) {
+        return vue.combattants().stream().filter(c -> c.identifiant() == vue.identifiantJoueur())
+                .map(c -> c.nom()).findFirst().orElse("?");
+    }
+
     /**
-     * Le panneau de dessin (pour y brancher des clics ou une surbrillance).
+     * L'identifiant du combattant de cette fenêtre.
      *
-     * @return le panneau
+     * @return l'identifiant
+     */
+    public int identifiant() {
+        return identifiant;
+    }
+
+    /**
+     * Indique si un humain joue depuis cette fenêtre.
+     *
+     * @return vrai si la fenêtre a des commandes
+     */
+    public boolean estHumaine() {
+        return pave != null;
+    }
+
+    /**
+     * Le plateau graphique de la fenêtre.
+     *
+     * @return le plateau
      */
     public PanneauPlateau panneau() {
         return panneau;
     }
 
-    /**
-     * Le suivi de cette fenêtre (pour y abonner d'autres composants).
-     *
-     * @return le suivi
-     */
-    public SuiviPartie suivi() {
-        return suivi;
-    }
-
-    /**
-     * Ajoute un composant sous le plateau (par exemple les commandes du joueur humain).
-     *
-     * @param composant le composant à ajouter
-     */
-    public void ajouterEnBas(JComponent composant) {
-        ajouterLigne(composant, BorderLayout.CENTER);
-    }
-
-    /**
-     * Ajoute un bouton sous les commandes du joueur (par exemple « Nouvelle partie »).
-     *
-     * @param bouton le bouton
-     */
-    public void ajouterCommande(javax.swing.AbstractButton bouton) {
-        ajouterLigne(bouton, BorderLayout.SOUTH);
-    }
-
-    private void ajouterLigne(JComponent composant, String position) {
-        JPanel ligne = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 6));
-        ligne.setOpaque(false);
-        ligne.add(composant);
-        bas.add(ligne, position);
-        revalidate();
-        pack();
-    }
-
-    @Override
-    public void dispose() {
-        suivi.deconnecter();
-        super.dispose();
+    /** Ferme la fenêtre et cesse d'observer la partie. */
+    public void fermer() {
+        panneau.detacher();
+        enTete.detacher();
+        if (pave != null) {
+            pave.detacher();
+        }
+        dispose();
     }
 }
