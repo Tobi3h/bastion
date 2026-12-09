@@ -91,4 +91,22 @@ public interface EtatCombattant {
     default int energieInitiale() {
         return energie();
     }
+
+    /**
+     * Portée du tir de ce combattant : un tir touche les cases à une distance strictement inférieure.
+     *
+     * @return la portée, ou 0 si c'est celle de la configuration de la partie qui s'applique
+     */
+    default int portee() {
+        return 0;
+    }
+
+    /**
+     * Armure de ce combattant : la part des dégâts qu'elle absorbe.
+     *
+     * @return un pourcentage entre 0 et 90
+     */
+    default int armure() {
+        return 0;
+    }
 }

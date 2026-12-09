@@ -103,7 +103,7 @@ class PartieEnginTest {
         assertEquals(ENERGIE, voisin.energie());
         partie.jouer(new Passer());
         assertEquals(ENERGIE - ConfigurationJeu.DEGATS_BOMBE_DEFAUT, voisin.energie());
-        assertEquals(ENERGIE - ConfigurationJeu.DEGATS_BOMBE_DEFAUT, poseur.energie());
+        assertEquals(ENERGIE - ConfigurationJeu.COUT_POSE_DEFAUT - ConfigurationJeu.DEGATS_BOMBE_DEFAUT, poseur.energie());
         assertTrue(partie.engins().isEmpty());
     }
 
@@ -116,6 +116,6 @@ class PartieEnginTest {
             partie.jouer(new Passer());
         }
         assertEquals(ENERGIE, loin.energie());
-        assertEquals(ENERGIE - ConfigurationJeu.DEGATS_BOMBE_DEFAUT, poseur.energie());
+        assertEquals(ENERGIE - ConfigurationJeu.COUT_POSE_DEFAUT - ConfigurationJeu.DEGATS_BOMBE_DEFAUT, poseur.energie());
     }
 }

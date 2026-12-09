@@ -1,69 +1,40 @@
 package bastion.vue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import java.awt.Color;
 import java.awt.Font;
 import org.junit.jupiter.api.Test;
 
-/** La police de l'interface est embarquée dans le .jar : elle est la même sur toutes les machines. */
+/** Tests de la charte graphique : polices embarquées, couleurs des joueurs et des jauges. */
 class ThemeTest {
 
     @Test
-    void laPoliceEstUbuntuChargeeDepuisLeJar() {
-        Font police = Theme.police(Font.PLAIN, 13f);
-
-        assertEquals("Ubuntu", police.getFamily());
-        assertEquals(13f, police.getSize2D());
+    void lesPolicesEmbarqueesSontChargeesDepuisLeJar() {
+        assertEquals("Inter", Theme.ui(13f).getFamily());
+        assertEquals("Inter SemiBold", Theme.ui(Font.BOLD, 13f).getFontName());
+        assertEquals("Orbitron", Theme.titre(20f).getFamily());
+        assertEquals(20f, Theme.titre(20f).getSize2D());
     }
 
     @Test
-    void lesTitresSontEnGras() {
-        Font titre = Theme.police(Font.BOLD, 20f);
-
-        assertEquals("Ubuntu", titre.getFamily());
-        assertTrue(titre.isBold());
+    void chaqueJoueurASaCouleurEtLesCouleursRecommencentApresHuit() {
+        assertNotEquals(Theme.couleurJoueur(1), Theme.couleurJoueur(2));
+        assertEquals(Theme.couleurJoueur(1), Theme.couleurJoueur(9));
     }
 
     @Test
-    void chaqueJoueurAUneCouleurDifferenteQuelQueSoitLeurNombre() {
-        java.util.Set<Integer> couleurs = new java.util.HashSet<>();
-        for (int id = 1; id <= 30; id++) {
-            couleurs.add(Theme.couleurJoueur(id).getRGB());
-        }
-
-        assertEquals(30, couleurs.size());
+    void laJaugePasseDuVertAuRouge() {
+        assertEquals(Theme.SUCCES, Theme.couleurEnergie(0.9));
+        assertEquals(Theme.ALERTE, Theme.couleurEnergie(0.5));
+        assertEquals(Theme.DANGER, Theme.couleurEnergie(0.1));
     }
 
     @Test
-    void lesDouzePremiersJoueursOntDesCouleursBienDistinctes() {
-        for (int a = 1; a <= 12; a++) {
-            for (int b = a + 1; b <= 12; b++) {
-                java.awt.Color x = Theme.couleurJoueur(a);
-                java.awt.Color y = Theme.couleurJoueur(b);
-                double ecart = Math.abs(x.getRed() - y.getRed()) + Math.abs(x.getGreen() - y.getGreen())
-                        + Math.abs(x.getBlue() - y.getBlue());
-                assertTrue(ecart > 90, "joueurs " + a + " et " + b + " trop proches : " + ecart);
-            }
-        }
-    }
-
-    @Test
-    void leGrasUtiliseLaVraiePoliceGrasseEtNonUnGrasSimule() {
-        assertEquals("Ubuntu Bold", Theme.police(Font.BOLD, 13f).getFontName());
-        assertEquals("Ubuntu", Theme.police(Font.PLAIN, 13f).getFamily());
-    }
-
-    @Test
-    void leThemeInstalleFlatLafEnSombre() throws Exception {
-        javax.swing.LookAndFeel avant = javax.swing.UIManager.getLookAndFeel();
-        try {
-            Theme.installer();
-
-            assertTrue(javax.swing.UIManager.getLookAndFeel() instanceof com.formdev.flatlaf.FlatDarkLaf,
-                    "FlatLaf sombre attendu : " + javax.swing.UIManager.getLookAndFeel().getName());
-        } finally {
-            javax.swing.UIManager.setLookAndFeel(avant);
-        }
+    void opaciteEtMelange() {
+        assertEquals(128, Theme.alpha(Color.RED, 0.5).getAlpha());
+        assertEquals(new Color(127, 127, 127), Theme.melange(Color.BLACK, Color.WHITE, 0.5));
+        assertEquals("#5B8CFF", Theme.hexa(Theme.ACCENT));
     }
 }

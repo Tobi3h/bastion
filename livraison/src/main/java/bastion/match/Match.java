@@ -95,6 +95,55 @@ public final class Match {
     }
 
     /**
+     * Indique si la partie attend la décision d'un joueur humain.
+     *
+     * @return vrai si le combattant courant est piloté par un humain
+     */
+    public boolean attendUnHumain() {
+        return partie.combattantCourant().map(c -> pilotes.get(c.identifiant()) instanceof HumanPilot)
+                .orElse(false);
+    }
+
+    /**
+     * Joue le coup choisi par l'humain dont c'est le tour.
+     *
+     * @param action le coup choisi
+     * @return vrai si le coup a été joué ; faux si ce n'est pas le tour d'un humain ou si le coup est interdit
+     */
+    public boolean jouerHumain(Action action) {
+        Optional<EtatCombattant> courant = partie.combattantCourant();
+        if (courant.isEmpty() || !(pilotes.get(courant.get().identifiant()) instanceof HumanPilot humain)) {
+            return false;
+        }
+        humain.proposer(action);
+        return etape();
+    }
+
+    /**
+     * Joue jusqu'à la fin du tour de jeu en cours, ou jusqu'à ce qu'un humain doive décider.
+     *
+     * @return le nombre de coups joués
+     */
+    public int jouerLeTour() {
+        int tour = partie.numeroTour();
+        int joues = 0;
+        while (!partie.estTerminee() && partie.numeroTour() == tour && etape()) {
+            joues++;
+        }
+        return joues;
+    }
+
+    /**
+     * Le pilote d'un combattant : un robot ou un humain.
+     *
+     * @param identifiant l'identifiant du combattant
+     * @return son pilote, ou {@code null} si ce combattant n'existe pas
+     */
+    public Pilote pilote(int identifiant) {
+        return pilotes.get(identifiant);
+    }
+
+    /**
      * Indique si la partie est terminée.
      *
      * @return vrai si la partie est terminée

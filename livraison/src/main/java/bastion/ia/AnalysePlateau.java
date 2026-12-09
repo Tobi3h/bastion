@@ -190,11 +190,22 @@ public final class AnalysePlateau {
         for (EtatCombattant adversaire : adversaires(plateau, moi)) {
             if (adversaire.tirs() > 0) {
                 for (boolean horizontal : List.of(true, false)) {
-                    ligneDeTir(plateau, adversaire.position(), horizontal, config.getPorteeTir())
+                    ligneDeTir(plateau, adversaire.position(), horizontal, portee(adversaire, config))
                             .forEach(p -> carte.ajouterParable(p, config.getDegatsTir() * 0.5));
                 }
             }
         }
         return carte;
+    }
+
+    /**
+     * La portée du tir d'un combattant : celle de son type, ou à défaut celle de la configuration.
+     *
+     * @param combattant le tireur
+     * @param config     les paramètres de la partie
+     * @return la portée d
+     */
+    static int portee(EtatCombattant combattant, ConfigurationJeu config) {
+        return combattant.portee() > 0 ? combattant.portee() : config.getPorteeTir();
     }
 }

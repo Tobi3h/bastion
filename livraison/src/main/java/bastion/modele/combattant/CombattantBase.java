@@ -170,4 +170,14 @@ public final class CombattantBase implements Combattant {
     public int energieInitiale() {
         return profil.energie();
     }
+
+    @Override
+    public int portee() {
+        return profil.portee();
+    }
+
+    @Override
+    public int armure() {
+        return profil.armure();
+    }
 }

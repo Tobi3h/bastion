@@ -61,6 +61,11 @@ public final class Engin implements EtatEngin {
      * @return les tours restants
      */
     @Override
+    public boolean estCache() {
+        return !visiblePourTous;
+    }
+
+    @Override
     public int toursRestants() {
         return toursRestants;
     }

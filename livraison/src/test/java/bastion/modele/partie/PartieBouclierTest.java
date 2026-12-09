@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import bastion.config.ConfigurationJeu;
 import bastion.modele.action.ActiverBouclier;
 import bastion.modele.action.Passer;
 import bastion.modele.combattant.Combattant;
@@ -46,7 +47,7 @@ class PartieBouclierTest {
         boolean succes = partie.jouer(new ActiverBouclier());
 
         assertTrue(succes);
-        assertEquals(18, atlas.energie()); // 20 - 2 (coutBouclier)
+        assertEquals(20 - ConfigurationJeu.COUT_BOUCLIER_DEFAUT, atlas.energie());
         assertTrue(atlas.aBouclier());
 
         boolean evenementActive = evenements.stream().anyMatch(e -> e instanceof BouclierActive ba

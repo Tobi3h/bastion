@@ -1,158 +1,138 @@
 package bastion.vue;
 
-import bastion.controleur.ControleurPartie;
 import bastion.modele.plateau.Plateau;
-import bastion.vue.animation.SuiviPartie;
+import bastion.vue.panneaux.BandeauSuperieur;
+import bastion.vue.panneaux.BarreCommandes;
+import bastion.vue.panneaux.Carte;
+import bastion.vue.panneaux.JournalCombat;
+import bastion.vue.panneaux.ModeleTableauCombattants;
+import bastion.vue.panneaux.TableCombattants;
+import bastion.vue.plateau.PanneauPlateau;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.GridLayout;
-import java.awt.Window;
-import java.util.List;
-import java.util.Objects;
-import javax.swing.AbstractButton;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.util.function.IntFunction;
 import javax.swing.BorderFactory;
-import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTable;
 
 /**
- * Fenêtre principale : bandeau d'état, plateau animé, cartes des combattants, journal
- * et bouton « Suivant ».
+ * La fenêtre principale : toute la partie (vue arbitre, engins cachés compris), la table des
+ * combattants, le journal de combat et les commandes.
  *
- * <p>Le bouton appelle le {@link ControleurPartie}. La fenêtre ne se redessine pas à la main : tous ses
- * composants écoutent la partie (Observer) à travers un {@link SuiviPartie}.
+ * <p>Elle ne contient aucune logique de jeu : le contrôleur s'abonne à ses boutons, et chaque panneau
+ * se met à jour seul en observant la partie.
  */
 public final class FenetrePrincipale extends JFrame {
 
-    private static final int LARGEUR_TABLEAU = 440;
-    /** Lignes du JTable visibles sans faire défiler. */
-    private static final int LIGNES_VISIBLES = 6;
+    private final BandeauSuperieur bandeau = new BandeauSuperieur();
+    private final transient ModeleTableauCombattants modeleTable = new ModeleTableauCombattants();
+    private final JournalCombat journal = new JournalCombat();
+    private final BarreCommandes commandes = new BarreCommandes();
+    private PanneauPlateau panneau;
 
-    private static final long serialVersionUID = 1L;
-
-    private final transient SuiviPartie suivi;
-    private final PanneauPlateau panneau;
-    private final BoutonBastion boutonSuivant = BoutonBastion.principal("Suivant");
-    private final JPanel bas = new JPanel(new GridLayout(0, 1));
-    private final JPanel commandes = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 6));
-
-    /**
-     * Construit la fenêtre (sans l'afficher).
-     *
-     * @param plateau    la partie à montrer
-     * @param controleur le contrôleur appelé par le bouton « Suivant »
-     * @throws NullPointerException si un argument est nul
-     */
-    public FenetrePrincipale(Plateau plateau, ControleurPartie controleur) {
-        super("Bastion");
-        Objects.requireNonNull(plateau, "Le plateau ne peut pas être nul");
-        Objects.requireNonNull(controleur, "Le contrôleur ne peut pas être nul");
-        this.suivi = new SuiviPartie(plateau);
-        this.panneau = new PanneauPlateau(plateau, suivi);
-
-        boutonSuivant.addActionListener(e -> controleur.suivant());
-        boutonSuivant.setEnabled(!plateau.estTerminee());
-        suivi.abonner((evenement, effets) -> boutonSuivant.setEnabled(!plateau.estTerminee()));
-
-        commandes.setOpaque(false);
-        commandes.add(boutonSuivant);
-        bas.setOpaque(false);
-        bas.add(commandes);
-
-        JPanel lateral = new JPanel(new BorderLayout(0, 10));
-        lateral.setOpaque(false);
-        lateral.add(TableauCombattants.defilant(suivi), BorderLayout.NORTH);
-        lateral.add(new JournalEvenements(suivi), BorderLayout.CENTER);
-        // Adapter : le JTable de Swing lit le plateau à travers ModeleTableauCombattants
-        lateral.add(tableauAdapte(plateau), BorderLayout.SOUTH);
-
-        JPanel centre = new JPanel(new BorderLayout(14, 0));
-        centre.setOpaque(false);
-        centre.setBorder(BorderFactory.createEmptyBorder(14, 14, 6, 14));
-        centre.add(panneau, BorderLayout.CENTER);
-        centre.add(lateral, BorderLayout.EAST);
-
-        getContentPane().setBackground(Theme.FOND);
-        add(new BandeauEtat(plateau, suivi, "Vue de l'arbitre : tout est visible"), BorderLayout.NORTH);
-        add(centre, BorderLayout.CENTER);
-        add(bas, BorderLayout.SOUTH);
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-
-        suivi.connecter();
-        pack();
+    /** Construit la fenêtre, vide tant qu'aucune partie n'y est liée. */
+    public FenetrePrincipale() {
+        super("Bastion — arène tactique");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setIconImages(IconeApplication.images());
+        getRootPane().putClientProperty("JRootPane.titleBarBackground", Theme.FOND);
+        getRootPane().putClientProperty("JRootPane.titleBarForeground", Theme.TEXTE);
+        setMinimumSize(new Dimension(1100, 700));
     }
 
     /**
-     * Ajoute un bouton à côté de « Suivant » (par exemple « Nouvelle partie »).
+     * Lie la fenêtre à une nouvelle partie.
      *
-     * @param bouton le bouton
+     * @param plateau  la partie, en vue complète
+     * @param pilotes  le libellé du pilote de chaque combattant, par identifiant
      */
-    public void ajouterCommande(AbstractButton bouton) {
-        commandes.add(bouton);
-        revalidate();
-        pack();
-    }
-
-    /**
-     * Ajoute le bouton « Vues des joueurs », qui ouvre ou ferme d'un coup les fenêtres des joueurs.
-     * Elles restent fermées au départ : l'utilisateur ne voit d'abord que la partie complète.
-     *
-     * @param fenetres les fenêtres des joueurs
-     * @return le bouton ajouté
-     */
-    public AbstractButton proposerVuesJoueurs(List<? extends Window> fenetres) {
-        List<Window> vues = List.copyOf(fenetres);
-        for (Window vue : vues) {
-            if (vue instanceof JFrame cadre) {          // la croix cache la vue : le bouton la rouvre
-                cadre.setDefaultCloseOperation(HIDE_ON_CLOSE);
-            }
+    public void observer(Plateau plateau, IntFunction<String> pilotes) {
+        if (panneau == null) {
+            panneau = new PanneauPlateau(plateau);
+            disposer();
+        } else {
+            panneau.observer(plateau);
         }
-        BoutonBastion bouton = new BoutonBastion("Vues des joueurs", Theme.ACCENT);
-        bouton.addActionListener(e -> {
-            boolean ouvrir = vues.stream().noneMatch(Window::isVisible);
-            vues.forEach(v -> v.setVisible(ouvrir));
-            bouton.setText(ouvrir ? "Masquer les vues" : "Vues des joueurs");
-            toFront();
-        });
-        commandes.add(bouton);
-        revalidate();
-        pack();
-        return bouton;
+        bandeau.observer(plateau);
+        modeleTable.observer(plateau, pilotes);
+        journal.observer(plateau);
+    }
+
+    private void disposer() {
+        JPanel racine = new JPanel(new BorderLayout());
+        racine.setBackground(Theme.FOND);
+        racine.add(bandeau, BorderLayout.NORTH);
+        racine.add(panneau, BorderLayout.CENTER);
+        racine.add(commandes, BorderLayout.SOUTH);
+
+        JPanel cote = new JPanel(new GridBagLayout());
+        cote.setBackground(Theme.FOND_PROFOND);
+        cote.setBorder(BorderFactory.createEmptyBorder(14, 0, 14, 14));
+        cote.setPreferredSize(new Dimension(440, 100));
+        JScrollPane defilement = new JScrollPane(new TableCombattants(modeleTable));
+        defilement.setBorder(BorderFactory.createEmptyBorder());
+        defilement.getViewport().setBackground(Theme.PANNEAU);
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0;
+        c.fill = GridBagConstraints.BOTH;
+        c.weightx = 1;
+        c.gridy = 0;
+        c.weighty = 0.45;
+        cote.add(new Carte("Combattants", defilement), c);
+        c.gridy = 1;
+        c.weighty = 0.55;
+        c.insets = new Insets(12, 0, 0, 0);
+        cote.add(new Carte("Journal de combat", journal), c);
+        racine.add(cote, BorderLayout.EAST);
+        setContentPane(racine);
     }
 
     /**
-     * Ajoute un composant (par exemple la barre du mode automatique) sous le bouton « Suivant ».
+     * Le bandeau supérieur (ordre du tour, point de vue).
      *
-     * @param composant le composant à ajouter
+     * @return le bandeau
      */
-    public void ajouterEnBas(JComponent composant) {
-        bas.add(composant);
-        revalidate();
-        pack();
+    public BandeauSuperieur bandeau() {
+        return bandeau;
     }
 
-    @Override
-    public void dispose() {
-        suivi.deconnecter();
-        super.dispose();
+    /**
+     * La barre de commandes.
+     *
+     * @return la barre
+     */
+    public BarreCommandes commandes() {
+        return commandes;
     }
 
-    /** Le JTable de l'Adapter, à la hauteur de ses lignes et aux couleurs du thème. */
-    private static JScrollPane tableauAdapte(Plateau plateau) {
-        JScrollPane defilement = ModeleTableauCombattants.creerVueTable(plateau);
-        JTable table = (JTable) defilement.getViewport().getView();
-        table.setPreferredScrollableViewportSize(
-                new Dimension(LARGEUR_TABLEAU, table.getRowHeight() * Math.min(table.getRowCount(), LIGNES_VISIBLES)));
-        table.setBackground(Theme.CARTE);
-        table.setForeground(Theme.TEXTE);
-        table.setGridColor(Theme.BORDURE);
-        table.getTableHeader().setBackground(Theme.FOND_PLATEAU);
-        table.getTableHeader().setForeground(Theme.TEXTE_DISCRET);
-        defilement.getViewport().setBackground(Theme.CARTE);
-        defilement.setBorder(BorderFactory.createLineBorder(Theme.BORDURE));
-        return defilement;
+    /**
+     * Le plateau graphique.
+     *
+     * @return le plateau, ou {@code null} avant la première partie
+     */
+    public PanneauPlateau panneau() {
+        return panneau;
+    }
+
+    /**
+     * Le journal de combat.
+     *
+     * @return le journal
+     */
+    public JournalCombat journal() {
+        return journal;
+    }
+
+    /**
+     * Le modèle de la table des combattants.
+     *
+     * @return le modèle
+     */
+    public ModeleTableauCombattants modeleTable() {
+        return modeleTable;
     }
 }

@@ -3,7 +3,7 @@ package bastion.match;
 import bastion.config.ConfigurationJeu;
 import bastion.modele.combattant.CombattantBase;
 import bastion.modele.combattant.EtatCombattant;
-import bastion.modele.generation.GenerateurAleatoire;
+import bastion.modele.generation.Generateurs;
 import bastion.modele.generation.GridGenerator;
 import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
@@ -27,14 +27,7 @@ import java.util.Random;
  */
 public final class Tournoi {
 
-    private static final int TOURS_MAX_DEFAUT = 100;
-    private static final int MURS_DEFAUT = 10;
-    private static final int PASTILLES_DEFAUT = 6;
-    private static final int ENERGIE_PASTILLE_DEFAUT = 5;
     private static final int DISTANCE_DEPARTS_DEFAUT = 3;
-    private static final int MINES_DEFAUT = 2;
-    private static final int BOMBES_DEFAUT = 2;
-    private static final int TIRS_DEFAUT = 5;
 
     private final ConfigurationJeu configuration;
     private final GridGenerator generateurGrille;
@@ -46,10 +39,8 @@ public final class Tournoi {
      * @param configuration configuration des règles du jeu
      */
     public Tournoi(ConfigurationJeu configuration) {
-        this(configuration,
-                new GenerateurAleatoire(
-                        MURS_DEFAUT, PASTILLES_DEFAUT, ENERGIE_PASTILLE_DEFAUT, DISTANCE_DEPARTS_DEFAUT),
-                TOURS_MAX_DEFAUT);
+        this(configuration, Generateurs.pour(configuration, DISTANCE_DEPARTS_DEFAUT),
+                configuration.getNombreToursMax());
     }
 
     /**
@@ -127,9 +118,9 @@ public final class Tournoi {
                     participant.nom(),
                     departs.get(place),
                     configuration.getEnergieInitiale(),
-                    MINES_DEFAUT,
-                    BOMBES_DEFAUT,
-                    TIRS_DEFAUT);
+                    configuration.getMinesInitiales(),
+                    configuration.getBombesInitiales(),
+                    configuration.getTirsInitiaux());
             combattants.add(combattant);
             nomsParId.put(identifiant, participant.nom());
             pilotes.put(identifiant, new PiloteRobot(

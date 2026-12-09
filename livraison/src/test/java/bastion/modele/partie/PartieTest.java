@@ -62,7 +62,7 @@ class PartieTest {
         @Override public boolean aBouclier() { return false; }
         @Override public int mines() { return 0; }
         @Override public int bombes() { return 0; }
-        @Override public int tirs() { return 0; }
+        @Override public int tirs() { return 1; }
         @Override public void retirerEnergie(int valeur) { energie -= valeur; }
         @Override public void consommerTir() { }
                 @Override public void consommerMine() { }

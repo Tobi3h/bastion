@@ -90,7 +90,7 @@ public final class StrategieChasseur implements StrategieRobot {
                 .min(Comparator.comparingInt(a -> AnalysePlateau.distance(a.position(), moi.position())))
                 .orElseThrow();
         int[][] versTir = Navigation.distancesVers(plateau, moi,
-                AnalysePlateau.positionsDeTir(plateau, proie.position(), config.getPorteeTir()), menaces);
+                AnalysePlateau.positionsDeTir(plateau, proie.position(), AnalysePlateau.portee(moi, config)), menaces);
         Optional<Deplacer> pas = Navigation.pasVers(plateau, moi, versTir, menaces);
         if (moi.mines() > 0 && hasard.nextDouble() < 0.12) {
             Optional<PoserEngin> mine = moi.position().voisines8().stream()
@@ -113,7 +113,8 @@ public final class StrategieChasseur implements StrategieRobot {
         Tirer meilleur = null;
         long meilleursTouches = 0;
         for (boolean horizontal : List.of(true, false)) {
-            long touches = AnalysePlateau.adversairesTouches(plateau, moi, horizontal, config.getPorteeTir()).stream()
+            long touches = AnalysePlateau.adversairesTouches(plateau, moi, horizontal,
+                            AnalysePlateau.portee(moi, config)).stream()
                     .filter(c -> !c.aBouclier()).count();
             if (touches > meilleursTouches) {
                 meilleur = new Tirer(horizontal);

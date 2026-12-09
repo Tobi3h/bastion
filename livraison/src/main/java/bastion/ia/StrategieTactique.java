@@ -3,6 +3,7 @@ package bastion.ia;
 import bastion.modele.action.Action;
 import bastion.modele.action.ActiverBouclier;
 import bastion.modele.action.CatalogueActions;
+import bastion.modele.action.Deplacer;
 import bastion.modele.action.Passer;
 import bastion.modele.action.PoserEngin;
 import bastion.modele.action.Tirer;
@@ -17,10 +18,12 @@ import java.util.Random;
 
 /**
  * Stratégie tactique pour un robot : privilégie les tirs lorsqu'un ennemi est aligné sans mur,
- * puis le piégeage de proximité par bombe cachée, et évite les cases menacées par une bombe.
+ * puis le piégeage de proximité par bombe cachée ; sinon il se rapproche de l'ennemi le plus proche
+ * sans gaspiller ses munitions, en évitant les bombes visibles.
  */
 public final class StrategieTactique implements StrategieRobot {
 
+    /** Portée utilisée quand le combattant ne précise pas la sienne. */
     private static final int PORTEE_DETECTION = 4;
 
     @Override
@@ -47,8 +50,28 @@ public final class StrategieTactique implements StrategieRobot {
             return pieges.get(hasard.nextInt(pieges.size()));
         }
 
-        // 3. Sinon, choisir un coup actif hors "Passer" (en évitant de poser sur une bombe visible)
+        // 3. Se rapprocher de l'ennemi le plus proche, sans marcher sur une bombe visible
         List<Action> coups = CatalogueActions.actionsPermises(plateau, moi);
+        List<Action> approches = new ArrayList<>();
+        int meilleure = distanceAuPlusProche(plateau, moi, moi.position());
+        for (Action coup : coups) {
+            if (coup instanceof Deplacer pas) {
+                Position arrivee = moi.position().avancer(pas.direction());
+                int distance = distanceAuPlusProche(plateau, moi, arrivee);
+                if (!bombeVisibleEn(plateau, arrivee) && distance <= meilleure) {
+                    if (distance < meilleure) {
+                        approches.clear();
+                        meilleure = distance;
+                    }
+                    approches.add(coup);
+                }
+            }
+        }
+        if (!approches.isEmpty()) {
+            return approches.get(hasard.nextInt(approches.size()));
+        }
+
+        // 4. Sinon, un coup actif hors "Passer" (en évitant de poser sur une bombe visible)
         List<Action> actifs = new ArrayList<>();
         for (Action coup : coups) {
             // le bouclier coûte de l'énergie : on ne l'active pas au hasard
@@ -64,13 +87,34 @@ public final class StrategieTactique implements StrategieRobot {
         return coups.get(hasard.nextInt(coups.size()));
     }
 
+    /** Distance (en pas, murs ignorés) entre une case et l'ennemi vivant le plus proche. */
+    private static int distanceAuPlusProche(Plateau plateau, EtatCombattant moi, Position depuis) {
+        int plusPetite = Integer.MAX_VALUE;
+        for (EtatCombattant autre : plateau.combattants()) {
+            if (autre.estVivant() && autre.energie() > 0 && autre.identifiant() != moi.identifiant()) {
+                plusPetite = Math.min(plusPetite, AnalysePlateau.distance(autre.position(), depuis));
+            }
+        }
+        return plusPetite;
+    }
+
+    private static boolean bombeVisibleEn(Plateau plateau, Position position) {
+        for (EtatEngin engin : plateau.engins()) {
+            if (engin.estBombe() && engin.position().equals(position)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private boolean ennemiAligne(Plateau plateau, EtatCombattant moi, boolean horizontal) {
         Direction[] sens = horizontal
                 ? new Direction[] {Direction.GAUCHE, Direction.DROITE}
                 : new Direction[] {Direction.HAUT, Direction.BAS};
         for (Direction dir : sens) {
             Position courante = moi.position();
-            for (int dist = 1; dist < PORTEE_DETECTION; dist++) {
+            int portee = moi.portee() > 0 ? moi.portee() : PORTEE_DETECTION;
+            for (int dist = 1; dist < portee; dist++) {
                 courante = courante.avancer(dir);
                 if (plateau.estMur(courante)) {
                     break;

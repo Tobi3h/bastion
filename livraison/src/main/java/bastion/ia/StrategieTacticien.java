@@ -87,7 +87,7 @@ public final class StrategieTacticien implements StrategieRobot {
         }
         if (cibles.isEmpty() && moi.tirs() > 0) {
             for (EtatCombattant a : adversaires) {
-                cibles.addAll(AnalysePlateau.positionsDeTir(plateau, a.position(), config.getPorteeTir()));
+                cibles.addAll(AnalysePlateau.positionsDeTir(plateau, a.position(), AnalysePlateau.portee(moi, config)));
             }
         }
         if (cibles.isEmpty()) {
@@ -146,7 +146,7 @@ public final class StrategieTacticien implements StrategieRobot {
     private double noterTir(Tirer tir, Contexte ctx) {
         double note = 0;
         for (EtatCombattant cible : AnalysePlateau.adversairesTouches(ctx.plateau(), ctx.moi(), tir.estHorizontal(),
-                config.getPorteeTir())) {
+                AnalysePlateau.portee(ctx.moi(), config))) {
             if (!cible.aBouclier()) {
                 double degats = config.getDegatsTir();
                 note += degats + (degats >= cible.energie() ? BONUS_ELIMINATION : 0);

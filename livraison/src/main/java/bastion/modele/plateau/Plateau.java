@@ -83,6 +83,15 @@ public interface Plateau {
     Optional<EtatCombattant> combattantCourant();
 
     /**
+     * L'ordre de passage du tour en cours, éliminés compris.
+     *
+     * @return les combattants dans l'ordre où ils jouent ce tour-ci (vide avant le début)
+     */
+    default List<EtatCombattant> ordreDuTour() {
+        return List.of();
+    }
+
+    /**
      * Indique si la partie est terminée.
      *
      * @return vrai s'il reste au plus un survivant

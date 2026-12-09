@@ -14,4 +14,6 @@ bastion.modele.grille
 bastion.modele.partie
 bastion.modele.plateau
 bastion.vue
-bastion.vue.animation
+bastion.vue.dialogues
+bastion.vue.panneaux
+bastion.vue.plateau

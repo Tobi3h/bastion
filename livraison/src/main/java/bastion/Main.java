@@ -2,11 +2,10 @@ package bastion;
 
 import bastion.config.ChargeurConfiguration;
 import bastion.config.ConfigurationJeu;
+import bastion.config.JoueurConfigure;
 import bastion.console.LanceurTournoi;
 import bastion.console.PartieConsole;
-import bastion.controleur.ControleurAuto;
-import bastion.controleur.ControleurHumain;
-import bastion.controleur.ControleurPartie;
+import bastion.controleur.ControleurJeu;
 import bastion.ia.StrategieAleatoire;
 import bastion.ia.StrategieChasseur;
 import bastion.ia.StrategieRobot;
@@ -17,27 +16,16 @@ import bastion.match.Match;
 import bastion.match.Pilote;
 import bastion.match.PiloteRobot;
 import bastion.modele.combattant.Combattant;
-import bastion.modele.combattant.FabriqueColosse;
 import bastion.modele.combattant.FabriqueCombattant;
-import bastion.modele.combattant.FabriqueSapeur;
-import bastion.modele.combattant.FabriqueSoldat;
-import bastion.modele.combattant.FabriqueTireurElite;
-import bastion.modele.combattant.EtatCombattant;
-import bastion.modele.generation.GenerateurAleatoire;
+import bastion.modele.generation.Generateurs;
 import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
 import bastion.modele.partie.OrdreAleatoire;
 import bastion.modele.partie.OrdreFixe;
 import bastion.modele.partie.Partie;
-import bastion.modele.partie.ProxyPlateauJoueur;
 import bastion.modele.partie.StrategieOrdre;
-import bastion.vue.BarreAutomatique;
-import bastion.vue.BoutonBastion;
-import bastion.vue.ChoixType;
-import bastion.vue.FenetreJoueur;
-import bastion.vue.FenetrePrincipale;
-import bastion.vue.PanneauActions;
 import bastion.vue.Theme;
+import java.nio.file.Path;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -46,7 +34,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
-import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
 /**
@@ -70,29 +57,26 @@ public final class Main {
     /** Identifiant du combattant que le joueur humain contrôle avec l'option {@code --humain}. */
     public static final int IDENTIFIANT_HUMAIN = 1;
 
-    /** Les noms des combattants (alphabet radio : chaque initiale est différente). */
     /** Longueur maximale du nom saisi par le joueur humain. */
     private static final int LONGUEUR_NOM_MAX = 16;
-    /** Les quatre types de combattants, dans l'ordre de la rotation. */
-    private static final List<FabriqueCombattant> TYPES = List.of(new FabriqueSoldat(), new FabriqueSapeur(),
-            new FabriqueTireurElite(), new FabriqueColosse());
-    private static final String[] NOMS = {"Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel",
-        "India", "Juliett", "Kilo", "Lima", "Mike", "November", "Oscar", "Papa", "Quebec", "Romeo", "Sierra",
-        "Tango", "Uniform", "Victor", "Whiskey", "X-ray", "Yankee", "Zulu"};
-    private static final int TOURS_MAX = 100;
-    // Remplissage de la grille
-    /** Part des cases occupées par des murs (12 % : 12 murs sur la grille 10 x 10). */
-    private static final int POURCENT_MURS = 12;
-    /** Part des cases qui reçoivent une pastille (6 %). */
-    private static final int POURCENT_PASTILLES = 6;
-    private static final int ENERGIE_PASTILLE = 5;
     private static final int DISTANCE_DEPARTS = 4;
-    private static final int DELAI_AUTO_MS = 500;
-    private static final int DELAI_ROBOTS_MS = 650;
-    private static final int DECALAGE_FENETRES = 40;
+
+    /** Le fichier de paramétrage donné par {@code --config}, ou {@code null} pour la recherche habituelle. */
+    private static Path fichierConfiguration;
 
     private Main() {
         // Classe utilitaire : on ne l'instancie pas.
+    }
+
+    /**
+     * La configuration de la partie : le fichier donné par {@code --config}, sinon le
+     * {@code bastion.properties} habituel.
+     *
+     * @return la configuration
+     */
+    static ConfigurationJeu chargerConfiguration() {
+        return fichierConfiguration == null ? ChargeurConfiguration.charger()
+                : ChargeurConfiguration.chargerFichier(fichierConfiguration);
     }
 
     /**
@@ -170,7 +154,7 @@ public final class Main {
         for (int distance = DISTANCE_DEPARTS; departs == null; distance--) {
             grille = new Grille(config.getHauteurGrille(), config.getLargeurGrille());
             try {
-                departs = generateur(config, distance).generer(grille, config.getNombreJoueurs(), hasard);
+                departs = Generateurs.pour(config, distance).generer(grille, config.getNombreJoueurs(), hasard);
             } catch (IllegalStateException grilleTropPetite) {
                 if (distance == 1) {
                     throw new IllegalArgumentException("grille trop petite pour " + config.getNombreJoueurs()
@@ -180,36 +164,35 @@ public final class Main {
         }
 
         // Factory Method : chaque combattant est recruté par la fabrique de son type
+        List<JoueurConfigure> joueurs = config.getJoueurs();
         List<Combattant> combattants = new ArrayList<>();
         for (int i = 0; i < config.getNombreJoueurs(); i++) {
-            String nom = i < NOMS.length ? NOMS[i] : "Joueur " + (i + 1);
-            if (humain != null && i + 1 == IDENTIFIANT_HUMAIN && nomHumain != null) {
-                nom = nomDuJoueur(nomHumain);
-            }
-            boolean estHumain = humain != null && typeHumain != null && i + 1 == IDENTIFIANT_HUMAIN;
-            FabriqueCombattant fabrique = estHumain ? typeHumain : fabriquePour(i + 1);
+            JoueurConfigure joueur = joueurs.get(i);
+            boolean humainImpose = humain != null && i + 1 == IDENTIFIANT_HUMAIN;
+            String nom = humainImpose && nomHumain != null ? nomDuJoueur(nomHumain) : joueur.nom();
+            String type = humainImpose && typeHumain != null ? typeHumain.identifiantType() : joueur.type();
+            FabriqueCombattant fabrique = fabriqueNommee(type, config).orElse(fabriquePour(i + 1, config));
             combattants.add(fabrique.recruter(i + 1, nom, departs.get(i)));
         }
-        Partie partie = new Partie(grille, combattants, ordrePour(config, hasard), TOURS_MAX, config);
+        Partie partie = new Partie(grille, combattants, ordrePour(config, hasard), config.getNombreToursMax(),
+                config);
         partie.demarrer();
 
         Map<Integer, Pilote> pilotes = new HashMap<>();
         for (Combattant combattant : combattants) {
+            int identifiant = combattant.identifiant();
             Random hasardDuRobot = new Random(hasard.nextLong());
-            Pilote pilote = new PiloteRobot(strategiePour(combattant.identifiant(), config), hasardDuRobot);
-            if (humain != null && combattant.identifiant() == IDENTIFIANT_HUMAIN) {
+            String nomPilote = joueurs.get(identifiant - 1).pilote();
+            Pilote pilote = new PiloteRobot(strategieNommee(nomPilote, config)
+                    .orElse(strategiePour(identifiant, config)), hasardDuRobot);
+            if (humain != null && identifiant == IDENTIFIANT_HUMAIN) {
                 pilote = humain;
+            } else if (JoueurConfigure.HUMAIN.equals(nomPilote)) {
+                pilote = new HumanPilot();
             }
-            pilotes.put(combattant.identifiant(), pilote);
+            pilotes.put(identifiant, pilote);
         }
         return new Match(partie, pilotes);
-    }
-
-    /** Le remplissage de la grille, proportionné à sa taille. */
-    private static GenerateurAleatoire generateur(ConfigurationJeu config, int distanceDeparts) {
-        int cases = config.getLargeurGrille() * config.getHauteurGrille();
-        return new GenerateurAleatoire(cases * POURCENT_MURS / 100, cases * POURCENT_PASTILLES / 100,
-                ENERGIE_PASTILLE, distanceDeparts);
     }
 
     /**
@@ -232,7 +215,29 @@ public final class Main {
     }
 
     static FabriqueCombattant fabriquePour(int identifiant) {
-        return TYPES.get((identifiant - 1) % TYPES.size());       // à tour de rôle, comme les stratégies
+        return fabriquePour(identifiant, ConfigurationJeu.creerParDefaut());
+    }
+
+    /**
+     * La fabrique d'un combattant dans la rotation, avec les caractéristiques de la configuration.
+     *
+     * @param identifiant l'identifiant du combattant
+     * @param config      les paramètres du jeu
+     * @return la fabrique de son type
+     */
+    static FabriqueCombattant fabriquePour(int identifiant, ConfigurationJeu config) {
+        List<FabriqueCombattant> types = types(config);
+        return types.get((identifiant - 1) % types.size());       // à tour de rôle, comme les stratégies
+    }
+
+    /**
+     * Les quatre types de combattants, dans l'ordre de la rotation : Colosse, Tireur d'élite, Sapeur, Soldat.
+     *
+     * @param config les paramètres du jeu, d'où viennent les caractéristiques de chaque type
+     * @return une fabrique par type
+     */
+    public static List<FabriqueCombattant> types(ConfigurationJeu config) {
+        return FabriqueCombattant.toutes(config);
     }
 
     /**
@@ -242,27 +247,73 @@ public final class Main {
      * @return la fabrique de ce type, ou vide si le nom est inconnu
      */
     static Optional<FabriqueCombattant> fabriqueNommee(String nom) {
-        String cherche = sansAccents(nom.trim());
-        return TYPES.stream().filter(f -> sansAccents(f.profil().nomType()).startsWith(cherche)).findFirst();
+        return fabriqueNommee(nom, ConfigurationJeu.creerParDefaut());
     }
 
     /**
-     * Le nom sous lequel joue l'humain : celui qu'il a saisi, nettoyé. Vide, il devient « Alpha » ;
+     * Retrouve un type de combattant d'après son nom ou son identifiant, avec les caractéristiques de la
+     * configuration.
+     *
+     * @param nom    « colosse », « soldat », « tireur », « sapeur »... (majuscules et accents ignorés)
+     * @param config les paramètres du jeu
+     * @return la fabrique de ce type, ou vide si le nom est inconnu
+     */
+    static Optional<FabriqueCombattant> fabriqueNommee(String nom, ConfigurationJeu config) {
+        String cherche = sansAccents(nom.trim());
+        if (cherche.isEmpty()) {
+            return Optional.empty();
+        }
+        return types(config).stream().filter(f -> f.identifiantType().equals(cherche)
+                || sansAccents(f.nomType()).startsWith(cherche)).findFirst();
+    }
+
+    /**
+     * La stratégie d'un robot d'après son nom.
+     *
+     * @param nom    « aleatoire », « chasseur », « tactique » ou « tacticien »
+     * @param config les paramètres du jeu
+     * @return la stratégie, ou vide si le nom est inconnu (ou désigne un humain)
+     */
+    static Optional<StrategieRobot> strategieNommee(String nom, ConfigurationJeu config) {
+        return switch (sansAccents(nom)) {
+            case "aleatoire" -> Optional.of(new StrategieAleatoire());
+            case "chasseur" -> Optional.of(new StrategieChasseur(config));
+            case "tactique" -> Optional.of(new StrategieTactique());
+            case "tacticien" -> Optional.of(new StrategieTacticien(config));
+            default -> Optional.empty();
+        };
+    }
+
+    /**
+     * La même configuration où chaque joueur humain est remplacé par un robot tacticien. Utile là où
+     * l'interface ne permet pas de faire jouer ces humains (console, tournoi).
+     *
+     * @param config les paramètres du jeu
+     * @return la configuration sans humain
+     */
+    static ConfigurationJeu sansHumains(ConfigurationJeu config) {
+        return config.avecJoueurs(config.getJoueurs().stream()
+                .map(j -> j.estHumain() ? j.avecPilote("tacticien") : j).toList());
+    }
+
+    /**
+     * Le nom sous lequel joue l'humain : celui qu'il a saisi, nettoyé. Vide, il devient « Atlas » ;
      * trop long, il est coupé ; s'il est déjà pris par un robot, on y ajoute « (toi) ».
      *
      * @param saisi le nom tapé par le joueur (peut être {@code null})
      * @return un nom utilisable
      */
     static String nomDuJoueur(String saisi) {
+        List<JoueurConfigure> rotation = ConfigurationJeu.joueursParRotation(ConfigurationJeu.JOUEURS_MIN * 8);
         if (saisi == null || saisi.isBlank()) {
-            return NOMS[IDENTIFIANT_HUMAIN - 1];
+            return rotation.get(IDENTIFIANT_HUMAIN - 1).nom();
         }
         String nom = saisi.trim();
         if (nom.length() > LONGUEUR_NOM_MAX) {
             nom = nom.substring(0, LONGUEUR_NOM_MAX).trim();
         }
-        for (int i = 0; i < NOMS.length; i++) {
-            if (i != IDENTIFIANT_HUMAIN - 1 && NOMS[i].equalsIgnoreCase(nom)) {
+        for (int i = 0; i < rotation.size(); i++) {
+            if (i != IDENTIFIANT_HUMAIN - 1 && rotation.get(i).nom().equalsIgnoreCase(nom)) {
                 return nom + " (toi)";
             }
         }
@@ -298,16 +349,24 @@ public final class Main {
      *             ou {@code --console}
      */
     public static void main(String[] args) {
+        fichierConfiguration = null;
         boolean modeHumain = false;
         boolean modeConsole = false;
         FabriqueCombattant typeHumain = null;
         String nomHumain = null;
         Integer partiesTournoi = null;
         String strategiesTournoi = null;
-        long graine = System.currentTimeMillis();
+        Long graineImposee = null;
         for (int i = 0; i < args.length; i++) {
             String argument = args[i];
-            if ("--humain".equals(argument)) {
+            if ("--config".equals(argument) && i + 1 < args.length) {
+                fichierConfiguration = Path.of(args[++i]);
+            } else if ("--ecrire-config".equals(argument) && i + 1 < args.length) {
+                Path cible = Path.of(args[++i]);
+                ChargeurConfiguration.ecrireModele(cible);
+                System.out.println("Modèle de paramétrage écrit dans " + cible.toAbsolutePath());
+                return;
+            } else if ("--humain".equals(argument)) {
                 modeHumain = true;
             } else if ("--console".equalsIgnoreCase(argument)) {
                 modeConsole = true;
@@ -326,13 +385,16 @@ public final class Main {
                     strategiesTournoi = args[++i];
                 }
             } else {
-                graine = Long.parseLong(argument);
+                graineImposee = Long.parseLong(argument);
             }
         }
+        ConfigurationJeu config = chargerConfiguration();
+        long graine = graineImposee != null ? graineImposee
+                : config.getGraine().orElse(System.currentTimeMillis());
         if (partiesTournoi != null) {
             // des parties entre robots sans aucun affichage, pour comparer les stratégies
             System.out.println("Tournoi de " + partiesTournoi + " parties. Graine : " + graine);
-            System.out.println(LanceurTournoi.jouer(ChargeurConfiguration.charger(), partiesTournoi,
+            System.out.println(LanceurTournoi.jouer(config, partiesTournoi,
                     strategiesTournoi, graine).resume());
             return;
         }
@@ -340,92 +402,38 @@ public final class Main {
             // la même partie et les mêmes robots, affichés dans le terminal (aucun Swing)
             System.out.println(messageAccueil(modeHumain) + " Graine : " + graine);
             HumanPilot humain = modeHumain ? new HumanPilot() : null;
-            Match match = creerMatch(ChargeurConfiguration.charger(), graine, humain,
-                    typeHumain == null ? TYPES.get(0) : typeHumain, nomHumain);
+            Match match = creerMatch(sansHumains(config), graine, humain, typeHumain, nomHumain);
             new PartieConsole(match, humain, System.in, System.out).lancer();
             return;
         }
-        boolean humain = modeHumain;
+        ConfigurationJeu configGraphique = avecHumainImpose(config, modeHumain, typeHumain, nomHumain);
         long premiereGraine = graine;
-        FabriqueCombattant type = typeHumain;
-        String nom = nomHumain;
+        System.out.println(messageAccueil(modeHumain) + " Graine : " + graine);
         SwingUtilities.invokeLater(() -> {
             Theme.installer();
-            ouvrirPartie(humain, premiereGraine, type, nom);
+            new ControleurJeu(Main::creerMatch).lancer(configGraphique, premiereGraine);
         });
     }
 
     /**
-     * Ouvre les fenêtres d'une partie. Le bouton « Nouvelle partie » ferme tout (minuteurs compris)
-     * et rappelle cette méthode avec une nouvelle graine.
+     * La configuration où le premier joueur est piloté par un humain (option {@code --humain}), avec
+     * le type et le nom éventuellement choisis par les options {@code --type} et {@code --nom}.
+     *
+     * @param config     les paramètres du jeu
+     * @param modeHumain vrai si l'option {@code --humain} est donnée
+     * @param type       le type choisi, ou {@code null} pour garder celui du paramétrage
+     * @param nom        le nom choisi, ou {@code null} pour garder celui du paramétrage
+     * @return la configuration à jouer
      */
-    private static void ouvrirPartie(boolean modeHumain, long graine, FabriqueCombattant typeImpose,
-                                     String nomPropose) {
-        FabriqueCombattant type = typeImpose;
-        String nom = nomPropose;
-        if (modeHumain && type == null) {
-            ChoixType.Choix choix = ChoixType.demander(TYPES, nomPropose == null ? "" : nomPropose)
-                    .orElse(new ChoixType.Choix(nomPropose, TYPES.get(0)));
-            type = choix.type();
-            nom = choix.nom();
+    static ConfigurationJeu avecHumainImpose(ConfigurationJeu config, boolean modeHumain, FabriqueCombattant type,
+                                             String nom) {
+        if (!modeHumain) {
+            return config;
         }
-        System.out.println(messageAccueil(modeHumain) + " Graine : " + graine);
-        HumanPilot humain = modeHumain ? new HumanPilot() : null;
-        Match match = creerMatch(ChargeurConfiguration.charger(), graine, humain, type, nom);
-        String nomRetenu = nom;
-        List<Runnable> aFermer = new ArrayList<>();
-        BoutonBastion nouvelle = new BoutonBastion("Nouvelle partie", Theme.VERT);
-        nouvelle.addActionListener(e -> {
-            aFermer.forEach(Runnable::run);
-            ouvrirPartie(modeHumain, System.currentTimeMillis(), null, nomRetenu);
-        });
-        if (humain == null) {
-            ouvrirFenetres(match, nouvelle, aFermer);
-        } else {
-            ouvrirFenetreHumain(match, humain, nouvelle, aFermer);
-        }
-    }
-
-    private static void ouvrirFenetreHumain(Match match, HumanPilot humain, BoutonBastion nouvelle,
-                                            List<Runnable> aFermer) {
-        ControleurPartie controleur = ControleurPartie.pour(match);
-        ProxyPlateauJoueur vue = match.vueDe(IDENTIFIANT_HUMAIN);
-        ControleurHumain controleurHumain = new ControleurHumain(match.plateau(), vue, controleur, humain,
-                IDENTIFIANT_HUMAIN, DELAI_ROBOTS_MS);
-        String nom = match.plateau().combattants().get(IDENTIFIANT_HUMAIN - 1).nom();
-        FenetreJoueur fenetre = new FenetreJoueur(vue, nom, true);
-        fenetre.ajouterEnBas(new PanneauActions(controleurHumain, fenetre.panneau(), fenetre.suivi()));
-        fenetre.ajouterCommande(nouvelle);
-        aFermer.add(controleurHumain::arreter);
-        aFermer.add(fenetre::dispose);
-        fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        fenetre.setLocationByPlatform(true);
-        fenetre.setVisible(true);
-        controleurHumain.demarrer();
-    }
-
-    private static void ouvrirFenetres(Match match, BoutonBastion nouvelle, List<Runnable> aFermer) {
-        ControleurPartie controleur = ControleurPartie.pour(match);
-        FenetrePrincipale principale = new FenetrePrincipale(match.plateau(), controleur);
-        ControleurAuto auto = new ControleurAuto(controleur, DELAI_AUTO_MS);
-        principale.ajouterEnBas(new BarreAutomatique(auto));
-        aFermer.add(auto::arreter);
-        aFermer.add(principale::dispose);
-        principale.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        principale.setLocationByPlatform(true);
-        principale.setVisible(true);
-
-        // les vues des joueurs sont prêtes mais fermées : le bouton « Vues des joueurs » les ouvre
-        List<FenetreJoueur> vues = new ArrayList<>();
-        int decalage = 0;
-        for (EtatCombattant combattant : match.plateau().combattants()) {
-            decalage += DECALAGE_FENETRES;
-            FenetreJoueur fenetre = new FenetreJoueur(match.vueDe(combattant.identifiant()), combattant.nom());
-            fenetre.setLocation(principale.getX() + principale.getWidth() + decalage, principale.getY() + decalage);
-            vues.add(fenetre);
-            aFermer.add(fenetre::dispose);
-        }
-        principale.proposerVuesJoueurs(vues);
-        principale.ajouterCommande(nouvelle);
+        List<JoueurConfigure> joueurs = new ArrayList<>(config.getJoueurs());
+        JoueurConfigure premier = joueurs.get(IDENTIFIANT_HUMAIN - 1);
+        joueurs.set(IDENTIFIANT_HUMAIN - 1, new JoueurConfigure(nom == null ? premier.nom() : nomDuJoueur(nom),
+                type == null ? premier.type() : type.identifiantType(), JoueurConfigure.HUMAIN));
+        return config.avecJoueurs(joueurs);
     }
 }
