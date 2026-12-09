@@ -23,7 +23,7 @@ import bastion.modele.combattant.FabriqueSapeur;
 import bastion.modele.combattant.FabriqueSoldat;
 import bastion.modele.combattant.FabriqueTireurElite;
 import bastion.modele.combattant.EtatCombattant;
-import bastion.modele.generation.GenerateurAleatoire;
+import bastion.modele.generation.Generateurs;
 import bastion.modele.grille.Grille;
 import bastion.modele.grille.Position;
 import bastion.modele.partie.OrdreAleatoire;
@@ -80,12 +80,6 @@ public final class Main {
         "India", "Juliett", "Kilo", "Lima", "Mike", "November", "Oscar", "Papa", "Quebec", "Romeo", "Sierra",
         "Tango", "Uniform", "Victor", "Whiskey", "X-ray", "Yankee", "Zulu"};
     private static final int TOURS_MAX = 100;
-    // Remplissage de la grille
-    /** Part des cases occupées par des murs (12 % : 12 murs sur la grille 10 x 10). */
-    private static final int POURCENT_MURS = 12;
-    /** Part des cases qui reçoivent une pastille (6 %). */
-    private static final int POURCENT_PASTILLES = 6;
-    private static final int ENERGIE_PASTILLE = 5;
     private static final int DISTANCE_DEPARTS = 4;
     private static final int DELAI_AUTO_MS = 500;
     private static final int DELAI_ROBOTS_MS = 650;
@@ -170,7 +164,7 @@ public final class Main {
         for (int distance = DISTANCE_DEPARTS; departs == null; distance--) {
             grille = new Grille(config.getHauteurGrille(), config.getLargeurGrille());
             try {
-                departs = generateur(config, distance).generer(grille, config.getNombreJoueurs(), hasard);
+                departs = Generateurs.pour(config, distance).generer(grille, config.getNombreJoueurs(), hasard);
             } catch (IllegalStateException grilleTropPetite) {
                 if (distance == 1) {
                     throw new IllegalArgumentException("grille trop petite pour " + config.getNombreJoueurs()
@@ -203,13 +197,6 @@ public final class Main {
             pilotes.put(combattant.identifiant(), pilote);
         }
         return new Match(partie, pilotes);
-    }
-
-    /** Le remplissage de la grille, proportionné à sa taille. */
-    private static GenerateurAleatoire generateur(ConfigurationJeu config, int distanceDeparts) {
-        int cases = config.getLargeurGrille() * config.getHauteurGrille();
-        return new GenerateurAleatoire(cases * POURCENT_MURS / 100, cases * POURCENT_PASTILLES / 100,
-                ENERGIE_PASTILLE, distanceDeparts);
     }
 
     /**
