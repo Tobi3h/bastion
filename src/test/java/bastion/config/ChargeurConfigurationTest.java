@@ -178,4 +178,68 @@ class ChargeurConfigurationTest {
     void changerLeNombreDeJoueursGardeLOrdreChoisi() {
         assertTrue(lireTexte("partie.ordre=aleatoire\n").avecNombreJoueurs(6).isOrdreAleatoire());
     }
+
+    @Test
+    void lesJoueursSeDecriventNomTypePilote() {
+        ConfigurationJeu config = lireTexte("joueurs=Ada:tireur:humain, Linus:Colosse:Chasseur, Grace:sapeur:tactique\n");
+        assertEquals(3, config.getNombreJoueurs());
+        assertEquals(new JoueurConfigure("Linus", "colosse", "chasseur"), config.getJoueurs().get(1));
+        assertTrue(config.getJoueurs().get(0).estHumain());
+    }
+
+    @Test
+    void unJoueurMalDecritEstIgnore() {
+        ConfigurationJeu config = lireTexte("joueurs=Ada:tireur:humain, Bob:dragon:chasseur, Grace:sapeur\n"
+                + "joueurs.nombre=3\n");
+        assertEquals(3, config.getNombreJoueurs(), "une liste trop courte est ignorée");
+        assertEquals("Atlas", config.getJoueurs().get(0).nom());
+    }
+
+    @Test
+    void lesReglesDeLAreneEtDesExplosionsSontLues() {
+        ConfigurationJeu config = lireTexte("""
+                arene.generateur=caverne
+                arene.densite_murs=0,3
+                pastilles.nombre=4
+                pastille.energie=10
+                cout.tir=3
+                cout.pose=0
+                explosion.chaine=non
+                bouclier.contre_mines=oui
+                partie.graine=42
+                type.colosse.armure=40
+                type.tireur.portee=10
+                """);
+        assertEquals(ConfigurationJeu.GENERATEUR_CAVERNE, config.getGenerateur());
+        assertEquals(0.3, config.getDensiteMurs(), 1e-9);
+        assertEquals(4, config.getNombrePastilles());
+        assertEquals(10, config.getEnergiePastille());
+        assertEquals(3, config.getCoutTir());
+        assertEquals(0, config.getCoutPose());
+        assertFalse(config.isReactionEnChaine());
+        assertTrue(config.isBouclierContreMines());
+        assertEquals(42L, config.getGraine().orElseThrow());
+        assertEquals(40, config.caracteristiques(ConfigurationJeu.COLOSSE).armure());
+        assertEquals(150, config.caracteristiques(ConfigurationJeu.COLOSSE).energie());
+        assertEquals(10, config.caracteristiques(ConfigurationJeu.TIREUR).portee());
+    }
+
+    @Test
+    void desValeursHorsLimitesGardentLesReglagesParDefaut() {
+        ConfigurationJeu config = lireTexte("arene.generateur=labyrinthe\ntype.sapeur.armure=95\n"
+                + "explosion.chaine=peut-etre\narene.densite_murs=0.9\n");
+        assertEquals(ConfigurationJeu.GENERATEUR_SYMETRIQUE, config.getGenerateur());
+        assertEquals(10, config.caracteristiques(ConfigurationJeu.SAPEUR).armure());
+        assertTrue(config.isReactionEnChaine());
+        assertEquals(ConfigurationJeu.DENSITE_MURS_MAX, config.getDensiteMurs(), 1e-9);
+    }
+
+    @Test
+    void leModeleEcritPeutEtreRelu(@TempDir Path dossier) {
+        Path fichier = dossier.resolve("modele.properties");
+        ChargeurConfiguration.ecrireModele(fichier);
+        ConfigurationJeu config = ChargeurConfiguration.chargerFichier(fichier);
+        assertEquals(List.of("Atlas", "Nova", "Orion", "Lyra"),
+                config.getJoueurs().stream().map(JoueurConfigure::nom).toList());
+    }
 }

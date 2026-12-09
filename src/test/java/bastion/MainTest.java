@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import bastion.config.ConfigurationJeu;
+import bastion.config.JoueurConfigure;
 import bastion.match.HumanPilot;
 import bastion.match.Match;
 import bastion.modele.combattant.EtatCombattant;
 import bastion.modele.combattant.FabriqueColosse;
+import bastion.modele.combattant.FabriqueSapeur;
 import bastion.modele.grille.Position;
 import bastion.modele.plateau.Plateau;
 import java.io.ByteArrayOutputStream;
@@ -119,7 +121,7 @@ class MainTest {
         List<String> types = Main.creerMatch(CONFIG.avecNombreJoueurs(5), 3).plateau().combattants().stream()
                 .map(EtatCombattant::type).toList();
 
-        assertEquals(List.of("Soldat", "Sapeur", "Tireur d'élite", "Colosse", "Soldat"), types);
+        assertEquals(List.of("Colosse", "Tireur d'élite", "Sapeur", "Soldat", "Colosse"), types);
     }
 
     /** Une configuration par défaut avec une autre taille de grille. */
@@ -158,10 +160,10 @@ class MainTest {
 
     @Test
     void leJoueurHumainChoisitSonTypeLesRobotsGardentLeurRotation() {
-        Plateau plateau = Main.creerMatch(CONFIG, 3, new HumanPilot(), new FabriqueColosse()).plateau();
+        Plateau plateau = Main.creerMatch(CONFIG, 3, new HumanPilot(), new FabriqueSapeur()).plateau();
         List<String> types = plateau.combattants().stream().map(EtatCombattant::type).toList();
 
-        assertEquals(List.of("Colosse", "Sapeur", "Tireur d'élite", "Colosse"), types);
+        assertEquals(List.of("Sapeur", "Tireur d'élite", "Sapeur", "Soldat"), types);
     }
 
     @Test
@@ -182,15 +184,15 @@ class MainTest {
         Plateau plateau = Main.creerMatch(CONFIG, 3, new HumanPilot(), new FabriqueColosse(), "Tobi").plateau();
 
         assertEquals("Tobi", plateau.combattants().get(0).nom());
-        assertEquals("Bravo", plateau.combattants().get(1).nom());
+        assertEquals("Nova", plateau.combattants().get(1).nom());
     }
 
     @Test
     void unNomVideTropLongOuDejaPrisEstCorrige() {
-        assertEquals("Alpha", Main.nomDuJoueur("   "));
-        assertEquals("Alpha", Main.nomDuJoueur(null));
+        assertEquals("Atlas", Main.nomDuJoueur("   "));
+        assertEquals("Atlas", Main.nomDuJoueur(null));
         assertTrue(Main.nomDuJoueur("Un nom vraiment beaucoup trop long").length() <= 16);
-        assertEquals("Bravo (toi)", Main.nomDuJoueur("Bravo"));
+        assertEquals("Nova (toi)", Main.nomDuJoueur("Nova"));
         assertEquals("Tobi", Main.nomDuJoueur("  Tobi "));
     }
 
@@ -229,7 +231,7 @@ class MainTest {
     void enOrdreFixeLesCombattantsJouentToujoursDansLeMemeOrdre() {
         List<String> ordre = ordreDesCoups(CONFIG, 4);
 
-        assertEquals(List.of("Bravo", "Charlie", "Delta", "Alpha"), ordre.subList(0, 4));
+        assertEquals(List.of("Nova", "Orion", "Lyra", "Atlas"), ordre.subList(0, 4));
         assertEquals(ordre.subList(0, 4), ordre.subList(4, 8));
     }
 
@@ -244,5 +246,36 @@ class MainTest {
         }
         assertTrue(ordresDesTours.size() > 1, "l'ordre doit varier : " + ordre);
         assertEquals(ordre, ordreDesCoups(aleatoire, 4), "même graine, même partie");
+    }
+
+    @Test
+    void lesJoueursDuParametrageGardentLeurNomTypeEtPilote() {
+        ConfigurationJeu config = CONFIG.avecJoueurs(List.of(
+                new JoueurConfigure("Ada", "tireur", "chasseur"),
+                new JoueurConfigure("Linus", "colosse", "humain"),
+                new JoueurConfigure("Grace", "sapeur", "aleatoire")));
+        Match match = Main.creerMatch(config, 5);
+
+        List<String> noms = match.plateau().combattants().stream().map(EtatCombattant::nom).toList();
+        List<String> types = match.plateau().combattants().stream().map(EtatCombattant::type).toList();
+        assertEquals(List.of("Ada", "Linus", "Grace"), noms);
+        assertEquals(List.of("Tireur d'élite", "Colosse", "Sapeur"), types);
+        assertTrue(match.pilote(2) instanceof HumanPilot);
+        assertFalse(match.pilote(1) instanceof HumanPilot);
+    }
+
+    @Test
+    void sansHumainsChaqueHumainDevientUnRobot() {
+        ConfigurationJeu config = CONFIG.avecJoueurs(List.of(
+                new JoueurConfigure("Ada", "tireur", "humain"),
+                new JoueurConfigure("Grace", "sapeur", "aleatoire")));
+        assertTrue(Main.sansHumains(config).getJoueurs().stream().noneMatch(JoueurConfigure::estHumain));
+    }
+
+    @Test
+    void lesStrategiesSeLisentParLeurNom() {
+        assertTrue(Main.strategieNommee("Chasseur", CONFIG).isPresent());
+        assertTrue(Main.strategieNommee("tacticien", CONFIG).isPresent());
+        assertTrue(Main.strategieNommee("humain", CONFIG).isEmpty());
     }
 }

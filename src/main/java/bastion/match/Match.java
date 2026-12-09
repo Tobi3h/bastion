@@ -95,6 +95,16 @@ public final class Match {
     }
 
     /**
+     * Le pilote d'un combattant : un robot ou un humain.
+     *
+     * @param identifiant l'identifiant du combattant
+     * @return son pilote, ou {@code null} si ce combattant n'existe pas
+     */
+    public Pilote pilote(int identifiant) {
+        return pilotes.get(identifiant);
+    }
+
+    /**
      * Indique si la partie est terminée.
      *
      * @return vrai si la partie est terminée
